@@ -18,6 +18,7 @@ import { modelPage } from './pages/model.js';
 import { toast, skeleton } from './core/dom.js';
 import { routeStart, enterPage, initRipple, initFx, navPill } from './core/motion.js';
 import { initSearch } from './components/search.js';
+import { setPhotoMode } from './components/fruit-art.js';
 
 applyTheme();
 initRipple();
@@ -61,4 +62,5 @@ function bootError(msg) {
     <ol><li>Đóng mọi tab FruitCount khác (localhost:5500).</li><li>Bấm “Tải lại” bên dưới. Nếu vẫn lỗi, nhấn Ctrl + Shift + R.</li></ol>
     <button class="btn primary" onclick="location.reload()">Tải lại</button></div></div>`;
 }
-auth.init().then(() => { clearTimeout(watchdog); start(); }).catch((e) => { clearTimeout(watchdog); bootError(e.message); });
+fetch('img/fruits/hong_chin.jpg', { method: 'HEAD', cache: 'no-store' }).then((r) => setPhotoMode(r.ok)).catch(() => {})
+  .then(() => auth.init()).then(() => { clearTimeout(watchdog); start(); }).catch((e) => { clearTimeout(watchdog); bootError(e.message); });

@@ -126,6 +126,14 @@ def thresholds():
     return det().thr
 
 
+@app.middleware("http")
+async def _no_cache(request, call_next):
+    r = await call_next(request)
+    if not request.url.path.startswith("/api/"):
+        r.headers["Cache-Control"] = "no-cache"
+    return r
+
+
 from fastapi.staticfiles import StaticFiles
 _WEB = os.path.join(os.path.dirname(__file__), "..", "..", "frontend")
 if os.path.isdir(_WEB):

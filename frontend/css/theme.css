@@ -105,3 +105,20 @@ dialog.dlg{border-radius:var(--r-lg); border:1px solid var(--rule); box-shadow:0
 dialog.dlg::backdrop{background:rgba(6,14,10,.55); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px)}
 .tbl thead th{background:color-mix(in srgb,var(--sunk) 70%,transparent)}
 .search-trigger{background:color-mix(in srgb,var(--sheet) 70%,transparent)}
+
+.fruit-photo{display:block; aspect-ratio:1; object-fit:cover; border-radius:50%; background:var(--sunk);
+  border:3px solid color-mix(in srgb,var(--sheet) 70%,#fff 30%); box-shadow:0 12px 24px -12px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.08); filter:none}
+.crop-card .cc-art img.fruit-photo{position:absolute; height:auto; aspect-ratio:1}
+.crop-card .cc-art img.fruit-photo:first-child{width:52%; height:auto; right:0; left:auto; top:0; bottom:auto; opacity:1}
+.crop-card .cc-art img.fruit-photo:last-child{width:84%; height:auto; left:0; right:auto; bottom:0; top:auto}
+.crop-card:hover .cc-art .fruit-photo:last-child{transform:rotate(-4deg) scale(1.06)}
+.crop-card .cc-art .fruit-photo{transition:transform .45s var(--ease-spring)}
+.plot-card .pc-art img.fruit-photo{width:64px; height:auto}
+.trio .fruit-photo{height:100%; width:auto}
+.mh-art .fruit-photo{width:30%; max-width:140px; height:auto; animation:bob 4.2s ease-in-out infinite}
+.mh-art .fruit-photo:nth-child(2){animation-delay:-1.4s; width:34%; max-width:160px}
+.mh-art .fruit-photo:nth-child(3){animation-delay:-2.8s}
+.mh-art{align-items:center; gap:.9rem}
+.rg-art .fruit-photo{height:100%; width:auto; border-width:2px}
+.crop-ic .fruit-photo{border-width:1.5px; box-shadow:none}
+.pair .fruit-photo{width:100%; height:auto}

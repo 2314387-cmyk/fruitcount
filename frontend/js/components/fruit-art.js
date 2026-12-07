@@ -52,4 +52,9 @@ export function strawberry(state = 'chin') {
     <g fill="#3F7A2A"><path d="M100 46 64 30l14 22zM100 46l36-16-14 22zM100 46 80 18l26 20zM100 46l20-28-26 20z"/><path d="M100 46 54 50l34 4zM100 46l46 4-34 4z" fill="#356924"/></g>
     <path d="M100 40c0-14 4-24 12-30" stroke="#356924" stroke-width="5" stroke-linecap="round" fill="none"/></svg>`;
 }
-export const fruitArt = { hong: persimmon, cacao, dau: strawberry };
+let photos = false;
+export const setPhotoMode = (v) => { photos = !!v; };
+const real = (crop, svg) => (state = 'chin') => photos
+  ? `<img class="fruit-art fruit-photo fp-${crop} fp-${state}" src="img/fruits/${crop}_${state === 'xanh' ? 'xanh' : 'chin'}.jpg" alt="" decoding="async">`
+  : svg(state);
+export const fruitArt = { hong: real('hong', persimmon), cacao: real('cacao', cacao), dau: real('dau', strawberry) };
