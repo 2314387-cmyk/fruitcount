@@ -13,6 +13,7 @@ import { fruitArt } from '../components/fruit-art.js';
 import { spark } from '../components/charts.js';
 import { checkApi } from '../components/shell.js';
 import { go } from '../core/router.js';
+import { countUp } from '../core/motion.js';
 
 const STATUS = { wait: 'Đang chờ', run: 'Đang phân tích', done: 'Xong', saved: 'Đã lưu', err: 'Lỗi' };
 const key = (d) => `${d.crop}|${d.ripeness}`;
@@ -146,6 +147,7 @@ export async function analyze(page, q) {
   function render() {
     const it = sel, items = it.items || [], shown = items.filter((d) => V.visible(d));
     $('#total').textContent = it.res ? num(shown.length) : '…';
+    if (it.res && it._counted !== it.status) { it._counted = it.status; countUp([$('#total')], 700); }
     $('#unit').textContent = it.kind === 'video' ? 'quả, mỗi quả đếm một lần' : 'quả';
     const groups = [...new Set(items.map(key))].sort();
     $('#chips').innerHTML = groups.map((g) => { const [c, r] = g.split('|'); return `<button class="chip" data-k="${g}" aria-pressed="${!V.hidden.has(g)}">${glyph(c, r)}${CROPS[c] || c} ${(RIPENESS[r] || r).toLowerCase()} <b>${items.filter((d) => key(d) === g).length}</b></button>`; }).join('');

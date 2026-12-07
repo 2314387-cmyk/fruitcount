@@ -1,0 +1,63 @@
+/* Lớp chuyển động: chuyển trang, phản hồi khi bấm, thẻ nổi khi rê chuột, số đếm chạy, thanh biểu đồ dài dần.
+   Tắt hết khi người dùng chọn "giảm chuyển động" (xem base.css). */
+:root{--ease-out:cubic-bezier(.22,1,.36,1); --ease-spring:cubic-bezier(.34,1.56,.64,1)}
+
+/* Thanh tải mảnh trên cùng khi chuyển trang */
+#routeBar{position:fixed; top:0; left:0; height:3px; width:100%; z-index:300; pointer-events:none; transform-origin:0 50%; transform:scaleX(0); opacity:0;
+  background:linear-gradient(90deg,var(--unripe),var(--ripe)); box-shadow:0 0 10px color-mix(in srgb,var(--ripe) 60%,transparent)}
+#routeBar.run{opacity:1; transform:scaleX(.72); transition:transform 1.6s var(--ease-out), opacity .15s}
+#routeBar.done{opacity:0; transform:scaleX(1); transition:transform .25s ease, opacity .35s .2s}
+
+/* Khối trong trang xuất hiện lần lượt */
+.enter > *{animation:rise .55s var(--ease-out) both; animation-delay:calc(var(--i,0) * 60ms)}
+.enter .kpis > *, .enter .crop-cards > *, .enter .dash-grid > *, .enter .setup-steps > li, .enter .mb-flow li, .enter .plots > *, .enter .cards > *{
+  animation:rise .5s var(--ease-out) both; animation-delay:calc(var(--i,0) * 55ms + 120ms)}
+@keyframes rise{from{opacity:0; transform:translateY(14px)}to{opacity:1; transform:none}}
+
+/* Thanh biểu đồ, thanh tiến độ: dài dần ra */
+.enter .rbar i, .enter .mb-bar i, .enter .setup-bar i, .enter .bar i{transform-origin:0 50%; animation:grow .9s var(--ease-out) both; animation-delay:calc(var(--i,0) * 40ms + 250ms)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* Nút: nổi nhẹ khi rê, lún khi bấm, gợn sóng */
+.btn, .seg button, .linkish, .side a, .crop-card, .kpi, .panel, .queue button, .tbl tbody tr, .drop{transition:transform .18s var(--ease-out), box-shadow .2s, background-color .2s, border-color .2s, color .2s}
+.btn{position:relative; overflow:hidden; isolation:isolate}
+.btn:not(:disabled):hover{transform:translateY(-1px); box-shadow:0 6px 16px -8px color-mix(in srgb,var(--ink) 55%,transparent)}
+.btn:not(:disabled):active, .seg button:active{transform:translateY(0) scale(.97)}
+.ripple{position:absolute; border-radius:50%; pointer-events:none; z-index:-1; background:currentColor; opacity:.22; transform:scale(0); animation:ripple .6s var(--ease-out) forwards}
+@keyframes ripple{to{transform:scale(1); opacity:0}}
+
+/* Thẻ, khối: nổi lên khi rê chuột */
+.crop-card:hover, .kpi:hover{transform:translateY(-3px); box-shadow:0 14px 30px -18px color-mix(in srgb,var(--ink) 70%,transparent); border-color:color-mix(in srgb,var(--ripe) 35%,var(--rule))}
+.panel:hover{border-color:color-mix(in srgb,var(--ink-3) 60%,var(--rule))}
+.crop-card .cc-art svg{transition:transform .45s var(--ease-spring)}
+.crop-card:hover .cc-art svg:last-child{transform:rotate(-6deg) scale(1.06)}
+.tbl tbody tr:hover{background:color-mix(in srgb,var(--ripe) 6%,transparent)}
+.drop:hover{border-color:var(--ripe); transform:translateY(-1px)}
+
+/* Thanh bên: chỉ báo trang hiện tại trượt vào */
+.side a[data-path]{position:relative}
+.side a[data-path]::before{content:''; position:absolute; left:0; top:22%; bottom:22%; width:3px; border-radius:3px; background:var(--ripe); transform:scaleY(0); transition:transform .3s var(--ease-spring)}
+.side a[data-path].active::before{transform:scaleY(1)}
+.side a[data-path]:hover{transform:translateX(2px)}
+.side a svg{transition:transform .3s var(--ease-spring)}
+.side a[data-path]:hover svg{transform:scale(1.12)}
+
+/* Nút chọn chế độ hiển thị */
+.seg button[aria-pressed="true"]{animation:pop .3s var(--ease-spring)}
+@keyframes pop{from{transform:scale(.92)}to{transform:none}}
+
+/* Thông báo, hộp thoại, menu */
+.toast:not([hidden]){animation:toastIn .35s var(--ease-spring)}
+@keyframes toastIn{from{opacity:0; transform:translate(-50%,16px) scale(.96)}to{opacity:1; transform:translate(-50%,0)}}
+dialog[open]{animation:dlgIn .28s var(--ease-out)}
+dialog[open]::backdrop{animation:fadeIn .28s ease}
+@keyframes dlgIn{from{opacity:0; transform:translateY(10px) scale(.97)}to{opacity:1; transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+#bellMenu:not([hidden]), #userMenu:not([hidden]){animation:dlgIn .2s var(--ease-out); transform-origin:top right}
+
+/* Kết quả phân tích: khung xem ảnh hiện mượt, chip lọc nảy */
+.viewer{animation:fadeIn .4s ease}
+.chips > *{animation:rise .35s var(--ease-out) both; animation-delay:calc(var(--i,0) * 50ms)}
+.v-busy:not([hidden]) span{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.big-count{transition:color .3s}

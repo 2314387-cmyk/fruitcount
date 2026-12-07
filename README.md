@@ -69,6 +69,7 @@ fruitcount_app/
 - **Bản đồ:** vườn và các lần đếm có GPS (lấy từ EXIF ảnh), màu theo tỉ lệ chín.
 - **Mô hình AI:** kết quả huấn luyện từng lớp, so sánh lần 1 → lần 2, quy trình dữ liệu → huấn luyện → ứng dụng, dữ liệu và giấy phép.
 - **Đánh dấu quả:** tạo bộ đáp án chuẩn trên ảnh thật (model chấm sẵn, người sửa) để đo độ chính xác đếm và làm dữ liệu huấn luyện thêm.
+- **Hiệu ứng giao diện:** chuyển trang có thanh tiến trình và nội dung hiện dần theo thứ tự, số liệu đếm lên, thanh biểu đồ mọc dần, nút có hiệu ứng gợn sóng khi bấm, thẻ nổi lên khi rê chuột, hộp thoại/thông báo trượt vào; tự tắt khi máy bật chế độ giảm chuyển động.
 - **Cài đặt:** địa chỉ API + kiểm tra kết nối, kết nối Firebase, giao diện sáng/tối, khối lượng TB mỗi quả, sao lưu/khôi phục JSON, xoá dữ liệu.
 
 ## Quy ước tên lớp

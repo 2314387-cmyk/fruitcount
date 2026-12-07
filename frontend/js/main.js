@@ -18,11 +18,14 @@ import { help } from './pages/help.js';
 import { label } from './pages/label.js';
 import { modelPage } from './pages/model.js';
 import { toast, skeleton } from './core/dom.js';
+import { routeStart, enterPage, initRipple } from './core/motion.js';
 
 applyTheme();
+initRipple();
+addEventListener('hashchange', routeStart);
 const page = (title, fn) => async (params, q) => {
   mountShell(); const el = setPage(path().split('?')[0], title); el.innerHTML = skeleton(/history|journal/.test(path()) ? 'list' : 'dash');
-  try { return await fn(el, params, q); }
+  try { const r = await fn(el, params, q); enterPage(el); return r; }
   catch (e) { console.error(e); el.innerHTML = `<div class="empty-cta"><p>Không tải được trang này.</p><p class="muted">${e.message}</p><button class="btn ghost" onclick="location.reload()">Tải lại</button></div>`; }
 };
 route('/login', loginPage, { public: true });
