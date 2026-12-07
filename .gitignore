@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+backend/gold/
+backend/weights/*.onnx
+backend/weights/*_lan1.*
+.firebase/
+.firebaserc
+*.zip

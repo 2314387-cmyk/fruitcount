@@ -1,0 +1,13 @@
+{
+  "hosting": {
+    "public": "frontend",
+    "ignore": ["**/.*"],
+    "rewrites": [
+      { "source": "/api/**", "run": { "serviceId": "fruitcount-api", "region": "asia-southeast1" } }
+    ],
+    "headers": [
+      { "source": "**/*.@(js|css)", "headers": [{ "key": "Cache-Control", "value": "max-age=3600" }] }
+    ]
+  },
+  "firestore": { "rules": "firestore.rules" }
+}

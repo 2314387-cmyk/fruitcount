@@ -1,0 +1,1 @@
+Sau khi huấn luyện trên Colab, tải file best.pt (hoặc best.onnx) về và đặt vào thư mục này.

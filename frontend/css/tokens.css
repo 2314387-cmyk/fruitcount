@@ -1,0 +1,18 @@
+/* Bảng màu: giấy xanh xám nhạt + mực xanh lá đậm; màu dữ liệu = độ chín (cam chín, xanh lá chưa chín, tím mận hỏng) */
+:root{
+  --paper:#E9EDE6; --sheet:#F6F8F4; --sunk:#DFE5DB; --ink:#17251C; --ink-2:#4A5A4F; --ink-3:#6E7D72; --rule:#C9D2C5;
+  --ripe:#E46A1B; --unripe:#5E8F2E; --bad:#7A3B52; --unsure:#8A948C;
+  --ok:#2F7A3E; --err:#B3261E; --focus:#2B6CB0; --side:#17251C; --side-ink:#DCE5DA; --side-dim:#93A596;
+  --r-sm:6px; --r:10px; --r-lg:14px;
+  --font:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --shadow:0 1px 0 rgba(23,37,28,.06),0 6px 18px -10px rgba(23,37,28,.25);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#111813; --sheet:#18211B; --sunk:#0D130F; --ink:#E3EAE2; --ink-2:#A6B5AA; --ink-3:#7F8E83; --rule:#2C3A31;
+  --ripe:#F07F32; --unripe:#86B850; --bad:#C07792; --unsure:#7F8A83; --ok:#6CC07E; --err:#F2948C; --focus:#7FB2F0;
+  --side:#0B110D; --side-ink:#DCE5DA; --side-dim:#7F9183; --shadow:0 1px 0 rgba(0,0,0,.3); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#111813; --sheet:#18211B; --sunk:#0D130F; --ink:#E3EAE2; --ink-2:#A6B5AA; --ink-3:#7F8E83; --rule:#2C3A31;
+  --ripe:#F07F32; --unripe:#86B850; --bad:#C07792; --unsure:#7F8A83; --ok:#6CC07E; --err:#F2948C; --focus:#7FB2F0;
+  --side:#0B110D; --side-ink:#DCE5DA; --side-dim:#7F9183; --shadow:0 1px 0 rgba(0,0,0,.3); color-scheme:dark}
