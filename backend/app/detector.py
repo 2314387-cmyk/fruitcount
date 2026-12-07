@@ -113,7 +113,7 @@ class Detector:
 
     # ---------- video ----------
     def video(self, path, conf=None, imgsz=640, tracker="botsort", stride=0, min_hits=3,
-              line=None, max_frames=6000, keep_boxes=True, crop=None, progress=None, max_side=960, target_fps=8):
+              line=None, max_frames=6000, keep_boxes=True, crop=None, progress=None, max_side=960, target_fps=5):
         """Đếm quả trong video, mỗi quả một lần (theo dõi ID).
         Tăng tốc: (1) stride=0 → tự chọn bước nhảy để chỉ phân tích ~target_fps khung/giây,
         khung bị bỏ qua chỉ grab() không giải mã ảnh; (2) thu nhỏ khung về cạnh dài max_side trước khi theo dõi;

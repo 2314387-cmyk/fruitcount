@@ -14,6 +14,7 @@ const NAV = [
   ['/farms', 'Vườn và lô', '<path d="M3 20h18M5 20V10l7-5 7 5v10M10 20v-5h4v5"/>', true],
   ['/journal', 'Nhật ký vườn', '<path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM6 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2M9 8h6M9 12h6M9 16h3"/>', true],
   ['/reports', 'Báo cáo', '<path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/>', true],
+  ['/model', 'Mô hình AI', '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>', true],
   ['/label', 'Đánh dấu quả', '<circle cx="7" cy="8" r="2"/><circle cx="16" cy="7" r="2"/><circle cx="11" cy="15" r="2"/><path d="M18 14v6M15 17h6"/>', true],
   ['/map', 'Bản đồ', '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/>', true],
 ];

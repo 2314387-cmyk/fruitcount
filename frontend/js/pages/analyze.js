@@ -40,7 +40,7 @@ export async function analyze(page, q) {
       <label class="check"><input type="checkbox" id="autosave" ${st.autosave !== false ? 'checked' : ''}> Tự lưu vào lịch sử sau khi phân tích</label>
       <details class="adv" ${q.get('adv') ? 'open' : ''}><summary>Tuỳ chỉnh nâng cao</summary>
         <label class="check"><input type="checkbox" id="tiled" ${st.tiled ? 'checked' : ''}> Chia ô cho ảnh đông quả<small>Cắt ảnh lớn thành ô 640 px chồng lấn để bắt quả nhỏ.</small></label>
-        <div class="field"><label for="tracker">Theo dõi trong video</label><select id="tracker"><option value="botsort" ${st.tracker === 'botsort' ? 'selected' : ''}>BoT-SORT (máy quay di chuyển)</option><option value="bytetrack" ${st.tracker === 'bytetrack' ? 'selected' : ''}>ByteTrack (máy quay đứng yên)</option></select></div>
+        <div class="field"><label for="tracker">Theo dõi trong video</label><select id="tracker"><option value="bytetrack" ${st.tracker !== 'botsort' ? 'selected' : ''}>ByteTrack – nhanh (khuyên dùng)</option><option value="botsort" ${st.tracker === 'botsort' ? 'selected' : ''}>BoT-SORT – chậm hơn, cho video rung lắc mạnh</option></select></div>
         <div class="field"><label>Chỉ đếm quả xuất hiện từ <output id="hitsO">${st.minHits}</output> khung</label><input type="range" id="minHits" min="1" max="15" value="${st.minHits}"></div>
         <div class="field"><label for="line">Cách đếm trong video</label><select id="line"><option value="">Mỗi quả (ID) đếm một lần</option><option value="y:0.5">Chỉ đếm khi qua vạch ngang</option><option value="x:0.5">Chỉ đếm khi qua vạch dọc</option></select></div>
       </details>

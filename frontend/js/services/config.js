@@ -22,7 +22,7 @@ export function settings() {
   return {
     apiUrl: s.apiUrl ?? '', firebase: FIREBASE_CONFIG || s.firebase || null, theme: s.theme || 'auto',
     weights: { ...DEFAULT_WEIGHT_G, ...(s.weights || {}) }, conf: s.conf ?? 0.25, tiled: s.tiled ?? true,
-    tracker: s.tracker || 'botsort', minHits: s.minHits ?? 3,
+    tracker: s.tracker || 'bytetrack', minHits: s.minHits ?? 3,
   };
 }
 export function saveSettings(patch) {

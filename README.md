@@ -9,7 +9,7 @@
 | mAP50 tập test (572 ảnh) | **0,705** (ca cao chín 0,883 · ca cao chưa chín 0,933 · hồng chưa chín 0,775 · dâu chín 0,759) |
 | Độ chính xác đếm (tập test) | 71% — ảnh chụp ngoài thực tế tăng từ 27% (lần 1) lên 61% (lần 2) |
 | Ảnh vườn thật (7 ảnh ca cao) | không đếm nhầm quả nào; còn sót nhiều trái nhỏ/bị che (chi tiết trong `docs/`) |
-| Video | phân tích ~8 khung/giây video, thu nhỏ khung về 960 px, chạy nền có thanh tiến độ và số quả tạm tính |
+| Video | video 12 giây (30 khung/giây) trên laptop CPU: ~40 giây, đếm 114 quả hồng; chạy nền có thanh tiến độ, số quả tạm tính và bộ đếm chạy khi phát lại |
 
 Chi tiết: [`docs/ket_qua_huan_luyen_lan_1.md`](docs/ket_qua_huan_luyen_lan_1.md), [`docs/ket_qua_huan_luyen_lan_2.md`](docs/ket_qua_huan_luyen_lan_2.md), [`docs/danh_gia_tren_anh_that.md`](docs/danh_gia_tren_anh_that.md), nguồn dữ liệu và giấy phép: [`docs/NGUON_VA_GIAY_PHEP.md`](docs/NGUON_VA_GIAY_PHEP.md).
 
@@ -67,6 +67,7 @@ fruitcount_app/
 - **Nhắc việc (chuông):** lô nên thu hoạch, sắp đến ngày thu hoạch, lâu chưa đếm, nhiều quả hỏng.
 - **Hướng dẫn:** quy trình, chụp ảnh và quay video đúng cách, nhận biết độ chín, cách tính, hỏi đáp.
 - **Bản đồ:** vườn và các lần đếm có GPS (lấy từ EXIF ảnh), màu theo tỉ lệ chín.
+- **Mô hình AI:** kết quả huấn luyện từng lớp, so sánh lần 1 → lần 2, quy trình dữ liệu → huấn luyện → ứng dụng, dữ liệu và giấy phép.
 - **Đánh dấu quả:** tạo bộ đáp án chuẩn trên ảnh thật (model chấm sẵn, người sửa) để đo độ chính xác đếm và làm dữ liệu huấn luyện thêm.
 - **Cài đặt:** địa chỉ API + kiểm tra kết nối, kết nối Firebase, giao diện sáng/tối, khối lượng TB mỗi quả, sao lưu/khôi phục JSON, xoá dữ liệu.
 
@@ -77,7 +78,8 @@ Ngưỡng tin cậy riêng từng loại quả nằm trong `backend/weights/thre
 
 ## Chạy trên máy (Windows)
 1. Cài Python 3.12, rồi bấm đúp `chay_api.bat` (lần đầu cài thư viện ~10 phút). Model `backend/weights/best.pt` đã có sẵn trong repo.
-2. Bấm đúp `chay_web.bat` → trình duyệt mở http://localhost:5500.
+2. Mở **http://localhost:8000** (API phục vụ luôn giao diện web), hoặc bấm đúp `chay_web.bat` → http://localhost:5500.
+   Video thử: `frontend/demo/thu_video_hong.mp4` (quét ngang ảnh mẫu PERSIMMON, CC BY 4.0).
 3. Chưa có model vẫn bấm được **"Xem ảnh mẫu 130 quả hồng"** để xem giao diện.
 4. Tài liệu API tự sinh: http://localhost:8000/docs
 
@@ -95,7 +97,7 @@ Ngưỡng tin cậy riêng từng loại quả nằm trong `backend/weights/thre
 
 ## Các điểm kỹ thuật (đưa vào báo cáo)
 - **Chia ô (tiling)** ảnh lớn thành ô 640 px chồng lấn 20%, cộng thêm lượt toàn cảnh; bỏ khung chạm mép ô; gộp bằng NMS không phân lớp kết hợp IoU và tỉ lệ giao/khung nhỏ → không đếm đôi quả nằm giữa hai ô.
-- **Video nhanh:** chỉ phân tích ~8 khung/giây (khung bỏ qua chỉ `grab()`, không giải mã), thu nhỏ khung về cạnh dài 960 px, model chạy ở 640 px; chạy nền và báo tiến độ → nhanh hơn ~8–10 lần so với phân tích mọi khung.
+- **Video nhanh:** chỉ phân tích ~5 khung/giây (khung bỏ qua chỉ `grab()`, không giải mã), thu nhỏ khung về cạnh dài 960 px, model chạy ở 640 px; chạy nền và báo tiến độ → nhanh hơn ~8–10 lần so với phân tích mọi khung.
 - **Tracking** BoT-SORT có bù chuyển động camera (GMC) cho máy quay cầm tay; ByteTrack cho máy đứng yên.
 - **Chống đếm lặp:** chỉ đếm ID tồn tại ≥ `min_hits` khung; giữ ID 60 khung khi bị lá che; tuỳ chọn chỉ đếm khi qua vạch.
 - **Bỏ phiếu độ chín theo track:** lớp cuối = lớp có tổng độ tin cậy cao nhất suốt vòng đời quả → ổn định hơn từng khung lẻ.

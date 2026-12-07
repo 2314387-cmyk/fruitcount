@@ -76,7 +76,7 @@ JOBS = {}
 
 
 @app.post("/api/video/start")
-async def video_start(file: UploadFile = File(...), conf: str = Form("auto"), tracker: str = Form("botsort"),
+async def video_start(file: UploadFile = File(...), conf: str = Form("auto"), tracker: str = Form("bytetrack"),
                       stride: int = Form(0), min_hits: int = Form(3), line: str = Form(""), imgsz: int = Form(640), crop: str = Form("auto")):
     if tracker not in ("botsort", "bytetrack"): raise HTTPException(400, "tracker phải là botsort hoặc bytetrack")
     ln = None
@@ -179,3 +179,11 @@ def gold_list():
 
 def glob_json(d):
     return [os.path.join(d, f) for f in os.listdir(d) if f.endswith(".json")] if os.path.isdir(d) else []
+
+
+# ---------- Phục vụ luôn giao diện web: chỉ cần mở http://localhost:8000 ----------
+# (đặt cuối file để mọi đường dẫn /api/... ở trên được ưu tiên)
+from fastapi.staticfiles import StaticFiles
+_WEB = os.path.join(os.path.dirname(__file__), "..", "..", "frontend")
+if os.path.isdir(_WEB):
+    app.mount("/", StaticFiles(directory=_WEB, html=True), name="web")

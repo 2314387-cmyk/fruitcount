@@ -16,6 +16,7 @@ import { profile } from './pages/profile.js';
 import { journal } from './pages/journal.js';
 import { help } from './pages/help.js';
 import { label } from './pages/label.js';
+import { modelPage } from './pages/model.js';
 import { toast, skeleton } from './core/dom.js';
 
 applyTheme();
@@ -39,6 +40,7 @@ route('/settings', page('Cài đặt', (el) => settingsPage(el)));
 route('/journal', page('Nhật ký vườn', (el, p, q) => journal(el, q)));
 route('/help', page('Hướng dẫn', (el) => help(el)));
 route('/label', page('Đánh dấu quả', (el) => label(el)));
+route('/model', page('Mô hình AI', (el) => modelPage(el)));
 route('/profile', page('Hồ sơ tài khoản', (el) => profile(el)));
 setNotFound(() => go('/'));
 setGuard((r, p) => {

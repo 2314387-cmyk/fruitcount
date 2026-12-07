@@ -276,3 +276,36 @@ code{background:var(--sunk); padding:.05rem .35rem; border-radius:4px; font-size
 .lb-canvas canvas{display:block; width:100%; cursor:crosshair; touch-action:none}
 .lb-busy{position:absolute; inset:auto 1rem 1rem auto; background:var(--ink); color:var(--sheet); padding:.4rem .7rem; border-radius:var(--r-sm); font-size:.85rem}
 @media (max-width:900px){.lb{grid-template-columns:1fr}.lb-side{position:static}}
+
+/* Mô hình AI */
+.mh{display:grid; grid-template-columns:1.4fr 1fr; gap:1.5rem; align-items:center; background:var(--sheet); border:1px solid var(--rule); border-radius:var(--r-lg); padding:1.5rem 1.75rem; margin-bottom:1rem; overflow:hidden}
+.mh h2{font-size:clamp(1.5rem,2.6vw,2.2rem); letter-spacing:-.02em; margin:.15rem 0 .5rem}
+.mh-eyebrow{color:var(--ripe); font-weight:700; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; margin:0}
+.mh-live{font-size:.85rem; color:var(--ink-3); margin:.75rem 0 0}.mh-live.on{color:var(--ok)}
+.mh-art{display:flex; justify-content:center; align-items:end; gap:.5rem}.mh-art svg{width:31%; max-width:120px; height:auto}
+.mb-tbl{width:100%; border-collapse:collapse; display:table}.mb-tbl thead{display:table-header-group}
+.mb-tbl th,.mb-tbl td{padding:.45rem .5rem; text-align:left; font-size:.86rem; border-bottom:1px solid var(--rule); white-space:nowrap}
+.mb-tbl thead th{color:var(--ink-3); font-weight:500; font-size:.76rem}
+.mb-tbl td{width:26%}.mb-tbl td em{font-style:normal; color:var(--ink-2); font-variant-numeric:tabular-nums; margin-left:.4rem}
+.mb-bar{display:inline-block; width:calc(100% - 3.2rem); height:8px; border-radius:4px; background:var(--sunk); vertical-align:middle; overflow:hidden}
+.mb-bar i{display:block; height:100%; border-radius:4px; background:var(--ink-3)}
+.mb-bar.p i{background:#5B8DB8}.mb-bar.r i{background:var(--unripe)}.mb-bar.m i{background:var(--ripe)}
+.mb-bar.old i{background:var(--ink-3); opacity:.55}.mb-bar.new i{background:var(--ripe)}
+.mb-dot{display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:.45rem; background:var(--ink-3)}
+.mb-dot.c-cacao{background:#A0612A}.mb-dot.c-hong{background:var(--ripe)}.mb-dot.c-dau{background:#D33F49}
+.key .mk-p::before,.key .mk-r::before,.key .mk-m::before{content:''; display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:.3rem; vertical-align:-1px}
+.key{display:flex; gap:.75rem; font-size:.8rem; color:var(--ink-2)}
+.key .mk-p::before{background:#5B8DB8}.key .mk-r::before{background:var(--unripe)}.key .mk-m::before{background:var(--ripe)}
+.mb-cmp{list-style:none; margin:0 0 .5rem; padding:0; display:grid; gap:.7rem}
+.mb-cmp li > span{font-size:.86rem; font-weight:500}
+.mb-pair{display:grid; grid-template-columns:1fr 3.4rem; gap:.2rem .4rem; align-items:center; margin-top:.2rem}
+.mb-pair .mb-bar{width:100%}.mb-pair em{font-style:normal; font-size:.8rem; color:var(--ink-2); font-variant-numeric:tabular-nums}
+.mk-old{color:var(--ink-3)}.mk-new{color:var(--ripe)}
+.mb-flow{margin:1rem 0}.mb-flow ol{list-style:none; margin:.25rem 0 0; padding:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.75rem; counter-reset:s}
+.mb-flow li{position:relative; display:grid; gap:.25rem; align-content:start; padding:.85rem .9rem; border:1px solid var(--rule); border-radius:var(--r); background:var(--paper)}
+.mb-flow li:not(:last-child)::after{content:'→'; position:absolute; right:-.62rem; top:50%; transform:translateY(-50%); color:var(--ink-3); font-weight:700; z-index:1}
+.mb-flow small{color:var(--ink-2); font-size:.8rem; line-height:1.4}
+.mb-n{width:26px; height:26px; border-radius:50%; display:grid; place-items:center; background:var(--ink); color:var(--sheet); font-size:.8rem; font-weight:700}
+.mb-list{margin:0; padding-left:1.1rem; display:grid; gap:.5rem; font-size:.88rem; color:var(--ink-2)}
+@media (max-width:1100px){ .mb-flow ol{grid-template-columns:1fr 1fr} .mb-flow li::after{display:none} .mh{grid-template-columns:1fr} }
+@media (max-width:700px){ .mb-tbl th,.mb-tbl td{white-space:normal} .mb-flow ol{grid-template-columns:1fr} }
