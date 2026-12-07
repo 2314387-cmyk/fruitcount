@@ -64,7 +64,7 @@ export async function modelPage(page) {
       <tbody>${DATA.map((r) => `<tr>${r.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
     <div class="panel"><h3>Hạn chế và hướng phát triển</h3>
       <ul class="mb-list"><li>Quả nhỏ, bị lá che, ảnh độ phân giải thấp còn bị bỏ sót → dùng <b>video</b> để mỗi quả được nhìn từ nhiều góc.</li>
-      <li>Thiếu ảnh vườn Việt Nam → trang <a href="#/label">Đánh dấu quả</a> tạo bộ đáp án chuẩn và dữ liệu học thêm.</li>
+      <li>Thu thập thêm ảnh vườn Việt Nam để huấn luyện bổ sung.</li>
       <li>Huấn luyện lại theo ô cắt cùng cỡ lúc suy luận để bắt quả nhỏ.</li>
       <li>Model chấm độ chín riêng trên từng quả cắt ra (đã thử nghiệm).</li></ul></div>
   </section>`;

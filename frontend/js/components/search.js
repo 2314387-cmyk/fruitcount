@@ -49,7 +49,6 @@ const PAGES = [
   ['/journal', 'Nhật ký vườn', 'tuoi bon phan phun thuoc thu hoach chi phi'],
   ['/reports', 'Báo cáo', 'du bao thu hoach xuat csv pdf'],
   ['/model', 'Mô hình AI', 'yolo map do chinh xac huan luyen'],
-  ['/label', 'Đánh dấu quả', 'dap an chuan gold gan nhan'],
   ['/map', 'Bản đồ', 'gps vi tri toa do'],
   ['/help', 'Hướng dẫn', 'cach dung hoi dap chup anh'],
   ['/settings', 'Cài đặt', 'api firebase giao dien sao luu'],

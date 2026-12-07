@@ -68,7 +68,6 @@ fruitcount_app/
 - **Hướng dẫn:** quy trình, chụp ảnh và quay video đúng cách, nhận biết độ chín, cách tính, hỏi đáp.
 - **Bản đồ:** vườn và các lần đếm có GPS (lấy từ EXIF ảnh), màu theo tỉ lệ chín.
 - **Mô hình AI:** kết quả huấn luyện từng lớp, so sánh lần 1 → lần 2, quy trình dữ liệu → huấn luyện → ứng dụng, dữ liệu và giấy phép.
-- **Đánh dấu quả:** tạo bộ đáp án chuẩn trên ảnh thật (model chấm sẵn, người sửa) để đo độ chính xác đếm và làm dữ liệu huấn luyện thêm.
 - **Tìm kiếm nhanh (Ctrl+K hoặc phím /):** ô tìm trên thanh trên cùng và ở trang Tổng quan; tìm cùng lúc vườn, lô, lần phân tích, nhật ký, trang và thao tác; gõ không dấu vẫn ra ("hong gion" → "Hồng giòn"), tô sáng phần khớp, lọc theo phạm vi bằng phím Tab, điều hướng bằng phím mũi tên, nhớ các mục mở gần đây.
 - **Vườn và lô:** ô tìm theo tên, địa chỉ, loại cây, ghi chú; lọc theo loại cây (kèm số lô); sắp xếp theo tên, tỉ lệ chín, nên thu hoạch trước, đếm gần đây, số cây.
 - **Hiệu ứng giao diện:** chuyển trang có thanh tiến trình và nội dung hiện dần theo thứ tự, số liệu đếm lên, thanh biểu đồ mọc dần, nút có hiệu ứng gợn sóng khi bấm, thẻ nổi lên khi rê chuột kèm vệt sáng theo con trỏ, thẻ loại quả nghiêng 3D, nền chuyển động nhẹ ở phần đầu trang, thanh bên có nền trượt theo mục đang chọn, biểu đồ cột mọc lên và đường xu hướng vẽ dần, phần dưới trang hiện dần khi cuộn tới, hộp thoại/thông báo trượt vào; tự tắt khi máy bật chế độ giảm chuyển động.
@@ -96,7 +95,6 @@ Ngưỡng tin cậy riêng từng loại quả nằm trong `backend/weights/thre
 | `POST /api/video/start` | như trên nhưng chạy nền → trả `job` ngay |
 | `GET /api/video/{job}` | tiến độ (`frac`, số quả tạm tính, thời gian còn lại) và kết quả khi xong |
 | `GET /api/thresholds` | ngưỡng tin cậy đang dùng cho từng loại quả |
-| `POST /api/gold`, `GET /api/gold` | lưu / liệt kê ảnh đã đánh dấu (bộ đáp án chuẩn) |
 
 ## Các điểm kỹ thuật (đưa vào báo cáo)
 - **Chia ô (tiling)** ảnh lớn thành ô 640 px chồng lấn 20%, cộng thêm lượt toàn cảnh; bỏ khung chạm mép ô; gộp bằng NMS không phân lớp kết hợp IoU và tỉ lệ giao/khung nhỏ → không đếm đôi quả nằm giữa hai ô.
@@ -117,4 +115,3 @@ Ngưỡng tin cậy riêng từng loại quả nằm trong `backend/weights/thre
 
 ## Ghi chú
 - `frontend/js/services/config.js` chứa cấu hình web Firebase của dự án. Đây là cấu hình công khai theo thiết kế của Firebase (bảo mật nằm ở `firestore.rules`); muốn dùng dự án Firebase riêng thì thay bằng cấu hình của bạn.
-- Ảnh trong bộ đáp án (`backend/gold/`) không đưa lên repo.

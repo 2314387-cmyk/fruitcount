@@ -265,17 +265,6 @@ code{background:var(--sunk); padding:.05rem .35rem; border-radius:4px; font-size
 .plot-card .btn-row{margin-top:.2rem}
 @media (max-width:900px){ .farm2-head{grid-template-columns:1fr} .farm2-stats{flex-wrap:wrap; gap:1rem} }
 
-/* Đánh dấu quả */
-.lb{display:grid; grid-template-columns:300px minmax(0,1fr); gap:1.75rem; align-items:start}
-.lb-side{position:sticky; top:5rem; min-width:0}
-.lb-main{min-width:0}
-.lb-help{margin:1rem 0; padding-left:1.1rem; display:grid; gap:.45rem; font-size:.88rem; color:var(--ink-2)}
-.lb-stat{border-top:1px solid var(--rule); padding-top:.75rem}
-.lb-head{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap:1rem; margin-bottom:.75rem}
-.lb-canvas{position:relative; border:1px solid var(--rule); border-radius:var(--r-lg); overflow:hidden; background:var(--sunk)}
-.lb-canvas canvas{display:block; width:100%; cursor:crosshair; touch-action:none}
-.lb-busy{position:absolute; inset:auto 1rem 1rem auto; background:var(--ink); color:var(--sheet); padding:.4rem .7rem; border-radius:var(--r-sm); font-size:.85rem}
-@media (max-width:900px){.lb{grid-template-columns:1fr}.lb-side{position:static}}
 
 /* Mô hình AI */
 .mh{display:grid; grid-template-columns:1.4fr 1fr; gap:1.5rem; align-items:center; background:var(--sheet); border:1px solid var(--rule); border-radius:var(--r-lg); padding:1.5rem 1.75rem; margin-bottom:1rem; overflow:hidden}

@@ -16,7 +16,7 @@ export function enterPage(el) {
   for (const g of groups) [...g.children].forEach((c, i) => c.style.setProperty('--i', i));
   el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter');
   clearTimeout(enterT); enterT = setTimeout(() => el.classList.remove('enter'), 1800);
-  countUp(el.querySelectorAll('.kpi b, .cc-num b, .mh h2 + p b, .lb-stat b'));
+  countUp(el.querySelectorAll('.kpi b, .cc-num b, .mh h2 + p b'));
   reveal(el);
 }
 

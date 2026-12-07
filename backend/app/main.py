@@ -128,57 +128,9 @@ async def analyze_video(file: UploadFile = File(...), conf: str = Form("auto"),
         os.remove(path)
 
 
-# ---------- Bộ đáp án chuẩn ("Đánh dấu quả") ----------
-# Người dùng chấm đủ từng quả trên ảnh thật → lưu ảnh gốc + toạ độ các chấm vào backend/gold/<loại quả>/.
-# Dùng để ĐO độ chính xác đếm thật sự và để huấn luyện thêm.
-import json, re, time as _time
-GOLD = os.path.join(os.path.dirname(__file__), "..", "gold")
-
-
 @app.get("/api/thresholds")
 def thresholds():
     return det().thr
-
-
-@app.post("/api/gold")
-async def gold_save(file: UploadFile = File(...), crop: str = Form(...), points: str = Form(...), meta: str = Form("{}")):
-    c = _crop(crop)
-    if c is None: raise HTTPException(400, "Hãy chọn loại quả.")
-    try:
-        pts = [[round(float(x), 1), round(float(y), 1)] for x, y in json.loads(points)]
-        info = json.loads(meta or "{}")
-    except Exception:
-        raise HTTPException(400, "Dữ liệu chấm không hợp lệ.")
-    data = await _read(file)
-    img = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
-    if img is None: raise HTTPException(400, "Không đọc được ảnh.")
-    d = os.path.join(GOLD, c); os.makedirs(d, exist_ok=True)
-    name = re.sub(r"[^A-Za-z0-9_.-]+", "_", os.path.splitext(file.filename or "anh")[0])[:60]
-    ext = os.path.splitext(file.filename or "")[1].lower() or ".jpg"
-    stem = f'{_time.strftime("%Y%m%d-%H%M%S")}_{name}'
-    open(os.path.join(d, stem + ext), "wb").write(data)
-    h, w = img.shape[:2]
-    json.dump(dict(image=stem + ext, crop=c, width=w, height=h, count=len(pts), points=pts, saved=_time.strftime("%Y-%m-%d %H:%M:%S"), **info),
-              open(os.path.join(d, stem + ".json"), "w", encoding="utf-8"), ensure_ascii=False)
-    return gold_list()
-
-
-@app.get("/api/gold")
-def gold_list():
-    out = {}
-    for c in ("cacao", "hong", "dau"):
-        items = []
-        for f in sorted(glob_json(os.path.join(GOLD, c))):
-            try:
-                j = json.load(open(f, encoding="utf-8")); items.append(dict(image=j["image"], count=j["count"], model=j.get("model_count"), saved=j.get("saved")))
-            except Exception:
-                pass
-        out[c] = items
-    return out
-
-
-def glob_json(d):
-    return [os.path.join(d, f) for f in os.listdir(d) if f.endswith(".json")] if os.path.isdir(d) else []
 
 
 # ---------- Phục vụ luôn giao diện web: chỉ cần mở http://localhost:8000 ----------

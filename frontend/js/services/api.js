@@ -37,8 +37,3 @@ export async function analyzeVideo(file, o, onProgress) {
   }
 }
 export const thresholds = () => call('/api/thresholds');
-export const goldList = () => call('/api/gold');
-export function goldSave(file, crop, points, meta) {
-  const fd = new FormData(); fd.append('file', file); fd.append('crop', crop); fd.append('points', JSON.stringify(points)); fd.append('meta', JSON.stringify(meta || {}));
-  return call('/api/gold', { method: 'POST', body: fd });
-}
