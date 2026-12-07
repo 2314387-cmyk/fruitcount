@@ -7,6 +7,7 @@ import { alerts } from '../services/alerts.js';
 import { stackedBars, donut } from '../components/charts.js';
 import { fruitArt } from '../components/fruit-art.js';
 import { current } from '../services/auth.js';
+import { openSearch } from '../components/search.js';
 
 const ripeBar = (s) => { const n = s.chin + s.chua_chin + s.hong || 1; return `<div class="rbar" role="img" aria-label="${s.chin} chín, ${s.chua_chin} chưa chín, ${s.hong} hỏng"><i class="s-chin" style="width:${s.chin / n * 100}%"></i><i class="s-chua_chin" style="width:${s.chua_chin / n * 100}%"></i><i class="s-hong" style="width:${s.hong / n * 100}%"></i></div>`; };
 
@@ -34,6 +35,8 @@ export async function dashboard(page) {
   <section class="hero">
     <div class="hero-text"><h2>${hello}, ${esc(u.name.split(' ').slice(-1)[0])}.</h2>
       <p class="muted">${S.analyses.length ? `Lần đếm gần nhất ${ago(S.analyses[0].createdAt)}. Số liệu tính trong 30 ngày qua.` : 'Bắt đầu bằng việc tạo vườn và phân tích một ảnh.'}${A.length ? ` Có <a href="#" id="openBell">${A.length} việc cần chú ý</a>.` : ''}</p>
+      <button class="hero-search" type="button" id="heroSearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>Tìm vườn, lô, lần phân tích, nhật ký…</span><kbd>Ctrl K</kbd></button>
+      <div class="hero-chips" aria-label="Tìm nhanh theo loại quả">${Object.entries(CROPS).map(([k, l]) => `<button type="button" class="hchip c-${k}" data-q="${esc(l)}">${l}</button>`).join('')}${S.farms.length ? `<button type="button" class="hchip" data-q="" data-scope="farm">Tất cả vườn (${S.farms.length})</button>` : ''}</div>
       <div class="btn-row"><a class="btn primary" href="#/analyze">Phân tích mới</a><a class="btn ghost" href="#/journal">Ghi nhật ký</a></div></div>
     <div class="crop-cards">${crops.map((c) => { const s = t.byCrop[c] || { chin: 0, chua_chin: 0, hong: 0, chua_ro: 0 }; const n = sumTotal(s);
       return `<a class="crop-card c-${c}" href="#/history"><div class="cc-art" aria-hidden="true">${fruitArt[c]?.('xanh') || ''}${fruitArt[c]?.('chin') || ''}</div>
@@ -67,5 +70,7 @@ export async function dashboard(page) {
       : `<div class="empty-cta"><p>Chưa có lần phân tích nào.</p><a class="btn primary" href="#/analyze">Phân tích ảnh đầu tiên</a></div>`}</div>
   </section>
   ${all.fruits ? `<p class="muted foot-note">Từ trước đến nay: ${num(all.fruits)} quả trong ${num(all.analyses)} lần phân tích · ${num(S.farms.length)} vườn · ${num(S.plots.length)} lô · ${num(S.logs.length)} mục nhật ký.</p>` : ''}`;
+  page.querySelector('#heroSearch').onclick = () => openSearch();
+  page.querySelectorAll('.hchip').forEach((b) => (b.onclick = () => openSearch(b.dataset.q, b.dataset.scope || '')));
   const ob = page.querySelector('#openBell'); if (ob) ob.onclick = (e) => { e.preventDefault(); e.stopPropagation(); document.getElementById('bellBtn').click(); };
 }

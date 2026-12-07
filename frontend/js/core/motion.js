@@ -17,7 +17,70 @@ export function enterPage(el) {
   el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter');
   clearTimeout(enterT); enterT = setTimeout(() => el.classList.remove('enter'), 1800);
   countUp(el.querySelectorAll('.kpi b, .cc-num b, .mh h2 + p b, .lb-stat b'));
+  reveal(el);
 }
+
+// Phần nằm dưới màn hình lúc mở trang: ẩn đi, hiện dần khi cuộn tới (cả khi nhảy cóc qua)
+let pending = [], rq = 0;
+function reveal(el) {
+  pending = [];
+  const H = innerHeight;
+  for (const c of el.querySelectorAll(':scope > *, .dash-grid > *, .kpis > *, .plots > *, .plot-grid > *, .farm2, .panel, .mb-flow li, .tbl tbody tr')) {
+    if (c.parentElement?.closest('.rv')) continue;
+    if (c.getBoundingClientRect().top > H - 24) { c.classList.add('rv'); pending.push(c); }
+  }
+}
+function checkReveal() {
+  rq = 0; const H = innerHeight; let k = 0;
+  pending = pending.filter((t) => {
+    if (!t.isConnected) return false;
+    const r = t.getBoundingClientRect(); if (r.top > H * 0.94 && r.bottom > H + 1) return true;
+    t.style.setProperty('--d', `${Math.min(k++, 6) * 70}ms`); t.classList.add('rv-in');
+    t.addEventListener('transitionend', () => { t.classList.remove('rv', 'rv-in'); t.style.removeProperty('--d'); }, { once: true });
+    return false;
+  });
+}
+const queueReveal = () => { if (!rq && pending.length) rq = requestAnimationFrame(checkReveal); };
+addEventListener('scroll', queueReveal, { passive: true, capture: true });
+addEventListener('resize', queueReveal, { passive: true });
+
+// Ánh sáng theo con trỏ trên thẻ + thẻ loại quả nghiêng 3D
+export function initFx() {
+  if (reduce()) return;
+  const SEL = '.kpi, .panel, .crop-card, .plot-card, .farm2, .mh';
+  let raf = 0, ev, tilt;
+  addEventListener('pointermove', (e) => { ev = e; if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
+  function tick() {
+    raf = 0; const e = ev; if (!e || e.pointerType === 'touch' || !e.target.closest) return;
+    for (let c = e.target.closest(SEL); c; c = c.parentElement?.closest(SEL)) {
+      const r = c.getBoundingClientRect(); c.style.setProperty('--mx', `${e.clientX - r.left}px`); c.style.setProperty('--my', `${e.clientY - r.top}px`);
+    }
+    const t = e.target.closest('.crop-card');
+    if (tilt && tilt !== t) { tilt.style.removeProperty('--rx'); tilt.style.removeProperty('--ry'); }
+    if (t) {
+      const r = t.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
+      t.style.setProperty('--ry', `${(px * 12).toFixed(2)}deg`); t.style.setProperty('--rx', `${(-py * 12).toFixed(2)}deg`);
+    }
+    tilt = t;
+  }
+}
+
+// Viên nền trượt theo mục đang chọn ở thanh bên
+export function navPill() {
+  const nav = document.querySelector('.side .nav'); if (!nav) return;
+  let p = nav.querySelector('.nav-pill');
+  const first = !p;
+  if (first) { p = document.createElement('span'); p.className = 'nav-pill'; p.setAttribute('aria-hidden', 'true'); nav.prepend(p); }
+  const a = nav.querySelector('a.active');
+  if (!a) { p.classList.remove('on'); return; }
+  const wasOff = !p.classList.contains('on');
+  p.classList.toggle('still', first || wasOff);
+  p.style.height = `${a.offsetHeight}px`; p.style.transform = `translateY(${a.offsetTop}px)`;
+  requestAnimationFrame(() => { p.classList.add('on'); requestAnimationFrame(() => p.classList.remove('still')); });
+}
+
+// Tiêu đề trang trên thanh trên cùng đổi mượt
+export function titleIn(el) { if (!el || reduce()) return; el.classList.remove('ti'); void el.offsetWidth; el.classList.add('ti'); }
 
 // Số chạy từ 0 tới giá trị (giữ định dạng Việt Nam: 1.234 và 0,705; giữ phần chữ phía sau như %, kg)
 export function countUp(nodes, ms = 900) {

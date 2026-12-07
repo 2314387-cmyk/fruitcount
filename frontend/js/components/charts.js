@@ -42,7 +42,7 @@ export function trendLine(pts, { target = 0.8, eta = null, height = 140 } = {}) 
   const X = (x) => L + (W - L - 8) * (x - x0) / (x1 - x0), Y = (v) => T + (H - T - B) * (1 - v);
   let g = [0, .5, 1].map((t) => `<line class="grid" x1="${L}" x2="${W}" y1="${Y(t)}" y2="${Y(t)}"/><text class="ax" x="${L - 5}" y="${Y(t) + 4}" text-anchor="end">${t * 100}%</text>`).join('');
   g += `<line class="target" x1="${L}" x2="${W}" y1="${Y(target)}" y2="${Y(target)}"><title>Ngưỡng thu hoạch ${target * 100}%</title></line>`;
-  g += `<polyline class="ln" points="${pts.map((p) => `${X(p.x)},${Y(p.y)}`).join(' ')}"/>`;
+  g += `<polyline class="ln" pathLength="1" points="${pts.map((p) => `${X(p.x)},${Y(p.y)}`).join(' ')}"/>`;
   g += pts.map((p) => `<circle class="pt" cx="${X(p.x)}" cy="${Y(p.y)}" r="3.5"><title>${new Date(p.x * 864e5).toLocaleDateString('vi-VN')}: ${Math.round(p.y * 100)}% chín</title></circle>`).join('');
   if (etaX) { const l = pts[pts.length - 1]; g += `<line class="fc" x1="${X(l.x)}" y1="${Y(l.y)}" x2="${X(etaX)}" y2="${Y(target)}"/><circle class="pt fc-pt" cx="${X(etaX)}" cy="${Y(target)}" r="4"><title>Dự kiến đạt ${target * 100}% chín: ${new Date(eta).toLocaleDateString('vi-VN')}</title></circle>`; }
   g += `<text class="ax" x="${L}" y="${H - 4}">${new Date(x0 * 864e5).toLocaleDateString('vi-VN')}</text><text class="ax" x="${W}" y="${H - 4}" text-anchor="end">${new Date(x1 * 864e5).toLocaleDateString('vi-VN')}</text>`;

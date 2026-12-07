@@ -1,0 +1,110 @@
+/* Tìm kiếm: nút trên thanh trên cùng, bảng tìm nhanh (Ctrl+K), ô tìm ở trang chủ và trang Vườn và lô */
+kbd{font:600 .7rem/1 var(--font); padding:.22rem .42rem; border-radius:5px; border:1px solid var(--rule); border-bottom-width:2px; background:var(--sheet); color:var(--ink-3); white-space:nowrap}
+mark{background:color-mix(in srgb,var(--ripe) 28%,transparent); color:inherit; border-radius:3px; padding:0 .04em; box-shadow:0 1px 0 color-mix(in srgb,var(--ripe) 55%,transparent)}
+
+/* Nút tìm trên thanh trên cùng */
+.search-trigger{display:flex; align-items:center; gap:.55rem; width:min(300px,30vw); padding:.42rem .5rem .42rem .75rem; border:1px solid var(--rule); border-radius:999px; background:var(--paper); color:var(--ink-3); font:inherit; font-size:.86rem; cursor:pointer;
+  transition:border-color .2s, box-shadow .25s, color .2s, transform .18s var(--ease-out)}
+.search-trigger svg{width:17px; height:17px; flex:none; fill:none; stroke:currentColor; stroke-width:2.1; stroke-linecap:round; transition:transform .35s var(--ease-spring), stroke .2s}
+.search-trigger span{flex:1; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.search-trigger:hover{border-color:color-mix(in srgb,var(--ripe) 50%,var(--rule)); color:var(--ink-2); box-shadow:0 0 0 4px color-mix(in srgb,var(--ripe) 11%,transparent)}
+.search-trigger:hover svg{transform:rotate(-12deg) scale(1.12); stroke:var(--ripe)}
+.search-trigger:active{transform:scale(.98)}
+@media (max-width:1100px){ .search-trigger{width:auto; padding:.5rem; border-radius:50%} .search-trigger span, .search-trigger kbd{display:none} }
+
+/* Bảng tìm nhanh */
+.cmdk{position:fixed; inset:0; z-index:400; display:grid; justify-items:center; align-items:start; padding:11vh 1rem 1rem}
+.cmdk-back{position:absolute; inset:0; background:color-mix(in srgb,#0B110D 52%,transparent); backdrop-filter:blur(7px) saturate(1.15); -webkit-backdrop-filter:blur(7px) saturate(1.15); opacity:0; transition:opacity .22s ease}
+.cmdk-panel{position:relative; width:min(700px,100%); max-height:min(74vh,640px); display:flex; flex-direction:column; background:var(--sheet); border:1px solid var(--rule); border-radius:18px; overflow:hidden;
+  box-shadow:0 40px 90px -25px rgba(0,0,0,.6), 0 0 0 1px color-mix(in srgb,var(--ink) 4%,transparent);
+  opacity:0; transform:translateY(-14px) scale(.965); transition:opacity .22s var(--ease-out), transform .38s var(--ease-spring)}
+.cmdk-panel::before{content:''; position:absolute; inset:0 0 auto 0; height:2px; background:linear-gradient(90deg,transparent,var(--unripe),var(--ripe),transparent); opacity:.9; background-size:200% 100%; animation:cmdkLine 3s linear infinite}
+@keyframes cmdkLine{from{background-position:100% 0}to{background-position:-100% 0}}
+.cmdk.in .cmdk-back{opacity:1}.cmdk.in .cmdk-panel{opacity:1; transform:none}
+.cmdk.out .cmdk-back{opacity:0}.cmdk.out .cmdk-panel{opacity:0; transform:translateY(-8px) scale(.98); transition-duration:.16s}
+.cmdk-in{display:flex; align-items:center; gap:.75rem; padding:1.05rem 1.15rem; border-bottom:1px solid var(--rule)}
+.cmdk-in svg{width:22px; height:22px; flex:none; fill:none; stroke:var(--ripe); stroke-width:2.2; stroke-linecap:round}
+.cmdk-in input{flex:1; min-width:0; border:0; outline:0; background:none; padding:0; font:inherit; font-size:1.12rem; color:var(--ink)}
+.cmdk-in input::placeholder{color:var(--ink-3)}
+.cmdk-in kbd{cursor:pointer}
+.cmdk-scope{display:flex; gap:.35rem; padding:.6rem 1rem; border-bottom:1px solid var(--rule); overflow-x:auto; scrollbar-width:none}
+.cmdk-scope::-webkit-scrollbar{display:none}
+.cmdk-scope button{display:inline-flex; align-items:center; gap:.35rem; border:1px solid var(--rule); background:none; color:var(--ink-2); font:inherit; font-size:.8rem; padding:.28rem .72rem; border-radius:999px; cursor:pointer; white-space:nowrap;
+  transition:background .2s, color .2s, border-color .2s, transform .18s var(--ease-out)}
+.cmdk-scope button:hover{border-color:var(--ink-3); color:var(--ink)}
+.cmdk-scope button:active{transform:scale(.95)}
+.cmdk-scope button i{font-style:normal; font-size:.7rem; font-weight:700; min-width:1.1rem; padding:.05rem .35rem; border-radius:999px; background:color-mix(in srgb,currentColor 13%,transparent)}
+.cmdk-scope button i:empty{display:none}
+.cmdk-scope button[aria-selected="true"]{background:var(--ink); color:var(--sheet); border-color:var(--ink); animation:pop .3s var(--ease-spring)}
+.cmdk-list{overflow-y:auto; padding:.3rem .5rem .6rem; overscroll-behavior:contain; scroll-padding:.6rem}
+.cmdk-g{animation:fadeIn .25s ease both}
+.cmdk-gh{margin:.75rem .65rem .3rem; font-size:.7rem; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--ink-3)}
+.cmdk-it{position:relative; display:grid; grid-template-columns:38px minmax(0,1fr) auto 14px; align-items:center; gap:.75rem; padding:.5rem .65rem; border-radius:11px; text-decoration:none; color:var(--ink);
+  animation:ckIn .34s var(--ease-out) both; animation-delay:calc(var(--j,0) * 16ms); transition:background .15s}
+@keyframes ckIn{from{opacity:0; transform:translateY(7px)}to{opacity:1; transform:none}}
+.cmdk-it.on{background:color-mix(in srgb,var(--ripe) 12%,transparent)}
+.cmdk-it.on::before{content:''; position:absolute; left:0; top:22%; bottom:22%; width:3px; border-radius:3px; background:var(--ripe); animation:barIn .25s var(--ease-spring)}
+@keyframes barIn{from{transform:scaleY(0)}}
+.ck-ic{width:38px; height:38px; border-radius:10px; display:grid; place-items:center; background:var(--paper); border:1px solid var(--rule); overflow:hidden; color:var(--ink-2); transition:transform .3s var(--ease-spring)}
+.cmdk-it.on .ck-ic{transform:scale(1.07)}
+.ck-ic svg{width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+.ck-ic img{width:100%; height:100%; object-fit:cover}
+.k-farm .ck-ic{color:var(--unripe)}.k-act .ck-ic{color:var(--ripe); background:color-mix(in srgb,var(--ripe) 10%,var(--paper))}.k-log .ck-ic{color:var(--bad)}.k-page .ck-ic{color:var(--focus)}
+.cmdk-it.c-hong .ck-ic{color:var(--ripe)}.cmdk-it.c-cacao .ck-ic{color:#C98A12}.cmdk-it.c-dau .ck-ic{color:#D3243A}
+.ck-tx{display:grid; min-width:0; gap:.05rem}
+.ck-tx b{font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.ck-tx small{color:var(--ink-3); font-size:.79rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.ck-kind{font-size:.68rem; color:var(--ink-3); border:1px solid var(--rule); border-radius:999px; padding:.1rem .5rem; white-space:nowrap}
+.ck-go{opacity:0; transform:translateX(-5px); transition:opacity .2s, transform .25s var(--ease-out); color:var(--ripe); font-weight:800}
+.cmdk-it.on .ck-go{opacity:1; transform:none}
+.cmdk-empty{display:grid; justify-items:center; gap:.35rem; padding:2.6rem 1rem; color:var(--ink-3); text-align:center}
+.cmdk-empty svg{width:44px; height:44px; fill:none; stroke:currentColor; stroke-width:1.6; opacity:.55; animation:bob 2.4s ease-in-out infinite}
+.cmdk-empty p{margin:0; color:var(--ink-2); font-weight:600}
+.cmdk-foot{display:flex; gap:1rem; align-items:center; padding:.55rem 1rem; border-top:1px solid var(--rule); font-size:.74rem; color:var(--ink-3); background:var(--paper)}
+.cmdk-foot kbd{margin-right:.15rem}
+.cmdk-n{margin-left:auto; font-weight:700; color:var(--ink-2)}
+.cmdk-load{display:flex; justify-content:center; gap:.4rem; padding:2.2rem}
+.cmdk-load span{width:8px; height:8px; border-radius:50%; background:var(--ripe); animation:dots 1s ease-in-out infinite}
+.cmdk-load span:nth-child(2){animation-delay:.15s}.cmdk-load span:nth-child(3){animation-delay:.3s}
+@keyframes dots{0%,100%{transform:scale(.55); opacity:.35}50%{transform:scale(1); opacity:1}}
+body.cmdk-on{overflow:hidden}
+@media (max-width:640px){ .cmdk{padding-top:.75rem} .ck-kind, .cmdk-foot span:not(.cmdk-n){display:none} .cmdk-it{grid-template-columns:38px minmax(0,1fr) 14px} }
+
+/* Ô tìm ở trang Tổng quan */
+.hero-search{display:flex; align-items:center; gap:.65rem; width:100%; max-width:460px; padding:.78rem .8rem .78rem 1rem; margin-top:.3rem; border:1px solid var(--rule); border-radius:14px; background:var(--sheet); color:var(--ink-3); font:inherit; font-size:.95rem; cursor:text; box-shadow:var(--shadow);
+  transition:border-color .2s, box-shadow .25s, transform .2s var(--ease-out)}
+.hero-search svg{width:20px; height:20px; flex:none; fill:none; stroke:var(--ripe); stroke-width:2.2; stroke-linecap:round; transition:transform .35s var(--ease-spring)}
+.hero-search span{flex:1; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.hero-search:hover{border-color:var(--ripe); transform:translateY(-2px); box-shadow:0 0 0 5px color-mix(in srgb,var(--ripe) 12%,transparent), 0 14px 30px -18px color-mix(in srgb,var(--ink) 70%,transparent)}
+.hero-search:hover svg{transform:rotate(-12deg) scale(1.15)}
+.hero-chips{display:flex; flex-wrap:wrap; gap:.4rem; margin-bottom:.35rem}
+.hchip{display:inline-flex; align-items:center; gap:.4rem; border:1px solid var(--rule); background:var(--sheet); color:var(--ink-2); font:inherit; font-size:.8rem; padding:.26rem .7rem; border-radius:999px; cursor:pointer;
+  transition:border-color .2s, color .2s, transform .2s var(--ease-spring), box-shadow .2s}
+.hchip::before{content:''; width:7px; height:7px; border-radius:50%; background:var(--ink-3); transition:transform .3s var(--ease-spring)}
+.hchip.c-hong::before{background:var(--ripe)}.hchip.c-cacao::before{background:#E3A11F}.hchip.c-dau::before{background:#D3243A}
+.hchip:hover{color:var(--ink); border-color:var(--ink-3); transform:translateY(-2px); box-shadow:0 8px 16px -12px color-mix(in srgb,var(--ink) 70%,transparent)}
+.hchip:hover::before{transform:scale(1.5)}
+
+/* Thanh tìm + lọc ở trang Vườn và lô */
+.farm-tools{display:flex; flex-wrap:wrap; gap:.7rem 1rem; align-items:center; padding:.65rem; margin-bottom:.5rem; background:color-mix(in srgb,var(--sheet) 88%,transparent); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  border:1px solid var(--rule); border-radius:var(--r-lg); position:sticky; top:64px; z-index:6; box-shadow:0 10px 24px -20px color-mix(in srgb,var(--ink) 80%,transparent)}
+.sbox{flex:1 1 300px; display:flex; align-items:center; gap:.55rem; padding:.55rem .7rem; border:1px solid var(--rule); border-radius:10px; background:var(--paper); cursor:text; transition:border-color .2s, box-shadow .25s}
+.sbox:focus-within{border-color:var(--ripe); box-shadow:0 0 0 4px color-mix(in srgb,var(--ripe) 14%,transparent)}
+.sbox svg{width:18px; height:18px; flex:none; fill:none; stroke:var(--ink-3); stroke-width:2.1; stroke-linecap:round; transition:stroke .2s, transform .35s var(--ease-spring)}
+.sbox:focus-within svg{stroke:var(--ripe); transform:scale(1.12) rotate(-10deg)}
+.sbox input{flex:1; min-width:0; border:0; outline:0; background:none; padding:0; font:inherit; color:var(--ink); box-shadow:none}
+.sbox input:focus{outline:0; box-shadow:none}
+.sbox input::-webkit-search-cancel-button{display:none}
+.sbox-x{flex:none; display:grid; place-items:center; width:22px; height:22px; border:0; border-radius:50%; background:var(--sunk); color:var(--ink-2); font-size:1rem; line-height:1; cursor:pointer; animation:pop .25s var(--ease-spring)}
+.sbox-x:hover{background:var(--ink); color:var(--sheet)}
+.sbox kbd{transition:opacity .2s}.sbox:focus-within kbd{opacity:0}
+.crop-seg button{display:inline-flex; align-items:center; gap:.4rem}
+.crop-seg button[class^="c-"]::before{content:''; width:8px; height:8px; border-radius:50%}
+.crop-seg button i{font-style:normal; font-size:.7rem; font-weight:700; padding:.05rem .4rem; border-radius:999px; background:color-mix(in srgb,currentColor 14%,transparent)}
+.sort-sel{display:flex; align-items:center; gap:.45rem; margin:0}
+.sort-sel select{width:auto}
+.farm-n{margin:.15rem .2rem .9rem}.farm-n b{color:var(--ink)}
+.farm2-stats dd small{font-size:.72em; color:var(--ink-3); font-weight:600}
+.refilter .farm2, .refilter .plot-card{animation:rise .42s var(--ease-out) both; animation-delay:calc(var(--i,0) * 35ms)}
+.search-empty svg{width:50px; height:50px; fill:none; stroke:var(--ink-3); stroke-width:1.6; stroke-linecap:round; animation:bob 2.4s ease-in-out infinite}
+@media (max-width:960px){ .farm-tools{top:56px} }

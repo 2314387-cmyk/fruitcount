@@ -6,6 +6,8 @@ import * as api from '../services/api.js';
 import { go } from '../core/router.js';
 import * as db from '../services/db.js';
 import { alerts } from '../services/alerts.js';
+import { searchTrigger, openSearch } from './search.js';
+import { navPill, titleIn } from '../core/motion.js';
 
 const NAV = [
   ['/', 'Tổng quan', '<path d="M4 13h6V4H4zm0 7h6v-5H4zm10 0h6v-9h-6zm0-16v5h6V4z"/>'],
@@ -37,6 +39,7 @@ export function mountShell() {
       <header class="top">
         <button class="btn ghost icon menu-btn" id="menuBtn" aria-label="Mở menu" aria-expanded="false">${ico('<path d="M4 7h16M4 12h16M4 17h16"/>', true)}</button>
         <h1 class="top-title" id="topTitle"></h1>
+        ${searchTrigger()}
         <a class="btn primary small" href="#/analyze" id="quickAnalyze">Phân tích mới</a>
         <div class="bell-wrap"><button class="btn ghost icon bell" id="bellBtn" aria-label="Nhắc việc" aria-expanded="false">${ico('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/>', true)}<span class="badge" id="bellN" hidden></span></button>
           <div class="menu bell-menu" id="bellMenu" hidden><div class="menu-head"><b>Nhắc việc</b><small>Tự động từ số liệu đếm và nhật ký</small></div><div id="bellList"></div></div></div>
@@ -66,6 +69,7 @@ export function mountShell() {
   bb.onclick = (e) => { e.stopPropagation(); bm.hidden = !bm.hidden; bb.setAttribute('aria-expanded', String(!bm.hidden)); };
   document.addEventListener('click', (e) => { if (!e.target.closest('.bell-wrap')) { bm.hidden = true; bb.setAttribute('aria-expanded', 'false'); } });
   bm.addEventListener('click', (e) => e.target.closest('a') && (bm.hidden = true));
+  $('#searchBtn').onclick = () => openSearch();
   $('#logoutBtn').onclick = async () => { await logout(); go('/login'); };
   refreshUser(); checkApi();
 }
@@ -79,11 +83,12 @@ export function refreshUser() {
 }
 export function setPage(path, title) {
   document.title = `${title} – FruitCount`;
-  $('#topTitle').textContent = title;
+  const tt = $('#topTitle'); if (tt.textContent !== title) { tt.textContent = title; titleIn(tt); }
   for (const a of document.querySelectorAll('.side a[data-path]')) {
     const on = a.dataset.path === '/' ? path === '/' : path.startsWith(a.dataset.path);
     a.classList.toggle('active', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   }
+  navPill();
   $('#quickAnalyze').hidden = path.startsWith('/analyze');
   ['#bellMenu', '#userMenu'].forEach((s) => { const m = $(s); if (m) m.hidden = true; });
   const p = $('#page'); p.innerHTML = ''; p.scrollTop = 0; window.scrollTo(0, 0); refreshAlerts();

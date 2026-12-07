@@ -18,10 +18,14 @@ import { help } from './pages/help.js';
 import { label } from './pages/label.js';
 import { modelPage } from './pages/model.js';
 import { toast, skeleton } from './core/dom.js';
-import { routeStart, enterPage, initRipple } from './core/motion.js';
+import { routeStart, enterPage, initRipple, initFx, navPill } from './core/motion.js';
+import { initSearch } from './components/search.js';
 
 applyTheme();
 initRipple();
+initSearch();
+initFx();
+addEventListener('resize', () => navPill());
 addEventListener('hashchange', routeStart);
 const page = (title, fn) => async (params, q) => {
   mountShell(); const el = setPage(path().split('?')[0], title); el.innerHTML = skeleton(/history|journal/.test(path()) ? 'list' : 'dash');
