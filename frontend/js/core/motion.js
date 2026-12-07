@@ -1,6 +1,6 @@
 // Chuyển động toàn app: thanh tải khi chuyển trang, khối hiện lần lượt, số đếm chạy, gợn sóng khi bấm nút.
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-let bar;
+let bar, enterT;
 
 export function routeStart() {
   if (!bar) { bar = document.createElement('div'); bar.id = 'routeBar'; document.body.append(bar); }
@@ -15,7 +15,7 @@ export function enterPage(el) {
   const groups = [el, ...el.querySelectorAll('.kpis, .crop-cards, .dash-grid, .setup-steps, .mb-flow ol, .plots, .cards, .chips, .mb-tbl tbody')];
   for (const g of groups) [...g.children].forEach((c, i) => c.style.setProperty('--i', i));
   el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter');
-  setTimeout(() => el.classList.remove('enter'), 1800);
+  clearTimeout(enterT); enterT = setTimeout(() => el.classList.remove('enter'), 1800);
   countUp(el.querySelectorAll('.kpi b, .cc-num b, .mh h2 + p b, .lb-stat b'));
 }
 
