@@ -1,4 +1,3 @@
-# Máy chủ web chạy thử: tắt bộ nhớ đệm để trình duyệt luôn lấy bản code mới nhất.
 import http.server, os, sys
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'frontend'))
 class H(http.server.SimpleHTTPRequestHandler):

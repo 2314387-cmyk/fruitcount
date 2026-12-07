@@ -1,5 +1,4 @@
 @echo off
-REM Chạy máy chủ phân tích (API) trên cổng 8000
 cd /d %~dp0backend
 if not exist .venv (
   echo Tao moi truong Python lan dau...
