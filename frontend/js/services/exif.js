@@ -1,4 +1,3 @@
-// Đọc toạ độ GPS và thời điểm chụp trong ảnh JPEG (EXIF) — không cần thư viện ngoài.
 export async function readExif(file) {
   if (!/jpe?g$/i.test(file.type.split('/')[1] || '')) return {};
   const buf = await file.slice(0, 256 * 1024).arrayBuffer();

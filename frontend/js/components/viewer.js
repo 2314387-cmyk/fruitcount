@@ -1,4 +1,3 @@
-// Khung xem ảnh/video có lớp vẽ khung quả, rê chuột hiện thông tin, dùng cho trang Phân tích và Chi tiết.
 import { CROPS, RIPENESS } from '../services/config.js';
 import { color } from './glyph.js';
 
@@ -16,7 +15,6 @@ export class Viewer {
     this.z = 1; this.tx = 0; this.ty = 0;
     this.tools.addEventListener('click', (e) => { const b = e.target.closest('[data-z]'); if (!b) return; const r = root.getBoundingClientRect(), c = [r.width / 2, r.height / 2];
       ({ in: () => this.zoomAt(this.z * 1.6, ...c), out: () => this.zoomAt(this.z / 1.6, ...c), fit: () => this.zoomAt(1, ...c), full: () => this.fullscreen() })[b.dataset.z](); });
-    // Ctrl + lăn chuột hoặc lăn khi đang phóng to: zoom quanh con trỏ; nhấp đúp: zoom x2; kéo: di chuyển
     root.addEventListener('wheel', (e) => { if (this.kind !== 'image' || (!e.ctrlKey && this.z === 1)) return; e.preventDefault(); const r = root.getBoundingClientRect(); this.zoomAt(this.z * (e.deltaY < 0 ? 1.25 : 0.8), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
     this.canvas.addEventListener('dblclick', (e) => { const r = root.getBoundingClientRect(); this.zoomAt(this.z >= 4 ? 1 : this.z * 2, e.clientX - r.left, e.clientY - r.top); });
     let drag = null;
@@ -39,7 +37,7 @@ export class Viewer {
   }
   applyT() {
     const w = this.root.clientWidth, h = this.root.clientHeight;
-    if (this.z === 1) { this.tx = 0; this.ty = 0; } else {   // không cho kéo ảnh ra khỏi khung
+    if (this.z === 1) { this.tx = 0; this.ty = 0; } else {
       this.tx = Math.min(0, Math.max(w - w * this.z, this.tx)); this.ty = Math.min(0, Math.max(h - h * this.z, this.ty)); }
     this.stage.style.transform = this.z === 1 ? '' : `translate(${this.tx}px,${this.ty}px) scale(${this.z})`;
     this.root.classList.toggle('zoomed', this.z > 1);
@@ -69,7 +67,7 @@ export class Viewer {
   }
   draw() {
     const c = this.canvas, ctx = c.getContext('2d'), r = this.rect();
-    const dpr = Math.min((devicePixelRatio || 1) * this.z, 4096 / Math.max(r.vw, r.vh, 1));   // nét chữ khi phóng to
+    const dpr = Math.min((devicePixelRatio || 1) * this.z, 4096 / Math.max(r.vw, r.vh, 1));
     c.width = r.vw * dpr; c.height = r.vh * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, r.vw, r.vh);
     if (!this.res || this.shape === 'none') return;
     const P = (x, y) => [r.ox + x * r.s, r.oy + y * r.s];
@@ -100,7 +98,6 @@ export class Viewer {
     this.tip.style.top = Math.max(at.y - 46, 6) + 'px';
   }
   seekTo(frame) { if (this.res) { this.vid.pause(); this.vid.currentTime = frame / this.res.fps + 0.001; } }
-  // Ảnh có khung đã vẽ sẵn (để lưu / báo cáo)
   snapshot(maxW, withBoxes = true) {
     const m = this.kind === 'video' ? this.vid : this.img, nw = this.res.width, nh = this.res.height, s = Math.min(1, maxW / nw);
     const c = document.createElement('canvas'); c.width = Math.round(nw * s); c.height = Math.round(nh * s);
@@ -114,8 +111,6 @@ export class Viewer {
     return { url: c.toDataURL('image/jpeg', 0.8), w: c.width, h: c.height, s };
   }
 }
-// Đánh số theo thứ tự đọc: từ trên xuống theo hàng, trong hàng từ trái sang phải (ảnh);
-// theo thứ tự xuất hiện (video). Số hiển thị = số thứ tự đếm, không phải mã nội bộ.
 export function numbering(items, kind) {
   const m = new Map();
   if (kind === 'video') { [...items].sort((a, b) => a.first - b.first || a.id - b.id).forEach((t, i) => m.set(t.id, i + 1)); return m; }
@@ -129,7 +124,6 @@ export function numbering(items, kind) {
   return m;
 }
 const rrect = (ctx, x, y, w, h, r) => { r = Math.min(r, w / 2, h / 2); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
-// shape: 'num' (khung mảnh + số giữa quả) | 'box' | 'poly' | 'none'
 export function paint(ctx, d, P, shape, hot, ghost = false, n, scale = 1, zf = 1) {
   const col = color(d.ripeness); const [a, b] = P(d.box[0], d.box[1]), [e, f] = P(d.box[2], d.box[3]); const w = e - a, h = f - b;
   ctx.save(); ctx.setLineDash(ghost ? [4, 4] : []);
@@ -142,7 +136,6 @@ export function paint(ctx, d, P, shape, hot, ghost = false, n, scale = 1, zf = 1
     ctx.lineWidth = (hot ? 3 : shape === 'num' ? 1.5 : 2) / zf; ctx.strokeStyle = shape === 'num' ? col + 'CC' : col; ctx.stroke();
   }
   if (n != null && !ghost && shape !== 'none') {
-    // nhãn số: tròn đặc màu độ chín, viền trắng, cỡ theo kích thước quả
     const txt = String(n), fs = Math.max(9, Math.min(15, Math.min(w, h) * zf * 0.42)) / zf; ctx.font = `700 ${fs}px "Be Vietnam Pro",system-ui,sans-serif`;
     const tw = ctx.measureText(txt).width, R = Math.max(fs * 0.72, tw / 2 + 3.5);
     const cx = a + w / 2, cy = shape === 'num' ? b + h / 2 : b + R * 0.9;
@@ -153,7 +146,6 @@ export function paint(ctx, d, P, shape, hot, ghost = false, n, scale = 1, zf = 1
   ctx.restore();
 }
 
-// Bộ đếm chạy trên video: số quả duy nhất đã xuất hiện tính tới thời điểm đang xem (tăng dần khi phát)
 function liveCounter(ctx, v, r) {
   const fr = v.vid.currentTime * (v.res.fps || 25);
   const seen = v.items.filter((t) => v.visible(t) && t.first <= fr);

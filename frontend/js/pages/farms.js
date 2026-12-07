@@ -1,4 +1,3 @@
-// Quản lý vườn và lô.
 import { $, esc, toast, formDialog, confirmDialog } from '../core/dom.js';
 import { num, pct, d, ago } from '../core/format.js';
 import * as db from '../services/db.js';
@@ -16,7 +15,7 @@ const farmFields = (f = {}) => [
   { name: 'name', label: 'Tên vườn', value: f.name, required: true, placeholder: 'Ví dụ: Vườn hồng Đà Lạt' },
   { name: 'address', label: 'Địa chỉ', value: f.address, placeholder: 'Xã, huyện, tỉnh' },
   { name: 'areaHa', label: 'Diện tích (ha)', type: 'number', step: '0.01', min: 0, value: f.areaHa },
-  { name: 'lat', label: 'Vĩ độ', type: 'number', step: 'any', value: f.lat, hint: 'Không bắt buộc. Bấm "Dùng vị trí hiện tại" ở trang vườn để điền tự động.' },
+  { name: 'lat', label: 'Vĩ độ', type: 'number', step: 'any', value: f.lat },
   { name: 'lng', label: 'Kinh độ', type: 'number', step: 'any', value: f.lng },
 ];
 const plotFields = (p = {}, farms = []) => [
@@ -24,7 +23,7 @@ const plotFields = (p = {}, farms = []) => [
   { name: 'name', label: 'Tên lô', value: p.name, required: true, placeholder: 'Ví dụ: Lô A1' },
   { name: 'crop', label: 'Loại cây', type: 'select', value: p.crop || 'hong', options: Object.entries(CROPS).map(([value, label]) => ({ value, label })) },
   { name: 'areaM2', label: 'Diện tích (m²)', type: 'number', min: 0, value: p.areaM2 },
-  { name: 'trees', label: 'Số cây / số luống', type: 'number', min: 0, value: p.trees, hint: 'Dùng để quy đổi sản lượng cả lô từ số quả trung bình mỗi cây.' },
+  { name: 'trees', label: 'Số cây / số luống', type: 'number', min: 0, value: p.trees },
   { name: 'plantedAt', label: 'Ngày trồng', type: 'date', value: p.plantedAt },
   { name: 'note', label: 'Ghi chú', type: 'textarea', value: p.note },
 ];
@@ -36,7 +35,6 @@ export async function farmsPage(page, q) {
   const cropN = (c) => S.plots.filter((p) => !c || p.crop === c).length;
   const st = { q: q.get('q') || '', crop: q.get('crop') || '', sort: 'name' };
   page.innerHTML = `
-  ${q.get('welcome') ? '<section class="panel welcome"><h3>Tài khoản đã sẵn sàng.</h3><p>Bước tiếp theo: tạo vườn, rồi chia vườn thành các lô theo loại cây. Mỗi lần đếm gắn vào một lô để FruitCount theo dõi tỉ lệ chín và dự báo ngày thu hoạch.</p></section>' : ''}
   <div class="page-actions"><p class="muted">${num(S.farms.length)} vườn · ${num(S.plots.length)} lô</p><button class="btn primary" id="addFarm">Thêm vườn</button></div>
   ${S.farms.length ? `<div class="farm-tools" role="search">
     <label class="sbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
@@ -55,7 +53,7 @@ export async function farmsPage(page, q) {
   const cmp = (a, b) => { const x = sortKey[st.sort](a), y = sortKey[st.sort](b); return typeof x === 'string' ? x.localeCompare(y, 'vi') : x - y; };
   const draw = () => {
     const box = $('#farms'), T = tokens(st.q);
-    if (!S.farms.length) { box.innerHTML = '<div class="empty-cta"><p>Chưa có vườn nào.</p><p class="muted">Một vườn gồm nhiều lô. Ví dụ: vườn "Đà Lạt" có lô "Hồng A1" và lô "Dâu nhà kính 2".</p></div>'; return; }
+    if (!S.farms.length) { box.innerHTML = '<div class="empty-cta"><p>Chưa có vườn nào.</p></div>'; return; }
     let nf = 0, np = 0;
     const blocks = S.farms.map((f) => {
       const all = S.plots.filter((p) => p.farmId === f.id && (!st.crop || p.crop === st.crop));
@@ -84,7 +82,6 @@ export async function farmsPage(page, q) {
     $('#farmQx').onclick = () => { inp.value = ''; st.q = ''; draw(); inp.focus(); };
     page.querySelectorAll('[data-crop]').forEach((b) => (b.onclick = () => { st.crop = b.dataset.crop; syncSeg(); draw(); }));
     $('#farmSort').onchange = (e) => { st.sort = e.target.value; draw(); };
-    // Phím "/" trên trang này: nhảy vào ô tìm của trang thay vì mở tìm toàn app
     const slash = (e) => { if (!document.body.contains(inp)) return removeEventListener('keydown', slash, true); if (e.key === '/' && !e.target.closest('input, textarea, select')) { e.preventDefault(); e.stopImmediatePropagation(); inp.focus(); inp.select(); } };
     addEventListener('keydown', slash, true);
   }
@@ -119,7 +116,7 @@ function farmCard(f, S, trends, P = S.plots.filter((p) => p.farmId === f.id), T 
       <p class="muted small">${f.address ? hl(f.address, T) : 'Chưa có địa chỉ'}${f.areaHa ? ` · ${f.areaHa} ha` : ''}</p></div>
       <dl class="farm2-stats"><div><dt>Lô</dt><dd>${P.length === allP.length ? P.length : `${P.length}<small>/${allP.length}</small>`}</dd></div><div><dt>Quả đã đếm</dt><dd>${num(t.fruits)}</dd></div><div><dt>Tỉ lệ chín</dt><dd>${pct(t.chin, t.chin + t.chua_chin)}</dd></div><div><dt>Nên thu hoạch</dt><dd>${ready} lô</dd></div></dl>
       <div class="btn-row"><button class="btn ghost small" data-addplot="${f.id}">Thêm lô</button><a class="btn ghost small" href="#/farms/${f.id}">Chi tiết vườn</a></div></header>
-    ${P.length ? `<div class="plot-grid">${P.map((p) => plotCard(p, S, trends[p.id], T)).join('')}</div>` : '<p class="empty-note">Vườn chưa có lô. Bấm "Thêm lô" để chia vườn theo loại cây.</p>'}</section>`;
+    ${P.length ? `<div class="plot-grid">${P.map((p) => plotCard(p, S, trends[p.id], T)).join('')}</div>` : '<p class="empty-note">Vườn chưa có lô.</p>'}</section>`;
 }
 async function addPlot(farmId, S, done, p = {}) {
   const r = await formDialog({ title: p.id ? 'Sửa lô' : 'Thêm lô', fields: plotFields({ farmId, ...p }, S.farms), submit: p.id ? 'Lưu' : 'Tạo lô' }); if (!r) return;
@@ -142,7 +139,7 @@ export async function farmDetail(page, { id }) {
       ${t.n ? `<div class="plot-stats"><div><span>Tỉ lệ chín</span><b>${Math.round(t.ratio * 100)}%</b></div><div><span>Tốc độ chín</span><b>${t.slope != null ? `${t.slope >= 0 ? '+' : ''}${(t.slope * 100).toFixed(1)}%/ngày` : '–'}</b></div>
         <div><span>Thu hoạch</span><b>${t.ready ? 'Nên thu hoạch' : t.eta ? `~ ${d(t.eta)}` : '–'}</b></div><div><span>Quả đã đếm</span><b>${num(tt.fruits)}</b></div></div>
         ${trendLine(t.pts, { target: HARVEST_TARGET, eta: t.eta })}` : '<p class="empty-note">Chưa có lần đếm nào cho lô này.</p>'}
-      ${(() => { const e = plotEstimate(S, p); return e ? `<p class="est">Ước tính hiện tại: <b>${num(e.ripePerTree, 1)} quả chín/cây</b>${e.kgPlot != null ? ` · cả lô khoảng <b>${kg(e.kgPlot * 1000)}</b> quả chín` : ' · <span class="muted">nhập số cây của lô để quy ra sản lượng cả lô</span>'} <span class="muted small">(${e.n} lần đếm, ${e.sampled} cây mẫu trong 10 ngày)</span></p>` : ''; })()}
+      ${(() => { const e = plotEstimate(S, p); return e ? `<p class="est">Ước tính hiện tại: <b>${num(e.ripePerTree, 1)} quả chín/cây</b>${e.kgPlot != null ? ` · cả lô khoảng <b>${kg(e.kgPlot * 1000)}</b> quả chín` : ''}</p>` : ''; })()}
       ${(() => { const L = S.logs.filter((l) => l.plotId === p.id).slice(0, 3); return `<div class="plot-logs"><div class="panel-head"><h4>Nhật ký gần đây</h4><button class="linkish small" data-log="${p.id}">Ghi nhật ký</button></div>${L.length ? `<ul>${L.map((l) => `<li>${logIcon(l.type)}<span>${d(l.date)} · ${LOG_TYPES[l.type]?.label}${l.qtyKg ? ` · ${num(l.qtyKg, 1)} kg` : ''}${l.note ? ` · <span class="muted">${esc(l.note)}</span>` : ''}</span></li>`).join('')}</ul>` : '<p class="muted small">Chưa có.</p>'}</div>`; })()}
       ${p.note ? `<p class="small">${esc(p.note)}</p>` : ''}</section>`; }).join('') || '<div class="empty-cta"><p>Vườn chưa có lô.</p></div>'}</div>`;
   $('#addP').onclick = () => addPlot(id, S, reload);

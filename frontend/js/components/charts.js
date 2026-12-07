@@ -1,9 +1,7 @@
-// Biểu đồ SVG tự vẽ (không phụ thuộc thư viện ngoài, chạy cả khi mất mạng).
 import { num } from '../core/format.js';
 const KEYS = [['chin', 'Chín'], ['chua_chin', 'Chưa chín'], ['hong', 'Hỏng']];
 const niceMax = (v) => { if (v <= 5) return 5; const p = 10 ** Math.floor(Math.log10(v)); return Math.ceil(v / p) * p; };
 
-// Cột chồng theo ngày
 export function stackedBars(data, { height = 200 } = {}) {
   const W = 640, H = height, L = 36, B = 22, T = 8, n = data.length;
   const max = niceMax(Math.max(1, ...data.map((d) => d.chin + d.chua_chin + d.hong)));
@@ -22,7 +20,6 @@ export function stackedBars(data, { height = 200 } = {}) {
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Số quả theo ngày">${g}</svg>`;
 }
 
-// Vòng tròn tỉ lệ
 export function donut(parts, { size = 150, label = '', sub = '' } = {}) {
   const tot = parts.reduce((s, p) => s + p.value, 0); const R = 60, C = 2 * Math.PI * R; let off = 0;
   const arcs = tot ? parts.filter((p) => p.value).map((p) => {
@@ -32,7 +29,6 @@ export function donut(parts, { size = 150, label = '', sub = '' } = {}) {
     <text x="75" y="74" text-anchor="middle" class="d-big">${label}</text><text x="75" y="94" text-anchor="middle" class="d-sub">${sub}</text></svg>`;
 }
 
-// Đường xu hướng tỉ lệ chín (0..1) theo thời gian + vạch ngưỡng + điểm dự báo
 export function trendLine(pts, { target = 0.8, eta = null, height = 140 } = {}) {
   const W = 420, H = height, L = 34, B = 20, T = 8;
   if (!pts?.length) return '';

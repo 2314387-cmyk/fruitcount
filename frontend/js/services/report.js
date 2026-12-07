@@ -15,7 +15,6 @@ export function detectionsCsv(name, items, isVideo, order = new Map()) {
     : [order.get(d.id) ?? d.id, CROPS[d.crop] || d.crop, RIPENESS[d.ripeness], d.stage ?? '', d.conf, ...d.box, d.w, d.h]);
   downloadCsv(name.replace(/\.[^.]+$/, '') + '_ket_qua.csv', head, rows);
 }
-// Mở trang báo cáo có thể in / lưu PDF. sections: [{title, html}], opts.kpis: [[nhãn, giá trị]]
 export function printable(title, subtitle, sections, opts = {}) {
   const w = window.open('', '_blank');
   if (!w) throw new Error('Trình duyệt đã chặn cửa sổ mới. Hãy cho phép cửa sổ bật lên để xuất báo cáo.');

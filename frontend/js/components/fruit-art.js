@@ -1,5 +1,3 @@
-// Hình minh hoạ 3 loại quả của đề tài (vẽ bằng SVG, không dùng ảnh có bản quyền).
-// state: 'chin' | 'xanh'
 const P = {
   hong: { chin: ['#F6A23A', '#E5671B', '#B8420F'], xanh: ['#BCD25A', '#89AE34', '#5E8424'] },
   cacao: { chin: ['#F6C443', '#E3911F', '#B3621A'], xanh: ['#A9CB4E', '#6E9E2C', '#456F1E'] },
@@ -9,7 +7,6 @@ let uid = 0;
 const grad = (id, [a, b, c], cx = '35%', cy = '30%') =>
   `<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="80%"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`;
 
-// Hồng giòn (Fuyu): quả dẹt hơi vuông, 4 múi mờ, đài 4 lá to nằm trên đỉnh
 export function persimmon(state = 'chin') {
   const id = `hg${uid++}`, c = P.hong[state];
   return `<svg viewBox="0 0 200 170" class="fruit-art" aria-hidden="true"><defs>${grad(id, c, '38%', '30%')}
@@ -25,7 +22,6 @@ export function persimmon(state = 'chin') {
     </g><circle cx="100" cy="47" r="7" fill="#5B4A2A"/><rect x="97" y="26" width="6" height="20" rx="3" fill="#4A3A22"/></svg>`;
 }
 
-// Ca cao: trái thuôn dài, 10 gân sâu xen gân nổi, bề mặt sần, đuôi nhọn, cuống gỗ
 export function cacao(state = 'chin') {
   const id = `cc${uid++}`, c = P.cacao[state];
   let ridges = '';
@@ -42,7 +38,6 @@ export function cacao(state = 'chin') {
     <rect x="92" y="2" width="16" height="30" rx="5" fill="#6B4A2B"/><rect x="86" y="22" width="28" height="10" rx="5" fill="#553820"/></svg>`;
 }
 
-// Dâu tây: hình tim, hạt vàng, đài lá xanh
 export function strawberry(state = 'chin') {
   const id = `dt${uid++}`, c = P.dau[state];
   let seeds = '';

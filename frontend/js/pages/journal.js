@@ -1,4 +1,3 @@
-// Nhật ký vườn: ghi việc chăm sóc và thu hoạch thực tế; đối chiếu với sản lượng ước tính.
 import { $, esc, toast, formDialog, confirmDialog } from '../core/dom.js';
 import { num, d, kg, dayKey } from '../core/format.js';
 import * as db from '../services/db.js';
@@ -24,8 +23,8 @@ export async function addLog(S, preset = {}) {
     { name: 'date', label: 'Ngày', type: 'date', value: preset.date || dayKey(Date.now()), required: true },
     { name: 'plotId', label: 'Lô', type: 'select', value: preset.plotId || S.plots[0].id, options: S.plots.map((p) => ({ value: p.id, label: `${S.farmById[p.farmId]?.name || ''} › ${p.name}` })) },
     { name: 'type', label: 'Công việc', type: 'select', value: preset.type || 'thu_hoach', options: Object.entries(LOG_TYPES).map(([value, x]) => ({ value, label: x.label })) },
-    { name: 'qtyKg', label: 'Sản lượng thu hoạch (kg)', type: 'number', step: '0.1', min: 0, value: preset.qtyKg, hint: 'Chỉ điền khi thu hoạch. Dùng để đối chiếu với sản lượng FruitCount ước tính.' },
-    { name: 'fruits', label: 'Số quả thu hoạch (không bắt buộc)', type: 'number', min: 0, value: preset.fruits, hint: 'Có số quả và số kg thì FruitCount tính được khối lượng TB một quả thực tế.' },
+    { name: 'qtyKg', label: 'Sản lượng thu hoạch (kg)', type: 'number', step: '0.1', min: 0, value: preset.qtyKg },
+    { name: 'fruits', label: 'Số quả thu hoạch (không bắt buộc)', type: 'number', min: 0, value: preset.fruits },
     { name: 'cost', label: 'Chi phí (đồng)', type: 'number', min: 0, step: '1000', value: preset.cost },
     { name: 'note', label: 'Ghi chú', type: 'textarea', value: preset.note, placeholder: 'Ví dụ: NPK 16-16-8, 2 kg/cây' },
   ] });
@@ -61,13 +60,13 @@ export async function journal(page, q) {
         ${l.note ? `<p class="muted small">${esc(l.note)}</p>` : ''}
         ${c ? `<p class="cmp ${c.err == null ? '' : Math.abs(c.err) <= 0.15 ? 'good' : 'off'}">${c.est != null ? `FruitCount ước tính ${num(c.est, 1)} kg · sai số ${c.err > 0 ? '+' : ''}${Math.round(c.err * 100)}%` : c.e ? 'Chưa ước tính được cả lô: hãy nhập số cây cho lô.' : 'Không có lần đếm nào trong 10 ngày trước thu hoạch để đối chiếu.'}</p>` : ''}</div>
         <div class="tl-act"><button class="linkish small" data-e="${l.id}">Sửa</button> <button class="linkish small" data-x="${l.id}">Xoá</button></div></li>`; }).join('')}</ol>`
-      : `<div class="empty-cta"><p>Chưa có nhật ký nào.</p><p class="muted">Ghi lại tưới, bón phân, phun thuốc và đặc biệt là <b>số kg thu hoạch thực tế</b> để FruitCount đối chiếu với sản lượng đã ước tính.</p></div>`;
+      : `<div class="empty-cta"><p>Chưa có nhật ký nào.</p></div>`;
     const harvest = L.filter((l) => l.type === 'thu_hoach').reduce((s, l) => s + (+l.qtyKg || 0), 0), cost = L.reduce((s, l) => s + (+l.cost || 0), 0);
     const C = Object.values(checks).filter((c) => c.err != null && (!st.plot || c.plot.id === st.plot));
     const mape = C.length ? C.reduce((s, c) => s + Math.abs(c.err), 0) / C.length : null;
     $('#jside').innerHTML = `<div class="panel"><h3>Tổng hợp</h3><dl class="meta"><dt>Đã thu hoạch</dt><dd><b>${kg(harvest * 1000)}</b></dd><dt>Chi phí ghi nhận</dt><dd>${cost ? money(cost) : '–'}</dd><dt>Số mục</dt><dd>${L.length}</dd></dl></div>
-      <div class="panel"><h3>Độ chính xác ước tính</h3>${C.length ? `<p class="big-num">${Math.round(mape * 100)}%</p><p class="muted small">Sai số trung bình (MAPE) giữa sản lượng FruitCount ước tính và thực tế, qua ${C.length} lần thu hoạch. Càng thấp càng tốt.</p>`
-        : '<p class="muted small">Ghi một lần thu hoạch (có số kg) cho lô đã được đếm trong 10 ngày trước đó và đã nhập số cây để xem sai số.</p>'}</div>`;
+      <div class="panel"><h3>Độ chính xác ước tính</h3>${C.length ? `<p class="big-num">${Math.round(mape * 100)}%</p><p class="muted small">MAPE · ${C.length} lần thu hoạch</p>`
+        : '<p class="muted small">Chưa có dữ liệu.</p>'}</div>`;
   };
   $('#jp').onchange = (e) => { st.plot = e.target.value; render(); };
   $('#jt').onchange = (e) => { st.type = e.target.value; render(); };

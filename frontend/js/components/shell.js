@@ -1,4 +1,3 @@
-// Khung ứng dụng sau khi đăng nhập: thanh bên, thanh trên, vùng trang.
 import { $, esc } from '../core/dom.js';
 import { current, logout, authMode } from '../services/auth.js';
 import { ROLES } from '../services/config.js';
@@ -51,7 +50,7 @@ export function mountShell() {
           </div>
         </div>
       </header>
-      <div class="mode-banner" id="modeBanner" hidden>Đang chạy chế độ máy cục bộ: tài khoản và dữ liệu chỉ lưu trên trình duyệt này. <a href="#/settings">Kết nối Firebase</a> để dùng thật và đồng bộ giữa các máy.</div>
+      <div class="mode-banner" id="modeBanner" hidden>Chế độ cục bộ: dữ liệu chỉ lưu trên trình duyệt này. <a href="#/settings">Kết nối Firebase</a></div>
       <main id="page" tabindex="-1"></main>
     </div>
     <div class="scrim" id="scrim" hidden></div>

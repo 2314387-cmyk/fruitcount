@@ -1,8 +1,3 @@
-"""FruitCount API — đếm và phân loại độ chín ca cao, hồng giòn, dâu tây.
-
-Chạy:  uvicorn app.main:app --reload --port 8000
-Tài liệu API tự sinh: http://localhost:8000/docs
-"""
 import os, tempfile, uuid
 import numpy as np, cv2
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -21,7 +16,7 @@ def det():
         try:
             from .detector import Detector
             _det = Detector()
-        except Exception as e:     # chưa có file trọng số
+        except Exception as e:
             _err = f"{type(e).__name__}: {e}"
     if _det is None:
         raise HTTPException(503, f"Chưa nạp được model. Đặt file best.pt vào backend/weights/ rồi khởi động lại. ({_err})")
@@ -49,7 +44,6 @@ async def _read(f: UploadFile):
 
 
 def _conf(v: str):
-    """'auto' hoặc rỗng → ngưỡng riêng từng loại quả; số → ngưỡng chung."""
     try: return None if v in ("", "auto", None) else max(0.01, min(0.99, float(v)))
     except ValueError: raise HTTPException(400, "conf phải là 'auto' hoặc số từ 0 đến 1")
 
@@ -70,7 +64,6 @@ async def analyze_image(file: UploadFile = File(...), conf: str = Form("auto"),
     return det().image(img, conf=_conf(conf), imgsz=imgsz, tiled=t, crop=_crop(crop))
 
 
-# ---------- Video chạy nền: trả mã công việc ngay, web hỏi tiến độ mỗi giây ----------
 import threading
 JOBS = {}
 
@@ -86,7 +79,7 @@ async def video_start(file: UploadFile = File(...), conf: str = Form("auto"), tr
     path = os.path.join(tempfile.gettempdir(), f"{uuid.uuid4().hex}{suffix}")
     open(path, "wb").write(await _read(file))
     jid = uuid.uuid4().hex[:12]; JOBS[jid] = dict(status="run", progress=dict(frac=0, count=0))
-    for old in [k for k, v in JOBS.items() if v["status"] != "run" and k != jid][:-20]: JOBS.pop(old, None)   # giữ tối đa ~20 kết quả cũ
+    for old in [k for k, v in JOBS.items() if v["status"] != "run" and k != jid][:-20]: JOBS.pop(old, None)
 
     def work():
         try:
@@ -116,7 +109,7 @@ async def analyze_video(file: UploadFile = File(...), conf: str = Form("auto"),
     if tracker not in ("botsort", "bytetrack"):
         raise HTTPException(400, "tracker phải là botsort hoặc bytetrack")
     ln = None
-    if line:   # dạng "y:0.5" hoặc "x:0.5"
+    if line:
         a, _, p = line.partition(":"); ln = (a, float(p))
     suffix = os.path.splitext(file.filename or "")[1] or ".mp4"
     path = os.path.join(tempfile.gettempdir(), f"{uuid.uuid4().hex}{suffix}")
@@ -133,8 +126,6 @@ def thresholds():
     return det().thr
 
 
-# ---------- Phục vụ luôn giao diện web: chỉ cần mở http://localhost:8000 ----------
-# (đặt cuối file để mọi đường dẫn /api/... ở trên được ưu tiên)
 from fastapi.staticfiles import StaticFiles
 _WEB = os.path.join(os.path.dirname(__file__), "..", "..", "frontend")
 if os.path.isdir(_WEB):

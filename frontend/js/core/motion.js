@@ -1,4 +1,3 @@
-// Chuyển động toàn app: thanh tải khi chuyển trang, khối hiện lần lượt, số đếm chạy, gợn sóng khi bấm nút.
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 let bar, enterT;
 
@@ -8,7 +7,6 @@ export function routeStart() {
 }
 export function routeDone() { if (bar) bar.className = 'done'; }
 
-// Gọi sau khi một trang đã vẽ xong
 export function enterPage(el) {
   routeDone();
   if (!el || reduce()) return;
@@ -20,7 +18,6 @@ export function enterPage(el) {
   reveal(el);
 }
 
-// Phần nằm dưới màn hình lúc mở trang: ẩn đi, hiện dần khi cuộn tới (cả khi nhảy cóc qua)
 let pending = [], rq = 0;
 function reveal(el) {
   pending = [];
@@ -44,7 +41,6 @@ const queueReveal = () => { if (!rq && pending.length) rq = requestAnimationFram
 addEventListener('scroll', queueReveal, { passive: true, capture: true });
 addEventListener('resize', queueReveal, { passive: true });
 
-// Ánh sáng theo con trỏ trên thẻ + thẻ loại quả nghiêng 3D
 export function initFx() {
   if (reduce()) return;
   const SEL = '.kpi, .panel, .crop-card, .plot-card, .farm2, .mh';
@@ -65,7 +61,6 @@ export function initFx() {
   }
 }
 
-// Viên nền trượt theo mục đang chọn ở thanh bên
 export function navPill() {
   const nav = document.querySelector('.side .nav'); if (!nav) return;
   let p = nav.querySelector('.nav-pill');
@@ -79,10 +74,8 @@ export function navPill() {
   requestAnimationFrame(() => { p.classList.add('on'); requestAnimationFrame(() => p.classList.remove('still')); });
 }
 
-// Tiêu đề trang trên thanh trên cùng đổi mượt
 export function titleIn(el) { if (!el || reduce()) return; el.classList.remove('ti'); void el.offsetWidth; el.classList.add('ti'); }
 
-// Số chạy từ 0 tới giá trị (giữ định dạng Việt Nam: 1.234 và 0,705; giữ phần chữ phía sau như %, kg)
 export function countUp(nodes, ms = 900) {
   if (reduce()) return;
   for (const n of nodes) {
@@ -102,7 +95,6 @@ export function countUp(nodes, ms = 900) {
   }
 }
 
-// Gợn sóng tại chỗ bấm
 export function initRipple() {
   if (reduce()) return;
   addEventListener('pointerdown', (e) => {

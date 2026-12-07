@@ -1,4 +1,3 @@
-// Cấu hình. Khi triển khai Firebase, dán firebaseConfig vào FIREBASE_CONFIG để mọi người dùng chung.
 export const FIREBASE_CONFIG = {
   "apiKey": "AIzaSyBswwTRrRjH_htjI9wRhBzQJrkRHXNBjDQ",
   "authDomain": "fruitcount.firebaseapp.com",
@@ -7,7 +6,6 @@ export const FIREBASE_CONFIG = {
   "messagingSenderId": "193514435909",
   "appId": "1:193514435909:web:2536aa4da2c83e72223a2c"
 };
-// ví dụ: { apiKey: '...', authDomain: 'ten-du-an.firebaseapp.com', projectId: 'ten-du-an', storageBucket: '...', appId: '...' }
 
 export const CROPS = { cacao: 'Ca cao', hong: 'Hồng giòn', dau: 'Dâu tây' };
 export const RIPENESS = { chin: 'Chín', chua_chin: 'Chưa chín', hong: 'Hỏng', chua_ro: 'Chưa rõ' };
@@ -26,7 +24,7 @@ export function settings() {
   };
 }
 export function saveSettings(patch) {
-  try { localStorage.setItem(KEY, JSON.stringify({ ...read(), ...patch })); } catch { /* bộ nhớ bị chặn */ }
+  try { localStorage.setItem(KEY, JSON.stringify({ ...read(), ...patch })); } catch {}
   applyTheme(); return settings();
 }
 export function applyTheme() {

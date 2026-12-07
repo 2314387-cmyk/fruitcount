@@ -1,12 +1,9 @@
-// Tìm nhanh toàn ứng dụng (Ctrl+K hoặc phím /): vườn, lô, lần phân tích, nhật ký, trang và thao tác.
-// Gõ không dấu vẫn ra ("hong gion" khớp "Hồng giòn"); phần khớp được tô sáng.
 import { esc } from '../core/dom.js';
 import { go } from '../core/router.js';
 import * as db from '../services/db.js';
 import { CROPS, saveSettings } from '../services/config.js';
 import { num, d } from '../core/format.js';
 
-// ---------- So khớp không dấu ----------
 const fold1 = (c) => {
   if (c === 'đ' || c === 'Đ') return 'd';
   const f = c.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -16,7 +13,6 @@ export const fold = (s) => [...String(s ?? '')].map(fold1).join('');
 export const tokens = (q) => fold(q).split(/\s+/).filter(Boolean);
 export const matches = (hay, T) => { const h = fold(hay); return T.every((t) => h.includes(t)); };
 
-// Tô sáng các đoạn khớp, giữ nguyên chữ có dấu
 export function hl(text, T) {
   const chars = [...String(text ?? '')];
   if (!T || !T.length) return esc(chars.join(''));
@@ -27,7 +23,6 @@ export function hl(text, T) {
   return out + (open ? '</mark>' : '');
 }
 
-// ---------- Nguồn dữ liệu ----------
 const I = {
   page: '<path d="M7 3h7l5 5v13H7zM14 3v5h5"/>',
   act: '<path d="M13 3 4 14h7l-1 7 9-11h-7z"/>',
@@ -97,12 +92,10 @@ function score(it, T, q) {
   return s + ({ act: 4, page: 3, farm: 6, plot: 5, analysis: 2, log: 1 }[it.kind] || 0);
 }
 
-// ---------- Gần đây ----------
 const RK = 'fc.searchRecent';
 const recentGet = () => { try { return JSON.parse(localStorage.getItem(RK) || '[]'); } catch { return []; } };
-const recentAdd = (it) => { if (!it.href) return; try { const r = recentGet().filter((x) => x.href !== it.href || x.title !== it.title); r.unshift({ kind: it.kind, title: it.title, sub: it.sub, href: it.href, crop: it.crop }); localStorage.setItem(RK, JSON.stringify(r.slice(0, 6))); } catch { /* bộ nhớ trình duyệt bị chặn */ } };
+const recentAdd = (it) => { if (!it.href) return; try { const r = recentGet().filter((x) => x.href !== it.href || x.title !== it.title); r.unshift({ kind: it.kind, title: it.title, sub: it.sub, href: it.href, crop: it.crop }); localStorage.setItem(RK, JSON.stringify(r.slice(0, 6))); } catch {} };
 
-// ---------- Giao diện ----------
 let root, items = [], shown = [], active = 0, scope = '', data = null, lastFocus = null;
 
 export function initSearch() {
@@ -189,7 +182,6 @@ function render() {
     const by = {}; for (const x of pool) (by[x.kind] ||= []).push(x);
     groups = Object.entries(by).sort((a, b) => b[1][0].s - a[1][0].s).map(([k, v]) => [`${KIND[k]}${v.length > 1 ? ` · ${v.length}` : ''}`, v.slice(0, scope ? 40 : 6)]);
   }
-  // Đếm số kết quả theo phạm vi, hiện trên từng nút phạm vi
   root.querySelectorAll('[data-scope]').forEach((b) => {
     const k = b.dataset.scope; const n = T.length ? data.filter((x) => (!k || x.kind === k) && matches(`${x.title} ${x.sub} ${x.kw || ''} ${KIND[x.kind]}`, T)).length : null;
     b.querySelector('i').textContent = n == null ? '' : n;
@@ -212,5 +204,4 @@ function render() {
   setActive(0);
 }
 
-// Nút tìm kiếm trên thanh trên cùng
 export const searchTrigger = () => `<button class="search-trigger" id="searchBtn" type="button" aria-label="Tìm kiếm (Ctrl+K)">${svg(I.search)}<span>Tìm vườn, lô, lần đếm…</span><kbd>Ctrl K</kbd></button>`;

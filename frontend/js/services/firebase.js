@@ -1,4 +1,3 @@
-// Nạp Firebase SDK từ CDN chỉ khi có cấu hình.
 import { settings } from './config.js';
 const V = 'https://www.gstatic.com/firebasejs/10.12.2';
 let fbp = null;

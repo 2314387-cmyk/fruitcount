@@ -1,8 +1,6 @@
-/* Tìm kiếm: nút trên thanh trên cùng, bảng tìm nhanh (Ctrl+K), ô tìm ở trang chủ và trang Vườn và lô */
 kbd{font:600 .7rem/1 var(--font); padding:.22rem .42rem; border-radius:5px; border:1px solid var(--rule); border-bottom-width:2px; background:var(--sheet); color:var(--ink-3); white-space:nowrap}
 mark{background:color-mix(in srgb,var(--ripe) 28%,transparent); color:inherit; border-radius:3px; padding:0 .04em; box-shadow:0 1px 0 color-mix(in srgb,var(--ripe) 55%,transparent)}
 
-/* Nút tìm trên thanh trên cùng */
 .search-trigger{display:flex; align-items:center; gap:.55rem; width:min(300px,30vw); padding:.42rem .5rem .42rem .75rem; border:1px solid var(--rule); border-radius:999px; background:var(--paper); color:var(--ink-3); font:inherit; font-size:.86rem; cursor:pointer;
   transition:border-color .2s, box-shadow .25s, color .2s, transform .18s var(--ease-out)}
 .search-trigger svg{width:17px; height:17px; flex:none; fill:none; stroke:currentColor; stroke-width:2.1; stroke-linecap:round; transition:transform .35s var(--ease-spring), stroke .2s}
@@ -12,7 +10,6 @@ mark{background:color-mix(in srgb,var(--ripe) 28%,transparent); color:inherit; b
 .search-trigger:active{transform:scale(.98)}
 @media (max-width:1100px){ .search-trigger{width:auto; padding:.5rem; border-radius:50%} .search-trigger span, .search-trigger kbd{display:none} }
 
-/* Bảng tìm nhanh */
 .cmdk{position:fixed; inset:0; z-index:400; display:grid; justify-items:center; align-items:start; padding:11vh 1rem 1rem}
 .cmdk-back{position:absolute; inset:0; background:color-mix(in srgb,#0B110D 52%,transparent); backdrop-filter:blur(7px) saturate(1.15); -webkit-backdrop-filter:blur(7px) saturate(1.15); opacity:0; transition:opacity .22s ease}
 .cmdk-panel{position:relative; width:min(700px,100%); max-height:min(74vh,640px); display:flex; flex-direction:column; background:var(--sheet); border:1px solid var(--rule); border-radius:18px; overflow:hidden;
@@ -70,7 +67,6 @@ mark{background:color-mix(in srgb,var(--ripe) 28%,transparent); color:inherit; b
 body.cmdk-on{overflow:hidden}
 @media (max-width:640px){ .cmdk{padding-top:.75rem} .ck-kind, .cmdk-foot span:not(.cmdk-n){display:none} .cmdk-it{grid-template-columns:38px minmax(0,1fr) 14px} }
 
-/* Ô tìm ở trang Tổng quan */
 .hero-search{display:flex; align-items:center; gap:.65rem; width:100%; max-width:460px; padding:.78rem .8rem .78rem 1rem; margin-top:.3rem; border:1px solid var(--rule); border-radius:14px; background:var(--sheet); color:var(--ink-3); font:inherit; font-size:.95rem; cursor:text; box-shadow:var(--shadow);
   transition:border-color .2s, box-shadow .25s, transform .2s var(--ease-out)}
 .hero-search svg{width:20px; height:20px; flex:none; fill:none; stroke:var(--ripe); stroke-width:2.2; stroke-linecap:round; transition:transform .35s var(--ease-spring)}
@@ -85,7 +81,6 @@ body.cmdk-on{overflow:hidden}
 .hchip:hover{color:var(--ink); border-color:var(--ink-3); transform:translateY(-2px); box-shadow:0 8px 16px -12px color-mix(in srgb,var(--ink) 70%,transparent)}
 .hchip:hover::before{transform:scale(1.5)}
 
-/* Thanh tìm + lọc ở trang Vườn và lô */
 .farm-tools{display:flex; flex-wrap:wrap; gap:.7rem 1rem; align-items:center; padding:.65rem; margin-bottom:.5rem; background:color-mix(in srgb,var(--sheet) 88%,transparent); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
   border:1px solid var(--rule); border-radius:var(--r-lg); position:sticky; top:64px; z-index:6; box-shadow:0 10px 24px -20px color-mix(in srgb,var(--ink) 80%,transparent)}
 .sbox{flex:1 1 300px; display:flex; align-items:center; gap:.55rem; padding:.55rem .7rem; border:1px solid var(--rule); border-radius:10px; background:var(--paper); cursor:text; transition:border-color .2s, box-shadow .25s}

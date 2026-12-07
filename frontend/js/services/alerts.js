@@ -1,4 +1,3 @@
-// Nhắc việc tự động, tính từ dữ liệu (không cần máy chủ).
 import { plotTrends, totals } from './stats.js';
 import { HARVEST_TARGET } from './config.js';
 import { d } from '../core/format.js';

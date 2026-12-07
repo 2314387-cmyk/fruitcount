@@ -1,4 +1,3 @@
-// Bản đồ vườn và các lần đếm có GPS (Leaflet + OpenStreetMap, nạp khi cần).
 import { $, esc } from '../core/dom.js';
 import { num, dt, pct } from '../core/format.js';
 import * as db from '../services/db.js';
@@ -13,9 +12,9 @@ async function leaflet() {
 export async function mapPage(page, q) {
   const S = await db.snapshot();
   const pts = S.analyses.filter((a) => a.gps), farms = S.farms.filter((f) => f.lat != null && f.lng != null);
-  page.innerHTML = `<p class="muted">${num(farms.length)} vườn có toạ độ · ${num(pts.length)} lần đếm có GPS. Màu điểm: tỉ lệ chín, từ xanh (chưa chín) tới cam (chín). Ảnh chụp bằng điện thoại có bật định vị sẽ tự có GPS.</p>
+  page.innerHTML = `<p class="muted">${num(farms.length)} vườn có toạ độ · ${num(pts.length)} lần đếm có GPS</p>
     <div id="map" class="map big"></div>`;
-  if (!pts.length && !farms.length) { $('#map').outerHTML = '<div class="empty-cta"><p>Chưa có vị trí nào.</p><p class="muted">Thêm toạ độ cho vườn (Vườn và lô → Chi tiết → Dùng vị trí hiện tại), hoặc phân tích ảnh chụp có bật định vị.</p></div>'; return; }
+  if (!pts.length && !farms.length) { $('#map').outerHTML = '<div class="empty-cta"><p>Chưa có vị trí nào.</p></div>'; return; }
   let L; try { L = await leaflet(); } catch { $('#map').innerHTML = '<p class="empty-note">Không tải được bản đồ. Kiểm tra kết nối mạng.</p>'; return; }
   const m = L.map('map'); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m);
   const b = [];

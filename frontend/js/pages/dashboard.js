@@ -62,7 +62,7 @@ export async function dashboard(page) {
       ${A.length ? `<ul class="todo">${A.slice(0, 5).map((a) => `<li class="lv-${a.level}"><a href="${a.href}"><b>${esc(a.title)}</b><span>${esc(a.text)}</span></a></li>`).join('')}</ul>` : '<p class="empty-note">Không có việc cần chú ý.</p>'}</div>
     <div class="panel"><div class="panel-head"><h3>Dự báo thu hoạch</h3><a href="#/reports" class="small-link">Báo cáo</a></div>
       ${trends.length ? `<ul class="harvest">${trends.sort((a, b) => (b.ready - a.ready) || (a.eta || '9').localeCompare(b.eta || '9')).slice(0, 6).map((x) => `<li class="${x.ready ? 'ready' : ''}"><b>${esc(x.plot.name)}</b><span>${Math.round(x.ratio * 100)}% chín · ${x.ready ? 'nên thu hoạch' : x.eta ? `đạt ${HARVEST_TARGET * 100}% khoảng ${d(x.eta)}` : 'cần thêm lần đếm'}</span></li>`).join('')}</ul>`
-        : '<p class="empty-note">Dự báo xuất hiện khi một lô được đếm từ hai ngày khác nhau.</p>'}</div>
+        : '<p class="empty-note">Chưa có dự báo.</p>'}</div>
     <div class="panel"><h3>Cơ cấu độ chín</h3><div class="donut-wrap">${donut([{ key: 'chin', label: 'Chín', value: t.chin }, { key: 'chua_chin', label: 'Chưa chín', value: t.chua_chin }, { key: 'hong', label: 'Hỏng', value: t.hong }], { label: num(t.fruits), sub: 'quả' })}
       <ul class="legend-list"><li><i class="s-chin"></i>Chín <b>${num(t.chin)}</b></li><li><i class="s-chua_chin"></i>Chưa chín <b>${num(t.chua_chin)}</b></li><li><i class="s-hong"></i>Hỏng <b>${num(t.hong)}</b></li></ul></div></div>
     <div class="panel span2"><div class="panel-head"><h3>Phân tích gần đây</h3><a href="#/history" class="small-link">Xem tất cả</a></div>

@@ -1,11 +1,10 @@
-// IndexedDB tối giản: lưu dữ liệu ở chế độ máy cục bộ (nhiều hơn localStorage, chứa được ảnh thu nhỏ).
 const NAME = 'fruitcount', VER = 2, STORES = ['users', 'farms', 'plots', 'analyses', 'logs'];
 let dbp;
 function open() {
   return (dbp ||= new Promise((ok, no) => {
     const r = indexedDB.open(NAME, VER);
     r.onupgradeneeded = () => STORES.forEach((s) => r.result.objectStoreNames.contains(s) || r.result.createObjectStore(s, { keyPath: 'id' }));
-    r.onsuccess = () => { const db = r.result; db.onversionchange = () => { db.close(); dbp = null; }; ok(db); }; // nhường khi tab khác cần nâng cấp
+    r.onsuccess = () => { const db = r.result; db.onversionchange = () => { db.close(); dbp = null; }; ok(db); };
     r.onerror = () => { dbp = null; no(r.error); };
     r.onblocked = () => { dbp = null; no(new Error('FruitCount đang mở bản cũ ở một tab khác. Hãy đóng các tab FruitCount khác rồi tải lại trang này.')); };
   }));

@@ -1,5 +1,3 @@
-"""Suy luận theo ô (tiling) cho ảnh đông quả: cắt ảnh thành các ô chồng lấn,
-dự đoán từng ô, gộp lại và loại trùng. Giúp bắt được quả nhỏ ở cảnh 40–150 quả."""
 import numpy as np
 
 
@@ -21,7 +19,6 @@ def iou_matrix(a, b):
 
 
 def ios_matrix(a, b):
-    """giao / diện tích khung nhỏ hơn — bắt trường hợp quả bị cắt đôi ở mép ô"""
     x1 = np.maximum(a[:, None, 0], b[None, :, 0]); y1 = np.maximum(a[:, None, 1], b[None, :, 1])
     x2 = np.minimum(a[:, None, 2], b[None, :, 2]); y2 = np.minimum(a[:, None, 3], b[None, :, 3])
     inter = np.clip(x2 - x1, 0, None) * np.clip(y2 - y1, 0, None)
@@ -30,7 +27,6 @@ def ios_matrix(a, b):
 
 
 def merge(boxes, scores, iou_th=0.5, ios_th=0.8):
-    """NMS không phân lớp (một quả chỉ được đếm một lần dù model phân vân giữa 2 lớp)."""
     if len(boxes) == 0:
         return []
     boxes = np.asarray(boxes, float); order = np.argsort(-np.asarray(scores)); keep = []

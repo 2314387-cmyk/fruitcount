@@ -18,7 +18,7 @@ export async function settingsPage(page) {
     <label class="btn ghost small file-btn">Khôi phục từ bản sao lưu<input type="file" id="restore" accept="application/json" hidden></label></div></section>
   <section class="panel"><h3>Giao diện</h3>
     <div class="seg" role="group" aria-label="Chế độ màu">${[['auto', 'Theo hệ thống'], ['light', 'Sáng'], ['dark', 'Tối']].map(([k, l]) => `<button data-theme="${k}" aria-pressed="${s.theme === k}">${l}</button>`).join('')}</div></section>
-  <section class="panel"><h3>Khối lượng trung bình một quả</h3><p class="muted small">Dùng để quy số quả chín ra sản lượng (kg). Nên cân thực tế 20–30 quả ở vườn rồi lấy trung bình.</p>
+  <section class="panel"><h3>Khối lượng trung bình một quả</h3>
     ${Object.entries(CROPS).map(([k, v]) => `<label class="yrow">${v} <input type="number" min="1" data-w="${k}" value="${s.weights[k]}"> g</label>`).join('')}</section>
   <section class="panel danger-zone"><h3>Xoá dữ liệu</h3><p class="muted small">Xoá toàn bộ vườn, lô và lịch sử phân tích của tài khoản này. Không hoàn tác được.</p><button class="btn danger small" id="wipe">Xoá toàn bộ dữ liệu</button></section>
   </div>`;

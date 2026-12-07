@@ -11,7 +11,6 @@ import { go } from '../core/router.js';
 export async function detail(page, { id }) {
   const [a, S] = await Promise.all([db.analyses.get(id), db.snapshot()]);
   if (!a) { page.innerHTML = '<div class="empty-cta"><p>Không tìm thấy lần phân tích này. Có thể nó đã bị xoá.</p><a class="btn ghost" href="#/history">Về lịch sử</a></div>'; return; }
-  // hỗ trợ cả 2 dạng lưu: mảng (bản cũ, chỉ ở máy cục bộ) và object (bản mới, Firestore)
   const items = (a.dets || []).map((d, i) => Array.isArray(d) ? { id: i + 1, box: d.slice(0, 4), crop: d[4], ripeness: d[5], conf: d[6], stage: d[7] }
     : { id: i + 1, box: [d.x1, d.y1, d.x2, d.y2], crop: d.crop, ripeness: d.rip, conf: d.conf, stage: d.stage });
   const plot = S.plotById[a.plotId], farm = S.farmById[a.farmId];
@@ -19,7 +18,7 @@ export async function detail(page, { id }) {
   page.innerHTML = `
   <nav class="crumbs"><a href="#/history">Lịch sử</a> › <span>${esc(a.fileName)}</span></nav>
   <div class="detail">
-    <section><div id="viewer"></div>${a.kind === 'video' ? '<p class="muted small">Video: ảnh đại diện lấy từ một khung hình; danh sách quả bên phải là các quả duy nhất theo ID.</p>' : ''}
+    <section><div id="viewer"></div>
       <div class="tally big" id="tally"></div></section>
     <aside class="panel">
       <p class="big-count">${num(a.total)} <span>quả${a.kind === 'video' ? ', mỗi quả đếm một lần' : ''}</span></p>

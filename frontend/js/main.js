@@ -1,4 +1,3 @@
-// Khởi động ứng dụng: chủ đề màu, tài khoản, định tuyến.
 import { route, setGuard, setNotFound, start, go, path } from './core/router.js';
 import { applyTheme } from './services/config.js';
 import * as auth from './services/auth.js';
@@ -56,7 +55,6 @@ setGuard((r, p) => {
 });
 auth.onChange((u) => { if (!u && !['/login', '/register', '/forgot'].includes(path())) go('/login'); });
 addEventListener('unhandledrejection', (e) => toast(e.reason?.message || 'Có lỗi xảy ra.', 'err'));
-// Nếu khởi động bị kẹt (ví dụ tab cũ giữ dữ liệu), hiện hướng dẫn thay vì chờ mãi
 const watchdog = setTimeout(() => bootError('FruitCount khởi động quá lâu.'), 8000);
 function bootError(msg) {
   document.getElementById('app').innerHTML = `<div class="boot"><div class="boot-err"><h1>Chưa mở được FruitCount</h1><p>${msg}</p>

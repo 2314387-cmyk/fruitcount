@@ -1,4 +1,3 @@
-// Tài khoản người dùng. Chế độ "firebase" khi có cấu hình, ngược lại "local" (lưu trên trình duyệt, để chạy thử).
 import { firebase } from './firebase.js';
 import { idb } from './idb.js';
 
@@ -24,7 +23,6 @@ const FB_ERR = {
 };
 const fail = (e) => { throw new Error(FB_ERR[e?.code] || e?.message || 'Có lỗi xảy ra.'); };
 
-// ---------- băm mật khẩu cho chế độ cục bộ (PBKDF2) ----------
 const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
 async function hash(pw, salt) {
   const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
@@ -42,7 +40,6 @@ export function passwordScore(pw) {
   return Math.min(4, s);
 }
 
-// ---------- khởi động ----------
 export async function init() {
   let fb = null;
   try { fb = await firebase(); } catch { fb = null; }
@@ -67,7 +64,7 @@ export async function init() {
 async function loadProfile(fb, u) {
   const ref = fb.F.doc(fb.db, 'users', u.uid);
   let p = {};
-  try { const s = await fb.F.getDoc(ref); p = s.exists() ? s.data() : {}; } catch { /* quy tắc Firestore chưa bật */ }
+  try { const s = await fb.F.getDoc(ref); p = s.exists() ? s.data() : {}; } catch {}
   if (!p.createdAt) {
     p = { name: u.displayName || u.email.split('@')[0], role: 'owner', org: '', phone: '', createdAt: new Date().toISOString(), ...p };
     fb.F.setDoc(ref, p, { merge: true }).catch(() => {});
@@ -75,7 +72,6 @@ async function loadProfile(fb, u) {
   return pub({ ...p, uid: u.uid, email: u.email, provider: u.providerData[0]?.providerId === 'google.com' ? 'google' : 'password', verified: u.emailVerified });
 }
 
-// ---------- hành động ----------
 export async function register({ name, email, password, role, org }) {
   email = email.trim().toLowerCase();
   const fb = await firebase().catch(() => null);

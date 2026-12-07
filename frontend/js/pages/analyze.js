@@ -1,4 +1,3 @@
-// Phân tích: một ảnh, một video, hoặc nhiều ảnh cùng lúc (hàng đợi). Kết quả gắn với lô và lưu vào lịch sử.
 import { $, $$, esc, toast } from '../core/dom.js';
 import { num, pct, kg } from '../core/format.js';
 import * as api from '../services/api.js';
@@ -50,8 +49,7 @@ export async function analyze(page, q) {
     </aside>
     <section class="an-main">
       <div class="an-empty" id="empty"><div class="trio" aria-hidden="true">${fruitArt.hong('chin')}${fruitArt.cacao('chin')}${fruitArt.dau('chin')}</div>
-        <h2>Đưa ảnh vào để bắt đầu đếm</h2>
-        <p class="muted">Chụp rõ cả chùm hoặc cả cây, đủ sáng. Với video, đi chậm dọc luống và giữ máy ngang tầm quả. Mỗi quả chỉ được đếm một lần.</p></div>
+        <h2>Đưa ảnh vào để bắt đầu đếm</h2></div>
       <div id="res" hidden>
         <div class="res-head">
           <div><p class="muted small" id="fname"></p><p class="big-count"><span id="total">0</span> <span id="unit">quả</span></p></div>
@@ -76,13 +74,12 @@ export async function analyze(page, q) {
 
   const V = new Viewer($('#viewer'), { onHover: (id) => { $$('#tally svg.on').forEach((s) => s.classList.remove('on')); if (id != null) $(`#tally [data-id="${id}"]`)?.classList.add('on'); } });
   const queue = []; let sel = null, running = false;
-  const confVal = () => 'auto';   // ngưỡng luôn tự động theo loại quả (thresholds.json) — người dùng không cần chỉnh
+  const confVal = () => 'auto';
   const opt = () => ({ crop: $('#cropSel').value, conf: confVal(), tiled: $('#tiled').checked, tracker: $('#tracker').value, minHits: +$('#minHits').value, line: $('#line').value, stride: 1 });
   for (const [i, o] of [['#minHits', '#hitsO']]) $(i).addEventListener('input', () => ($(o).textContent = $(i).value));
   page.querySelector('.adv').addEventListener('change', () => saveSettings({ tiled: $('#tiled').checked, tracker: $('#tracker').value, minHits: +$('#minHits').value }));
   $('#autosave').onchange = () => saveSettings({ autosave: $('#autosave').checked });
 
-  // ----- nhận tệp -----
   const drop = $('#drop');
   drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
   drop.addEventListener('dragleave', () => drop.classList.remove('over'));
@@ -131,7 +128,6 @@ export async function analyze(page, q) {
     queue.push(it); show(it); renderQueue();
   };
 
-  // ----- hiển thị một mục -----
   function show(it) {
     sel = it; renderQueue();
     $('#empty').hidden = true; $('#res').hidden = false;
@@ -176,7 +172,6 @@ export async function analyze(page, q) {
   syncCrop();
   $('#plot').onchange = () => { syncCrop(); if (sel && sel.status !== 'saved') sel.plotId = $('#plot').value || null; };
 
-  // ----- lưu / xuất -----
   async function thumbOf(it, maxW = 720) {
     if (it === sel) return V.snapshot(maxW, false);
     const img = new Image(); img.src = it.url; await img.decode();
@@ -197,7 +192,6 @@ export async function analyze(page, q) {
       takenAt: it.exif?.takenAt ? exifDate(it.exif.takenAt) : new Date().toISOString(), gps: it.exif?.gps || null,
       summary: sum, total: it.items.length, ripe: Object.values(sum).reduce((a, s) => a + s.chin, 0), yieldG: yieldG(sum),
       model: it.res.model, conf: confVal(), thumb: th.url, thumbW: th.w, thumbH: th.h, sample: !!it.sample,
-      // Firestore không nhận mảng lồng mảng → mỗi quả là một object
       dets: it.kind === 'image' ? it.items.map((d) => ({ x1: r(d.box[0]), y1: r(d.box[1]), x2: r(d.box[2]), y2: r(d.box[3]), crop: d.crop, rip: d.ripeness, conf: d.conf ?? null, stage: d.stage ?? null })) : [],
       tracks: it.kind === 'video' ? it.items.map((t) => ({ id: t.id, crop: t.crop, rip: t.ripeness, frames: t.frames, vote: t.vote_share })) : [],
       cropMode: $('#cropSel').value,
@@ -226,5 +220,4 @@ export async function analyze(page, q) {
   };
   return () => { V.destroy(); queue.forEach((x) => x.url?.startsWith('blob:') && URL.revokeObjectURL(x.url)); };
 }
-// EXIF "2026:11:10 08:30:12" → ISO
 export const exifDate = (s) => { const m = s.match(/(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})/); return m ? new Date(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}`).toISOString() : new Date().toISOString(); };

@@ -1,10 +1,3 @@
-"""Ánh xạ tên lớp của model -> (loại quả, độ chín).
-
-Quy ước đặt tên lớp khi huấn luyện:  <loai>_<trang_thai>
-  loai       : cacao | hong | dau
-  trang_thai : chin | chua_chin | gd1 | gd2 | gd3 | hong (quả hỏng)
-Ví dụ: cacao_gd2, cacao_chin, cacao_hong, hong_chin, hong_chua_chin, dau_chin, dau_chua_chin
-"""
 CROPS = {"cacao": "Ca cao", "hong": "Hồng giòn", "dau": "Dâu tây"}
 RIPENESS = {"chin": "Chín", "chua_chin": "Chưa chín", "hong": "Hỏng"}
 

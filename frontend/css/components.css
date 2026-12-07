@@ -1,4 +1,3 @@
-/* Nút */
 .btn{display:inline-flex; align-items:center; justify-content:center; gap:.45rem; border-radius:var(--r-sm); padding:.55rem 1rem; cursor:pointer; font-weight:500; text-decoration:none; border:1px solid transparent; white-space:nowrap; line-height:1.2}
 .btn.small{padding:.4rem .75rem; font-size:.88rem}
 .btn.primary{background:var(--ink); color:var(--sheet); border-color:var(--ink)}
@@ -14,7 +13,6 @@
 .linkish{background:none; border:0; padding:0; text-decoration:underline; text-underline-offset:3px; cursor:pointer; color:inherit}
 .small-link{font-size:.85rem; color:var(--ink-2)}
 
-/* Ô nhập */
 .field{display:grid; gap:.3rem; margin:0 0 .9rem}
 .field label{font-weight:500; font-size:.9rem; display:flex; justify-content:space-between; gap:.5rem}
 .field small{color:var(--ink-2); font-size:.8rem}
@@ -37,7 +35,6 @@ input[type=range]{accent-color:var(--ink); width:100%}
 .seg button{border:0; background:none; padding:.4rem .75rem; cursor:pointer; color:var(--ink-2); font-size:.88rem}
 .seg button[aria-pressed="true"]{background:var(--ink); color:var(--sheet)}
 
-/* Khối */
 .panel{background:var(--sheet); border:1px solid var(--rule); border-radius:var(--r-lg); padding:1.1rem 1.2rem}
 .panel-head{display:flex; justify-content:space-between; align-items:start; gap:1rem; margin-bottom:.75rem; flex-wrap:wrap}
 .panel h3{margin-bottom:.5rem}.panel-head h3{margin:0}
@@ -48,7 +45,6 @@ input[type=range]{accent-color:var(--ink); width:100%}
 .crumbs{font-size:.85rem; color:var(--ink-2); margin-bottom:1rem}
 .page-actions{display:flex; justify-content:space-between; align-items:end; gap:1rem; margin-bottom:1.25rem; flex-wrap:wrap}
 
-/* Bảng */
 .tbl-wrap{overflow-x:auto}
 .tbl{border-collapse:collapse; width:100%; font-size:.9rem}
 .tbl th,.tbl td{text-align:right; padding:.5rem .6rem; border-bottom:1px solid var(--rule); white-space:nowrap}
@@ -59,7 +55,6 @@ input[type=range]{accent-color:var(--ink); width:100%}
 .ratio{display:inline-flex; align-items:center; gap:.4rem}
 .ratio::before{content:""; width:46px; height:6px; border-radius:3px; background:linear-gradient(90deg,var(--ripe) calc(var(--r)*100%),var(--unripe) 0)}
 
-/* Hộp thoại, thông báo */
 .dlg{border:1px solid var(--rule); border-radius:var(--r-lg); background:var(--sheet); color:var(--ink); padding:0; width:min(520px,calc(100vw - 32px)); max-height:calc(100vh - 32px)}
 .dlg::backdrop{background:rgba(10,16,12,.5)}
 .dlg-body{padding:1.25rem 1.3rem}.dlg-body h2{font-size:1.15rem; margin-bottom:.75rem}
@@ -67,7 +62,6 @@ input[type=range]{accent-color:var(--ink); width:100%}
 .toast{position:fixed; left:50%; bottom:1.25rem; transform:translateX(-50%); background:var(--ink); color:var(--sheet); padding:.65rem 1rem; border-radius:var(--r-sm); z-index:100; max-width:calc(100vw - 32px); box-shadow:var(--shadow)}
 .toast.err{background:var(--err); color:#fff}.toast.ok{background:var(--ok); color:#fff}
 
-/* Biểu đồ */
 .chart{width:100%; height:auto; display:block}
 .chart .grid{stroke:var(--rule); stroke-width:1}
 .chart .ax{font-size:10px; fill:var(--ink-3)}
@@ -86,7 +80,6 @@ input[type=range]{accent-color:var(--ink); width:100%}
 .key span::before{content:""; display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:.3rem; vertical-align:-1px}
 .key .k-chin::before{background:var(--ripe)}.key .k-chua_chin::before{background:var(--unripe)}.key .k-hong::before{background:var(--bad)}
 
-/* Khung xem ảnh */
 .viewer{position:relative; background:#0d130f; border-radius:var(--r-lg); overflow:hidden; line-height:0; min-height:200px}
 .viewer img,.viewer video{width:100%; height:auto; max-height:70vh; object-fit:contain; display:block; margin:0 auto}
 .viewer canvas{position:absolute; inset:0; width:100%; height:100%}
@@ -95,7 +88,6 @@ input[type=range]{accent-color:var(--ink); width:100%}
 .v-busy span{width:34px; height:34px; border-radius:50%; border:3px solid rgba(255,255,255,.3); border-top-color:#fff; animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-/* Sổ kiểm đếm, chip */
 .tally{display:flex; flex-wrap:wrap; gap:3px; align-content:flex-start}
 .tally svg{width:18px; height:18px; cursor:pointer; transition:transform .12s}
 .tally svg:hover,.tally svg.on,.tally svg:focus-visible{transform:scale(1.45)}
@@ -107,11 +99,9 @@ input[type=range]{accent-color:var(--ink); width:100%}
 .map{height:320px; border-radius:var(--r-lg); border:1px solid var(--rule); line-height:normal; z-index:0}
 .map.big{height:calc(100vh - 220px); min-height:380px}
 
-/* Biểu tượng quả (hình vẽ) trong bảng, danh sách */
 .crop-ic{display:inline-block; width:18px; height:18px; vertical-align:-4px}
 .crop-ic .fruit-art{width:100%; height:100%; filter:none}
 .fruit-art{display:block; width:100%; height:auto}
-/* Chuông nhắc việc */
 .bell-wrap{position:relative}
 .bell{position:relative}
 .badge{position:absolute; top:-5px; right:-5px; min-width:18px; height:18px; border-radius:9px; background:var(--ripe); color:#fff; font-size:.7rem; font-weight:700; display:grid; place-items:center; padding:0 4px}
@@ -128,7 +118,6 @@ input[type=range]{accent-color:var(--ink); width:100%}
 .legend-list i{width:10px; height:10px; border-radius:2px}
 .big-num{font-size:2.2rem; font-weight:800; letter-spacing:-.02em; margin:.2rem 0}
 
-/* Khung xem: phóng to, kéo, toàn màn hình */
 .v-stage{position:relative; transform-origin:0 0; will-change:transform}
 .viewer.zoomed canvas{cursor:grab}.viewer.zoomed canvas:active{cursor:grabbing}
 .v-tools{position:absolute; right:10px; top:10px; display:flex; flex-direction:column; gap:4px; z-index:3; line-height:1}
@@ -140,7 +129,6 @@ input[type=range]{accent-color:var(--ink); width:100%}
 .viewer.is-full .v-stage{width:100%}
 .viewer.is-full img{max-height:100vh}
 
-/* Khung chờ */
 .skel-wrap{display:grid; gap:1rem}
 .skel-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:1rem}.skel-grid.two{grid-template-columns:2fr 1fr}
 .skel{border-radius:var(--r-lg); background:linear-gradient(100deg,var(--sunk) 30%,color-mix(in srgb,var(--sunk) 55%,var(--sheet)) 50%,var(--sunk) 70%) 0 0/300% 100%; animation:skel 1.3s linear infinite}
@@ -149,6 +137,5 @@ input[type=range]{accent-color:var(--ink); width:100%}
 @media (max-width:640px){.skel-grid,.skel-grid.two{grid-template-columns:1fr 1fr}}
 .h-card .rbar{display:flex; margin:.35rem 0 .2rem}
 
-/* Màu dữ liệu dạng nền (thanh tỉ lệ, chú giải) */
 i.s-chin,span.s-chin{background:var(--ripe)} i.s-chua_chin,span.s-chua_chin{background:var(--unripe)} i.s-hong,span.s-hong{background:var(--bad)}
 .hc-l1{display:block}

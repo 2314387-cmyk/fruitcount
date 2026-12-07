@@ -1,4 +1,3 @@
-// Báo cáo theo khoảng thời gian, vườn, lô; xuất CSV và bản in PDF.
 import { $, esc, toast } from '../core/dom.js';
 import { num, pct, kg, d, dayKey } from '../core/format.js';
 import * as db from '../services/db.js';
@@ -38,12 +37,11 @@ export async function reports(page) {
         <div class="donut-wrap">${donut([{ key: 'chin', label: 'Chín', value: t.chin }, { key: 'chua_chin', label: 'Chưa chín', value: t.chua_chin }, { key: 'hong', label: 'Hỏng', value: t.hong }], { size: 120, label: num(t.fruits), sub: 'quả' })}</div></div>
     </section>
     <h3 class="sec-title">Theo lô và dự báo thu hoạch</h3>
-    <p class="muted small">Dự báo dùng hồi quy tuyến tính tỉ lệ chín theo ngày của từng lô, ước tính ngày đạt ${HARVEST_TARGET * 100}% quả chín. Cần ít nhất hai lần đếm ở hai ngày khác nhau; càng nhiều lần đếm dự báo càng tin cậy.</p>
     <div class="tbl-wrap"><table class="tbl" id="plotTbl"><thead><tr><th>Lô</th><th>Vườn</th><th>Số lần đếm</th><th>Quả</th><th>Tỉ lệ chín gần nhất</th><th>Tốc độ chín</th><th>Dự báo</th></tr></thead><tbody>
       ${T.filter((x) => x.n).map((x) => { const tt = totals(L.filter((a) => a.plotId === x.plot.id)); return `<tr><td>${esc(x.plot.name)}</td><td>${esc(S.farmById[x.plot.farmId]?.name || '')}</td><td>${x.n}</td><td>${num(tt.fruits)}</td><td>${Math.round(x.ratio * 100)}%</td><td>${x.slope != null ? `${(x.slope * 100).toFixed(1)}%/ngày` : '–'}</td><td>${x.ready ? '<span class="tag ok">Nên thu hoạch</span>' : x.eta ? d(x.eta) : '–'}</td></tr>`; }).join('') || '<tr><td colspan="7" class="muted">Chưa có lần đếm nào gắn lô trong khoảng này.</td></tr>'}</tbody></table></div>
     ${(() => { const C = yieldCheck(S).filter((c) => (!$('#rf').value || c.plot.farmId === $('#rf').value) && c.log.date >= $('#d1').value && c.log.date <= $('#d2').value);
       const E = C.filter((c) => c.err != null); const mape = E.length ? E.reduce((s, c) => s + Math.abs(c.err), 0) / E.length : null;
-      return `<h3 class="sec-title">Đối chiếu sản lượng: ước tính và thực tế</h3><p class="muted small">Thực tế lấy từ Nhật ký vườn (mục Thu hoạch). Ước tính dùng các lần đếm trong 10 ngày trước ngày thu hoạch.${mape != null ? ` Sai số trung bình (MAPE): <b>${Math.round(mape * 100)}%</b>.` : ''}</p>
+      return `<h3 class="sec-title">Đối chiếu sản lượng: ước tính và thực tế</h3>${mape != null ? `<p class="muted small">Sai số trung bình (MAPE): <b>${Math.round(mape * 100)}%</b></p>` : ''}
       <div class="tbl-wrap"><table class="tbl" id="cmpTbl"><thead><tr><th>Ngày thu hoạch</th><th>Lô</th><th>Ước tính</th><th>Thực tế</th><th>Sai số</th></tr></thead><tbody>
       ${C.map((c) => `<tr><td>${d(c.log.date)}</td><td>${esc(c.plot.name)}</td><td>${c.est != null ? num(c.est, 1) + ' kg' : '–'}</td><td>${num(c.actual, 1)} kg</td><td>${c.err != null ? `${c.err > 0 ? '+' : ''}${Math.round(c.err * 100)}%` : '–'}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Chưa có lần thu hoạch nào được ghi trong khoảng này. <a href="#/journal">Ghi nhật ký</a></td></tr>'}</tbody></table></div>`; })()}
     <div class="trend-grid">${T.filter((x) => x.n >= 2).map((x) => `<div class="panel"><h4>${esc(x.plot.name)}</h4>${trendLine(x.pts, { target: HARVEST_TARGET, eta: x.eta })}</div>`).join('')}</div>`;

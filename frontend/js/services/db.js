@@ -1,4 +1,3 @@
-// Kho dữ liệu theo người dùng: vườn, lô, lần phân tích. Firestore khi có Firebase, IndexedDB khi chạy cục bộ.
 import { firebase } from './firebase.js';
 import { idb } from './idb.js';
 import { current, authMode } from './auth.js';
@@ -40,9 +39,8 @@ function col(name) {
 export const farms = col('farms');
 export const plots = col('plots');
 export const analyses = col('analyses');
-export const logs = col('logs'); // nhật ký vườn: tưới, bón phân, phun thuốc, thu hoạch thực tế
+export const logs = col('logs');
 
-// Gom dữ liệu một lần cho các trang thống kê
 export async function snapshot() {
   const [F, P, A, G] = await Promise.all([farms.list(), plots.list(), analyses.list(), logs.list()]);
   const farmById = Object.fromEntries(F.map((x) => [x.id, x])), plotById = Object.fromEntries(P.map((x) => [x.id, x]));

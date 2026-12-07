@@ -1,4 +1,3 @@
-// Ký hiệu loại quả: hình = loại quả, màu = độ chín.
 export const COLOR_VAR = { chin: '--ripe', chua_chin: '--unripe', hong: '--bad', chua_ro: '--unsure' };
 export const color = (r) => getComputedStyle(document.documentElement).getPropertyValue(COLOR_VAR[r] || '--unsure').trim();
 const SHAPES = {

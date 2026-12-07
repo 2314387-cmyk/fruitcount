@@ -1,4 +1,3 @@
-// Tiện ích DOM dùng chung: escape, tạo phần tử, thông báo, hộp thoại.
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -11,7 +10,6 @@ export function toast(msg, kind = 'info', ms = 4200) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), ms);
 }
 
-// Hộp thoại dạng form. fields: [{name,label,type,value,options,required,placeholder,hint,step,min}]
 export function formDialog({ title, fields, submit = 'Lưu', danger = false, intro = '' }) {
   return new Promise((resolve) => {
     const d = document.createElement('dialog'); d.className = 'dlg';
@@ -53,7 +51,6 @@ export function setBusy(btn, busy, text) {
   else { btn.disabled = false; if (btn.dataset.label) btn.textContent = btn.dataset.label; }
 }
 
-// Khung chờ trong lúc tải dữ liệu
 export const skeleton = (kind = 'dash') => kind === 'list'
   ? `<div class="skel-wrap" aria-busy="true" aria-label="Đang tải">${'<div class="skel row"></div>'.repeat(6)}</div>`
   : `<div class="skel-wrap" aria-busy="true" aria-label="Đang tải"><div class="skel-grid">${'<div class="skel card"></div>'.repeat(4)}</div><div class="skel-grid two"><div class="skel tall"></div><div class="skel tall"></div></div></div>`;

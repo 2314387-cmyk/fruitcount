@@ -4,7 +4,6 @@ export const pct = (a, b) => (b ? `${Math.round((a / b) * 100)}%` : '–');
 export const kg = (g) => (g >= 1e6 ? `${num(g / 1e6, 2)} tấn` : `${num(g / 1000, g < 10000 ? 2 : 1)} kg`);
 export const dt = (iso) => (iso ? new Date(iso).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' }) : '–');
 export const d = (iso) => (iso ? new Date(iso).toLocaleDateString('vi-VN') : '–');
-// ngày theo giờ địa phương (YYYY-MM-DD)
 export const dayKey = (iso) => { const x = new Date(iso); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
 export function ago(iso) {
   const s = (Date.now() - new Date(iso)) / 1000;

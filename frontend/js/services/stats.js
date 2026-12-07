@@ -1,4 +1,3 @@
-// Thống kê: tổng hợp, chuỗi theo ngày, xu hướng chín và dự báo ngày thu hoạch theo lô.
 import { settings, HARVEST_TARGET } from './config.js';
 import { dayKey } from '../core/format.js';
 
@@ -33,11 +32,9 @@ export function daily(list, days = 30) {
   }
   return out;
 }
-// Hồi quy tuyến tính tỉ lệ chín theo thời gian cho từng lô → ngày dự kiến đạt ngưỡng thu hoạch.
 export function plotTrends(list, plots) {
   const res = [];
   for (const p of plots) {
-    // gộp các lần đếm cùng ngày (cộng dồn số quả) để mỗi ngày là một điểm
     const byDay = {};
     for (const a of list.filter((a) => a.plotId === p.id)) {
       const t = totals([a]); const k = dayKey(a.takenAt || a.createdAt);
@@ -49,7 +46,7 @@ export function plotTrends(list, plots) {
     if (pts.length >= 2) {
       const mx = pts.reduce((s, q) => s + q.x, 0) / pts.length, my = pts.reduce((s, q) => s + q.y, 0) / pts.length;
       const sxx = pts.reduce((s, q) => s + (q.x - mx) ** 2, 0);
-      slope = sxx ? pts.reduce((s, q) => s + (q.x - mx) * (q.y - my), 0) / sxx : 0; // tỉ lệ chín tăng mỗi ngày
+      slope = sxx ? pts.reduce((s, q) => s + (q.x - mx) * (q.y - my), 0) / sxx : 0;
       if (last.y < HARVEST_TARGET && slope > 0.002) {
         const days = (HARVEST_TARGET - (my + slope * (last.x - mx))) / slope;
         if (days < 365) eta = new Date((last.x + days) * 864e5).toISOString();
@@ -60,9 +57,6 @@ export function plotTrends(list, plots) {
   return res;
 }
 
-// Ước tính sản lượng cả lô theo phương pháp lấy mẫu:
-// (tổng quả chín trong các lần đếm) / (tổng số cây được chụp) × số cây của lô × khối lượng TB một quả.
-// Dùng các lần đếm trong `windowDays` ngày trước mốc `until`.
 export function plotEstimate(S, plot, until = new Date().toISOString(), windowDays = 10) {
   const end = new Date(until).getTime() + 864e5, start = end - (windowDays + 1) * 864e5;
   const L = S.analyses.filter((a) => a.plotId === plot.id && (t => t >= start && t <= end)(new Date(a.takenAt || a.createdAt).getTime()));
@@ -73,7 +67,6 @@ export function plotEstimate(S, plot, until = new Date().toISOString(), windowDa
   const trees = plot.trees || null;
   return { n: L.length, sampled, perTree, ripePerTree: perTree, kgPerTree: perTree * g / 1000, kgPlot: trees ? perTree * trees * g / 1000 : null, trees };
 }
-// Đối chiếu ước tính với thu hoạch thực tế (từ nhật ký)
 export function yieldCheck(S) {
   return S.logs.filter((l) => l.type === 'thu_hoach' && l.qtyKg > 0).map((l) => {
     const plot = S.plotById[l.plotId]; if (!plot) return null;

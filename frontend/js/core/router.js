@@ -1,4 +1,3 @@
-// Router theo dấu # (chạy được trên Firebase Hosting và http.server, không cần cấu hình máy chủ).
 const routes = [];
 let notFound = null, guard = null, current = null;
 export function route(pattern, handler, opts = {}) {

@@ -1,4 +1,3 @@
-"""Bọc model YOLO: ảnh (có/không chia ô) và video (tracking)."""
 import os, time, json
 import numpy as np, cv2
 from .classes import parse_class
@@ -6,9 +5,7 @@ from .tiling import tiles, merge
 from .counting import TrackCounter
 
 MODEL_PATH = os.getenv("MODEL_PATH", os.path.join(os.path.dirname(__file__), "..", "weights", "best.pt"))
-# Ngưỡng tin cậy riêng từng loại quả, chọn trên tập test để ĐẾM chính xác nhất (ghi trong weights/thresholds.json)
 DEFAULT_THR = {"cacao": 0.40, "dau": 0.20, "hong": 0.50}
-# Model chấm độ chín riêng (bước 6, tuỳ chọn): nhìn từng quả đã cắt ra để quyết chín / chưa chín / hỏng
 RIPE_PATH = os.getenv("RIPE_PATH", os.path.join(os.path.dirname(MODEL_PATH), "ripeness.pt"))
 
 
@@ -24,7 +21,6 @@ class Detector:
         self.ripe = YOLO(RIPE_PATH) if os.path.exists(RIPE_PATH) else None
 
     def rescore(self, img, B, infos):
-        """Chấm lại độ chín từng quả bằng model phân loại (nếu có). Chỉ chọn trong các mức chín của đúng loại quả."""
         if self.ripe is None or not len(B): return infos
         h, w = img.shape[:2]; crops = []
         for b in B:
@@ -42,18 +38,15 @@ class Detector:
 
     @staticmethod
     def relabel(info, crop):
-        """Người dùng đã biết ảnh là loại quả nào (theo lô): giữ độ chín model dự đoán, đổi loại quả cho đúng."""
         if not crop or info["crop"] == crop: return info
         return {"crop": crop, "ripeness": info["ripeness"], "stage": None}
 
     def crop_thr(self, cls, conf=None):
-        """conf=None → ngưỡng riêng theo loại quả; có số → dùng chung một ngưỡng."""
         return conf if conf is not None else self.thr.get(parse_class(self.names[int(cls)])["crop"], 0.25)
 
     def classes(self):
         return [dict(id=i, name=n, **parse_class(n)) for i, n in self.names.items()]
 
-    # ---------- ảnh ----------
     def _predict(self, img, conf, imgsz):
         r = self.model.predict(img, conf=conf, imgsz=imgsz, verbose=False, agnostic_nms=True, max_det=1000)[0]
         b = r.boxes
@@ -62,7 +55,6 @@ class Detector:
 
     def image(self, img, conf=None, imgsz=1280, tiled="auto", tile=640, crop=None):
         t0 = time.time(); h, w = img.shape[:2]
-        # Ảnh nhỏ (ví dụ ảnh chụp màn hình ~450 px): phóng to x2 rồi chia ô để soi kỹ quả nhỏ ở xa
         if tiled == "auto" and max(w, h) < 1100:
             k = min(2.0, 2200 / max(w, h))
             r = self.image(cv2.resize(img, None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC), conf, imgsz, True, tile, crop)
@@ -77,11 +69,10 @@ class Detector:
             B, S, C, P = self._predict(img, conf, imgsz)
         else:
             B, S, C, P = [], [], [], []
-            for (x1, y1, x2, y2) in tiles(w, h, tile, 0.2) + [(0, 0, w, h)]:   # + ảnh toàn cảnh cho quả lớn
+            for (x1, y1, x2, y2) in tiles(w, h, tile, 0.2) + [(0, 0, w, h)]:
                 part = img[y1:y2, x1:x2]
                 b, s, c, p = self._predict(part, conf, tile if (x2 - x1) <= tile else imgsz)
                 for bi, si, ci, pi in zip(b, s, c, p):
-                    # bỏ khung chạm mép ô (trừ mép ảnh thật) — phần đó ô bên cạnh đã thấy trọn
                     edge = ((bi[0] < 2 and x1 > 0) or (bi[1] < 2 and y1 > 0) or
                             (bi[2] > (x2 - x1) - 2 and x2 < w) or (bi[3] > (y2 - y1) - 2 and y2 < h))
                     if edge and (x2 - x1) < w: continue
@@ -92,7 +83,7 @@ class Detector:
             C = np.array([C[i] for i in keep]); P = [P[i] for i in keep]
         infos = [self.relabel(parse_class(self.names[int(c)]), crop) for c in C]
         thr = lambda x: user_conf if user_conf is not None else self.thr.get(x["crop"], 0.25)
-        keep = [i for i in range(len(S)) if S[i] >= thr(infos[i])]   # lọc theo ngưỡng từng loại quả
+        keep = [i for i in range(len(S)) if S[i] >= thr(infos[i])]
         B, S, C, P, infos = [B[i] for i in keep], [S[i] for i in keep], [C[i] for i in keep], [P[i] for i in keep], [infos[i] for i in keep]
         infos = self.rescore(img, B, infos)
         dets = []
@@ -106,18 +97,13 @@ class Detector:
                 d["poly"] = [[round(float(x), 1), round(float(y), 1)] for x, y in pp]
                 d["area"] = round(float(cv2.contourArea(pp)), 1)
             else:
-                d["area"] = round(d["w"] * d["h"] * 0.785, 1)   # xấp xỉ elip
+                d["area"] = round(d["w"] * d["h"] * 0.785, 1)
             dets.append(d)
         return dict(width=w, height=h, detections=dets, tiled=bool(use_tiles), thresholds=(user_conf if user_conf is not None else self.thr),
                     ms=round((time.time() - t0) * 1000), model=os.path.basename(self.path) + (" + ripeness" if self.ripe is not None else ""))
 
-    # ---------- video ----------
     def video(self, path, conf=None, imgsz=640, tracker="botsort", stride=0, min_hits=3,
               line=None, max_frames=6000, keep_boxes=True, crop=None, progress=None, max_side=960, target_fps=5):
-        """Đếm quả trong video, mỗi quả một lần (theo dõi ID).
-        Tăng tốc: (1) stride=0 → tự chọn bước nhảy để chỉ phân tích ~target_fps khung/giây,
-        khung bị bỏ qua chỉ grab() không giải mã ảnh; (2) thu nhỏ khung về cạnh dài max_side trước khi theo dõi;
-        (3) imgsz 640 cho video. progress(dict) được gọi định kỳ để web hiện tiến độ + số quả tạm tính."""
         import torch
         try: torch.set_num_threads(max(1, os.cpu_count() or 1))
         except Exception: pass
@@ -127,12 +113,11 @@ class Detector:
         if not stride or stride < 1: stride = max(1, round(fps / target_fps))
         k = min(1.0, max_side / max(w, h, 1)); sw, sh = int(round(w * k)), int(round(h * k))
         cfg = os.path.join(os.path.dirname(__file__), f"{tracker}.yaml")
-        # model riêng cho mỗi video: trạng thái tracker không lẫn giữa các lần gọi và không ảnh hưởng phân tích ảnh
         from ultralytics import YOLO
         tm = YOLO(self.path)
         thr_of = lambda c: conf if conf is not None else self.thr.get(self.relabel(parse_class(self.names[int(c)]), crop)["crop"], 0.25)
         counter = TrackCounter(self.names, min_hits=min_hits, line=line, min_best=thr_of)
-        track_conf = 0.1   # theo dõi cả khung điểm thấp để giữ ID khi quả bị che; ngưỡng đếm áp dụng ở bước cuối
+        track_conf = 0.1
         frames, timeline, idx, t0, last_cb = {}, [], 0, time.time(), 0.0
         limit = min(max_frames, total) if total else max_frames
         while idx < limit:

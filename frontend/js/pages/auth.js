@@ -1,11 +1,9 @@
-// Trang đăng nhập, đăng ký, quên mật khẩu.
 import { $, esc, toast, setBusy, formDialog } from '../core/dom.js';
 import * as auth from '../services/auth.js';
 import { ROLES, saveSettings, settings } from '../services/config.js';
 import { fruitArt } from '../components/fruit-art.js';
 import { go } from '../core/router.js';
 
-// Ảnh nền: 3 loại quả của đề tài, mỗi loại chín và chưa chín, có khung nhận diện như trong app
 function specimen() {
   const box = (n, lab, cls) => `<span class="det ${cls}"><i>#${n} ${lab}</i></span>`;
   const group = (key, name, ripeN, greenN) => `<figure class="fg fg-${key}">
@@ -42,12 +40,11 @@ export async function firebaseDialog() {
 }
 export function parseConfig(raw) {
   if (!raw?.trim()) return null;
-  // bỏ chú thích, lấy đúng khối { … } sau chữ firebaseConfig (dán nguyên đoạn mã từ Firebase cũng được)
   raw = raw.replace(/^\s*\/\/.*$/gm, '');
   const at = raw.search(/firebaseConfig\s*=/), from = raw.indexOf('{', at >= 0 ? at : 0), to = raw.indexOf('}', from);
   const obj = from >= 0 && to > from ? raw.slice(from, to + 1) : raw;
   for (const t of [obj, obj.replace(/'/g, '"').replace(/([{,]\s*)([A-Za-z_]\w*)\s*:/g, '$1"$2":').replace(/,\s*}/, '}')]) {
-    try { const c = JSON.parse(t); if (c.projectId && c.apiKey) return c; } catch { /* thử cách khác */ }
+    try { const c = JSON.parse(t); if (c.projectId && c.apiKey) return c; } catch {}
   }
   return null;
 }
