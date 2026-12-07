@@ -1,10 +1,26 @@
 import { $, esc, toast, setBusy, formDialog } from '../core/dom.js';
 import * as auth from '../services/auth.js';
 import { ROLES, saveSettings, settings } from '../services/config.js';
-import { fruitArt } from '../components/fruit-art.js';
+import { fruitArt, hasPhotos } from '../components/fruit-art.js';
 import { go } from '../core/router.js';
 
+const SCENE = [[42.2, 1.1, 25.1, 29.7], [29.2, 28.0, 29.7, 30.4], [8.9, 61.1, 31.6, 34.4], [59.1, 64.8, 31.0, 34.9]];
+function scan() {
+  const crops = [['hong', 'Hồng giòn'], ['cacao', 'Ca cao'], ['dau', 'Dâu tây']];
+  return `<div class="scan">
+    <div class="scan-card">
+      <div class="scan-photo"><img src="img/fruits/scene.jpg" alt="">
+        ${SCENE.map(([l, t, w, h], i) => `<span class="sdet" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;--i:${i}"><i>#${i + 1} Chín</i></span>`).join('')}
+        <span class="scan-line"></span></div>
+      <div class="scan-bar"><div class="scan-total"><small>Đếm được</small><b>${SCENE.length} quả</b></div>
+        <div class="scan-pills"><span class="sp r">${SCENE.length} chín</span><span class="sp g">0 chưa chín</span><span class="sp b">0 hỏng</span></div></div>
+      <div class="scan-float"><i></i><div><b>Nên thu hoạch</b><small>Tỉ lệ chín 100%</small></div></div>
+    </div>
+    <div class="scan-crops">${crops.map(([k, n]) => `<span class="sc">${fruitArt[k]('chin')}${n}</span>`).join('')}</div>
+  </div>`;
+}
 function specimen() {
+  if (hasPhotos()) return scan();
   const box = (n, lab, cls) => `<span class="det ${cls}"><i>#${n} ${lab}</i></span>`;
   const group = (key, name, ripeN, greenN) => `<figure class="fg fg-${key}">
       <div class="pair"><div class="f back">${fruitArt[key]('xanh')}${box(greenN, 'Chưa chín', 'g')}</div>

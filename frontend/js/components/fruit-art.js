@@ -54,6 +54,7 @@ export function strawberry(state = 'chin') {
 }
 let photos = false;
 export const setPhotoMode = (v) => { photos = !!v; };
+export const hasPhotos = () => photos;
 const real = (crop, svg) => (state = 'chin') => photos
   ? `<img class="fruit-art fruit-photo fp-${crop} fp-${state}" src="img/fruits/${crop}_${state === 'xanh' ? 'xanh' : 'chin'}.jpg" alt="" decoding="async">`
   : svg(state);
