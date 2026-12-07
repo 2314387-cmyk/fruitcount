@@ -79,6 +79,7 @@ export class Viewer {
       const t = byId.get(id); if (t && !this.visible(t)) continue;
       paint(ctx, t ? { ...t, box: [x1, y1, x2, y2], poly: null } : { box: [x1, y1, x2, y2], ripeness: 'chua_ro' }, P, this.shape === 'poly' ? 'box' : this.shape, id === this.hover, !t, t ? this.order.get(id) : undefined, r.s);
     }
+    liveCounter(ctx, this, r);
   }
   move(e) {
     if (this.kind !== 'image' || !this.res) return;
@@ -148,6 +149,26 @@ export function paint(ctx, d, P, shape, hot, ghost = false, n, scale = 1, zf = 1
     ctx.setLineDash([]); ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
     ctx.lineWidth = Math.max(1.5 / zf, fs / 7); ctx.strokeStyle = '#fff'; ctx.stroke();
     ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, cx, cy + fs * 0.04);
+  }
+  ctx.restore();
+}
+
+// Bộ đếm chạy trên video: số quả duy nhất đã xuất hiện tính tới thời điểm đang xem (tăng dần khi phát)
+function liveCounter(ctx, v, r) {
+  const fr = v.vid.currentTime * (v.res.fps || 25);
+  const seen = v.items.filter((t) => v.visible(t) && t.first <= fr);
+  const by = { chin: 0, chua_chin: 0, hong: 0 }; for (const t of seen) if (t.ripeness in by) by[t.ripeness]++;
+  const x = Math.max(8, r.ox + 10), y = Math.max(8, r.oy + 10), W = 214, H = 64;
+  ctx.save(); ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(15,22,17,.78)'; ctx.beginPath(); rrect(ctx, x, y, W, H, 10); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = '600 13px "Be Vietnam Pro",system-ui,sans-serif'; ctx.textBaseline = 'top';
+  ctx.fillText('Đã đếm', x + 12, y + 9);
+  ctx.font = '700 26px "Be Vietnam Pro",system-ui,sans-serif'; const nStr = String(seen.length); ctx.fillText(nStr, x + 64, y + 4);
+  const nw = ctx.measureText(nStr).width; ctx.font = '500 13px "Be Vietnam Pro",system-ui,sans-serif'; ctx.fillText('quả', x + 70 + nw, y + 13);
+  let cx = x + 12; ctx.font = '500 12px "Be Vietnam Pro",system-ui,sans-serif';
+  for (const [k, lab] of [['chin', 'chín'], ['chua_chin', 'chưa chín'], ['hong', 'hỏng']]) {
+    ctx.fillStyle = color(k); ctx.beginPath(); ctx.arc(cx + 4, y + 46, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#E3EAE2'; const tx = `${by[k]} ${lab}`; ctx.fillText(tx, cx + 11, y + 40); cx += 18 + ctx.measureText(tx).width;
   }
   ctx.restore();
 }
