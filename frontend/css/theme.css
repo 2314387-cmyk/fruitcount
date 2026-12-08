@@ -301,3 +301,33 @@ dialog.rp-dlg::backdrop{background:rgba(6,14,10,.6); -webkit-backdrop-filter:blu
 .ln-msg{margin:.6rem 0 0; padding:.6rem .8rem; border-radius:var(--r-sm); border:1px solid var(--rule); background:var(--paper)}
 .ln-msg.ok{border-color:color-mix(in srgb,var(--ok) 55%,var(--rule)); background:color-mix(in srgb,var(--ok) 10%,var(--sheet))}
 @media (max-width:700px){ .ln-stats{grid-template-columns:1fr} }
+
+.rvw{display:grid; grid-template-columns:300px minmax(0,1fr); gap:1rem; align-items:start}
+.rv-side{position:sticky; top:76px; padding:.75rem; max-height:calc(100vh - 100px); display:flex; flex-direction:column}
+.rv-f{width:100%; margin-bottom:.6rem}.rv-f button{flex:1; display:inline-flex; justify-content:center; gap:.3rem}
+.rv-f button i{font-style:normal; font-size:.7rem; font-weight:700; padding:.05rem .4rem; border-radius:999px; background:color-mix(in srgb,currentColor 15%,transparent)}
+.rv-list{list-style:none; margin:0; padding:2px; overflow-y:auto; display:grid; gap:.4rem}
+.rv-it{display:grid; grid-template-columns:52px minmax(0,1fr) auto; align-items:center; gap:.6rem; width:100%; padding:.4rem; border:1px solid var(--rule); border-radius:12px; background:color-mix(in srgb,var(--sheet) 80%,transparent); color:var(--ink); text-align:left; cursor:pointer; font:inherit; transition:border-color .2s, transform .2s var(--ease-out), background .2s}
+.rv-it:hover{border-color:color-mix(in srgb,var(--ripe) 45%,var(--rule)); transform:translateX(2px)}
+.rv-it.on{border-color:var(--ripe); background:color-mix(in srgb,var(--ripe) 9%,var(--sheet)); box-shadow:0 0 0 3px color-mix(in srgb,var(--ripe) 14%,transparent)}
+.rv-it img{width:52px; height:40px; object-fit:cover; border-radius:8px}
+.rv-it span{display:grid; min-width:0}.rv-it b{font-size:.84rem; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.rv-it small{color:var(--ink-3); font-size:.74rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.rv-it em{font-style:normal; font-size:.66rem; font-weight:700; color:var(--ok); border:1px solid color-mix(in srgb,var(--ok) 50%,transparent); border-radius:999px; padding:.1rem .45rem; white-space:nowrap}
+.rv-none{color:var(--ink-3); padding:1rem .5rem; text-align:center}
+.rv-main{padding:1rem; min-height:420px}
+.rv-head{display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-bottom:.75rem}
+.rv-title{min-width:0}.rv-title h3{margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}.rv-title small{color:var(--ink-3)}
+.rv-cnt{display:flex; align-items:center; gap:.6rem}
+.rv-cnt > div{display:grid; text-align:center; padding:.35rem .8rem; border:1px solid var(--rule); border-radius:10px; background:var(--paper)}
+.rv-cnt span{font-size:.7rem; color:var(--ink-3)}.rv-cnt b{font-size:1.3rem; font-weight:800; line-height:1.1}
+.rv-cnt svg{width:18px; height:18px; fill:none; stroke:var(--ink-3); stroke-width:2}
+.rv-cnt .now.diff{border-color:var(--ripe); background:color-mix(in srgb,var(--ripe) 10%,var(--sheet))}.rv-cnt .now.diff b{color:var(--ripe)}
+.rv-foot{display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; margin-top:.75rem; padding-top:.75rem; border-top:1px solid var(--rule)}
+.rv-keys{display:flex; flex-wrap:wrap; align-items:center; gap:.3rem .45rem; font-size:.74rem; color:var(--ink-3)}
+.rv-keys kbd{margin-left:.2rem}
+.rv-empty svg{width:52px; height:52px; fill:none; stroke:var(--ink-3); stroke-width:1.6; stroke-linejoin:round; animation:bob 3s ease-in-out infinite}
+.edit-bar .seg kbd{margin-left:.35rem; font-size:.62rem; padding:.1rem .3rem; opacity:.75}
+.be-view canvas{cursor:crosshair}
+@media (max-width:980px){ .rvw{grid-template-columns:1fr} .rv-side{position:static; max-height:300px} }
+.rv-f{display:flex; gap:2px}.rv-f button{white-space:nowrap; font-size:.78rem; padding:.32rem .45rem; min-width:0}
