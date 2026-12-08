@@ -5,7 +5,7 @@ from .tiling import tiles, merge
 from .counting import TrackCounter
 
 MODEL_PATH = os.getenv("MODEL_PATH", os.path.join(os.path.dirname(__file__), "..", "weights", "best.pt"))
-DEFAULT_THR = {"cacao": 0.40, "dau": 0.20, "hong": 0.50}
+DEFAULT_THR = {"cacao": 0.20, "dau": 0.20, "hong": 0.50}
 RIPE_PATH = os.getenv("RIPE_PATH", os.path.join(os.path.dirname(MODEL_PATH), "ripeness.pt"))
 
 

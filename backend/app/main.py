@@ -126,6 +126,18 @@ def thresholds():
     return det().thr
 
 
+@app.on_event("startup")
+def _warm_up():
+    def run():
+        try:
+            import torch
+            torch.set_num_threads(os.cpu_count() or 4)
+            det().image(np.zeros((640, 640, 3), np.uint8), tiled=False)
+        except Exception:
+            pass
+    threading.Thread(target=run, daemon=True).start()
+
+
 @app.middleware("http")
 async def _no_cache(request, call_next):
     r = await call_next(request)
