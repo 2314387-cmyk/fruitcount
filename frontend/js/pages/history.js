@@ -23,7 +23,7 @@ export async function history(page, q) {
   </div>
   <div class="filter-sum" id="fsum"></div>
   <div id="list"></div>
-  <div class="bulk" id="bulk" hidden><span id="bulkN"></span><button class="btn ghost small" id="bulkCsv">Xuất CSV</button><button class="btn danger small" id="bulkDel">Xoá</button></div>`;
+  <div class="bulk" id="bulk" hidden><span id="bulkN"></span><button class="btn ghost small" id="bulkCsv">Xuất CSV</button><button class="btn danger small" id="bulkDel">Chuyển vào thùng rác</button><button class="btn ghost small" id="bulkClear">Bỏ chọn</button></div>`;
   initCombo(page.querySelector('.filters'), farmItems, { all: 'Tất cả vườn' });
   const fillPlots = () => { $('#fp').innerHTML = '<option value="">Tất cả lô</option>' + S.plots.filter((p) => !state.farm || p.farmId === state.farm).map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join(''); $('#fp').value = state.plot; };
   fillPlots();
@@ -59,6 +59,7 @@ export async function history(page, q) {
     if (e.target.id === 'all') { filtered().forEach((a) => (e.target.checked ? state.sel.add(a.id) : state.sel.delete(a.id))); render(); return; }
     const id = e.target.dataset.s; if (!id) return; e.target.checked ? state.sel.add(id) : state.sel.delete(id); bulk();
   });
+  $('#bulkClear').onclick = () => { state.sel.clear(); render(); };
   $('#bulkCsv').onclick = () => exportCsv(S.analyses.filter((a) => state.sel.has(a.id)), S);
   $('#bulkDel').onclick = async () => {
     if (!(await confirmDialog(`Chuyển ${state.sel.size} lần phân tích vào thùng rác?`, `Khôi phục được trong ${db.TRASH_DAYS} ngày.`, 'Chuyển vào thùng rác'))) return;

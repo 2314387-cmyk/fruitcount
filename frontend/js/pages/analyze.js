@@ -167,11 +167,19 @@ export async function analyze(page, q) {
     $('#start span').textContent = n ? `Bắt đầu phân tích${n > 1 ? ` ${n} tệp` : ''}` : busy ? 'Đang phân tích…' : 'Bắt đầu phân tích';
     $('#start').classList.toggle('working', !n && busy);
   }
+  const VID = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg>';
   function renderQueue() {
     $('#queueBox').hidden = !Q.items.length;
     $('#qCount').textContent = `(${Q.items.filter((x) => x.status === 'done' || x.status === 'saved').length}/${Q.items.length})`;
-    $('#queue').innerHTML = Q.items.map((x) => `<li class="${x === Q.sel ? 'sel' : ''} st-${x.status}"><button data-q="${x.id}" title="${esc(x.name)}"><span class="q-name">${esc(shortName(x.name, 30))}</span>
-      <span class="q-st">${x.status === 'err' ? 'Lỗi' : x.items ? `${x.items.length} quả · ${STATUS[x.status]}` : x.status === 'run' && x.prog ? `${Math.round(x.prog.frac * 100)}% · ${x.prog.count} quả` : STATUS[x.status]}</span></button>${x.status !== 'run' ? `<button class="q-del" data-del="${x.id}" aria-label="Bỏ ${esc(x.name)} khỏi hàng đợi">×</button>` : ''}</li>`).join('');
+    $('#queue').innerHTML = Q.items.map((x) => {
+      const pc = x.status === 'run' && x.prog ? Math.round((x.prog.frac || 0) * 100) : null;
+      const st = x.status === 'err' ? 'Lỗi' : x.items ? `${x.items.length} quả · ${STATUS[x.status]}` : pc != null ? `${pc}% · ${x.prog.count || 0} quả` : STATUS[x.status];
+      return `<li class="qi st-${x.status}${x === Q.sel ? ' sel' : ''}"><button class="qi-main" data-q="${x.id}" title="${esc(x.name)}">
+        <span class="qi-th">${x.kind === 'image' ? `<img src="${x.url}" alt="" loading="lazy">` : VID}</span>
+        <span class="qi-tx"><span class="q-name">${esc(shortName(x.name, 28))}</span><span class="q-st"><i></i>${esc(st)}</span>
+        ${x.status === 'run' ? `<span class="qi-bar${pc == null ? ' ind' : ''}"><i style="${pc != null ? `width:${pc}%` : ''}"></i></span>` : ''}</span></button>
+        ${x.status !== 'run' ? `<button class="qi-x" data-del="${x.id}" aria-label="Bỏ ${esc(x.name)} khỏi hàng đợi" title="Bỏ khỏi hàng đợi">×</button>` : ''}</li>`;
+    }).join('');
   }
   $('#queue').addEventListener('click', (e) => {
     const del = e.target.closest('[data-del]');
