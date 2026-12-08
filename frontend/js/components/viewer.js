@@ -9,7 +9,7 @@ export class Viewer {
     root.classList.add('viewer');
     root.innerHTML = `<div class="v-stage"><img alt="" hidden><video controls playsinline hidden></video><canvas></canvas></div>
       <div class="v-tools" role="toolbar" aria-label="Phóng to ảnh"><button type="button" data-z="in" aria-label="Phóng to">+</button><button type="button" data-z="out" aria-label="Thu nhỏ">−</button><button type="button" data-z="fit" aria-label="Vừa khung">1:1</button><button type="button" data-z="full" aria-label="Toàn màn hình">⛶</button></div>
-      <div class="v-zoomtag" hidden></div><div class="v-tip" hidden></div><div class="v-busy" hidden><span></span><p></p></div>`;
+      <div class="v-zoomtag" hidden></div><div class="v-tip" hidden></div><div class="v-busy" hidden><i class="v-scan"></i><span></span><p></p></div>`;
     this.stage = root.firstElementChild; [this.img, this.vid, this.canvas] = this.stage.children;
     [, this.tools, this.ztag, this.tip, this.busyEl] = root.children;
     this.z = 1; this.tx = 0; this.ty = 0;
@@ -52,7 +52,7 @@ export class Viewer {
   }
   set(res, items) { this.res = res; this.items = items || []; this.order = numbering(this.items, this.kind); this.lk = null; this.draw(); }
   num(id) { return this.order.get(id); }
-  busy(on, text = '') { this.busyEl.hidden = !on; this.busyEl.lastElementChild.textContent = text; }
+  busy(on, text = '') { this.busyEl.hidden = !on; this.root.classList.toggle('scanning', !!on); this.busyEl.lastElementChild.textContent = text; }
   visible(d) { return !this.hidden.has(`${d.crop}|${d.ripeness}`); }
   rect() {
     const m = this.kind === 'video' ? this.vid : this.img;

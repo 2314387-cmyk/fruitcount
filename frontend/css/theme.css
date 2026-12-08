@@ -159,3 +159,15 @@ dialog.dlg::backdrop{background:rgba(6,14,10,.55); backdrop-filter:blur(6px); -w
 .sc:nth-child(2){animation-delay:.1s}.sc:nth-child(3){animation-delay:.2s}
 .sc img.fruit-photo{width:32px; height:32px; border-width:1.5px; box-shadow:none}
 @media (max-width:900px){ .scan{width:min(340px,100%)} .scan-float{right:-8px; top:16px} .scan-card{transform:none} }
+
+.v-busy{background:linear-gradient(180deg,rgba(6,14,10,.12),rgba(6,14,10,.34)); place-content:end center; padding:0 0 1.1rem; overflow:hidden; z-index:2}
+.v-busy span{display:none}
+.v-busy p{position:relative; margin:0; padding:.45rem .95rem; border-radius:999px; background:rgba(8,18,12,.8); border:1px solid rgba(140,220,110,.4); color:#E9FFE0;
+  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); font-weight:600; font-size:.88rem; box-shadow:0 10px 30px -12px rgba(0,0,0,.85)}
+.v-busy p:empty{display:none}
+.v-scan{position:absolute; left:0; right:0; top:-12%; height:24%; pointer-events:none;
+  background:linear-gradient(180deg,transparent 0%,rgba(140,225,110,.10) 30%,rgba(165,240,130,.38) 47%,rgba(225,255,200,.98) 50%,rgba(165,240,130,.38) 53%,rgba(140,225,110,.10) 70%,transparent 100%);
+  filter:drop-shadow(0 0 10px rgba(160,240,120,.6)); animation:vScan 1.25s cubic-bezier(.45,0,.55,1) infinite alternate}
+@keyframes vScan{from{top:-12%}to{top:88%}}
+.viewer.scanning::after{content:''; position:absolute; inset:0; pointer-events:none; z-index:1; border-radius:inherit;
+  background-image:linear-gradient(rgba(150,235,120,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(150,235,120,.07) 1px,transparent 1px); background-size:32px 32px}
