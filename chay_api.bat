@@ -7,4 +7,4 @@ if not exist .venv (
   .venv\Scripts\pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
   .venv\Scripts\pip install -r requirements.txt
 )
-.venv\Scripts\uvicorn app.main:app --reload --port 8000
+.venv\Scripts\uvicorn app.main:app --reload --host localhost --port 8000
