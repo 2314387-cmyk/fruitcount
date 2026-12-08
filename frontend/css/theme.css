@@ -399,3 +399,7 @@ dialog.cam-dlg::backdrop{background:rgba(6,14,10,.72); -webkit-backdrop-filter:b
 .cam-shoot:disabled{opacity:.35; cursor:default}
 .cam-shoot:focus-visible{outline:3px solid var(--ripe); outline-offset:4px}
 @media (max-width:560px){.cam-foot{grid-template-columns:1fr auto; }.cam-hint{display:none}}
+.cam-gps{flex:none; padding:.2rem .6rem; border-radius:999px; font-size:.78rem; white-space:nowrap; color:#9FB6A6; background:rgba(255,255,255,.07)}
+.cam-gps.ok{color:#9BD872; background:rgba(140,203,92,.15)}
+.cam-gps.off{color:#FFB0A6; background:rgba(255,120,100,.12)}
+@media (max-width:560px){.cam-head small{display:none}}

@@ -14,7 +14,7 @@ export async function mapPage(page, q) {
   const pts = S.analyses.filter((a) => a.gps), farms = S.farms.filter((f) => f.lat != null && f.lng != null);
   page.innerHTML = `<p class="muted">${num(farms.length)} vườn có toạ độ · ${num(pts.length)} lần đếm có GPS</p>
     <div id="map" class="map big"></div>`;
-  if (!pts.length && !farms.length) { $('#map').outerHTML = '<div class="empty-cta"><p>Chưa có vị trí nào.</p></div>'; return; }
+  if (!pts.length && !farms.length) { $('#map').outerHTML = '<div class="empty-cta"><p>Chưa có vị trí nào.</p><p class="muted small">Mở một vườn và bấm “Dùng vị trí hiện tại”, hoặc chụp ảnh, quay video bằng nút ở trang Phân tích để tự gắn GPS.</p></div>'; return; }
   let L; try { L = await leaflet(); } catch { $('#map').innerHTML = '<p class="empty-note">Không tải được bản đồ. Kiểm tra kết nối mạng.</p>'; return; }
   const m = L.map('map'); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m);
   const b = [];

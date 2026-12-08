@@ -36,6 +36,7 @@ async function pump() {
     it.status = 'run'; tick(it);
     try {
       it.exif = it.kind === 'image' ? await readExif(it.file).catch(() => ({})) : {};
+      if (!it.exif.gps && it.file?.gps) it.exif.gps = { lat: it.file.gps.lat, lng: it.file.gps.lng };
       it.res = it.kind === 'video' ? await api.analyzeVideo(it.file, it.opt, (p) => { it.prog = p; tick(it, true); }) : await api.analyzeImage(it.file, it.opt);
       it.items = it.kind === 'video' ? it.res.tracks : it.res.detections; it.status = 'done'; tick(it);
       if (it.autosave) await persist(it).catch((e) => toast('Không lưu được: ' + e.message, 'err'));
