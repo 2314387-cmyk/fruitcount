@@ -87,7 +87,8 @@ def gold_error(detector):
 
 def status():
     m = _meta()
-    return dict(samples=len(samples()), **STATE, last=(m["history"][-1] if m["history"] else None))
+    ids = samples()
+    return dict(samples=len(ids), ids=ids, **STATE, last=(m["history"][-1] if m["history"] else None))
 
 
 def train(get_det, set_det, epochs=15, dry=False, only=None):

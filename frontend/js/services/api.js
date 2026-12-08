@@ -10,9 +10,9 @@ export function base() {
 async function call(path, opts = {}) {
   let res;
   try { res = await fetch(base() + path, opts); }
-  catch { throw new Error(`Không kết nối được máy chủ phân tích (${base() || location.origin}). Hãy chạy chay_api.bat, hoặc sửa địa chỉ trong Cài đặt.`); }
+  catch { throw Object.assign(new Error(`Không kết nối được máy chủ phân tích (${base() || location.origin}). Hãy chạy chay_api.bat, hoặc sửa địa chỉ trong Cài đặt.`), { status: 0 }); }
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.detail || `Máy chủ trả lỗi ${res.status}.`);
+  if (!res.ok) throw Object.assign(new Error(typeof body.detail === 'string' && body.detail !== 'Not Found' ? body.detail : `Máy chủ trả lỗi ${res.status}.`), { status: res.status });
   return body;
 }
 export const health = () => call('/api/health');
