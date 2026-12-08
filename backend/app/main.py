@@ -1,4 +1,4 @@
-import os, tempfile, uuid
+import os, json, tempfile, uuid
 import numpy as np, cv2
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -124,6 +124,34 @@ async def analyze_video(file: UploadFile = File(...), conf: str = Form("auto"),
 @app.get("/api/thresholds")
 def thresholds():
     return det().thr
+
+
+from . import learn as _learn
+
+
+@app.post("/api/learn/sample")
+async def learn_sample(file: UploadFile = File(...), labels: str = Form("[]"), sid: str = Form("")):
+    data = await file.read()
+    try:
+        return _learn.add_sample(sid or uuid.uuid4().hex[:12], data, json.loads(labels), det().names)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/api/learn/status")
+def learn_status():
+    return _learn.status()
+
+
+@app.post("/api/learn/train")
+def learn_train(epochs: int = Form(15), dry: int = Form(0), only: str = Form("")):
+    def set_det(d):
+        global _det
+        _det = d
+    try:
+        return _learn.train(det, set_det, epochs=max(1 if dry else 3, min(60, epochs)), dry=bool(dry), only=only or None)
+    except RuntimeError as e:
+        raise HTTPException(409, str(e))
 
 
 @app.on_event("startup")

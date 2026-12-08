@@ -9,3 +9,5 @@ backend/weights/*_lan1.*
 *.zip
 
 frontend/img/fruits/
+backend/learn/
+backend/weights/best_truoc_*

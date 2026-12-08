@@ -36,3 +36,6 @@ export async function analyzeVideo(file, o, onProgress) {
   }
 }
 export const thresholds = () => call('/api/thresholds');
+export const learnStatus = () => call('/api/learn/status');
+export function learnTrain(epochs = 12) { const fd = new FormData(); fd.append('epochs', epochs); return call('/api/learn/train', { method: 'POST', body: fd }); }
+export function learnSample(blob, labels, sid) { const fd = new FormData(); fd.append('file', blob, `${sid}.jpg`); fd.append('labels', JSON.stringify(labels)); fd.append('sid', sid); return call('/api/learn/sample', { method: 'POST', body: fd }); }

@@ -284,3 +284,20 @@ dialog.rp-dlg::backdrop{background:rgba(6,14,10,.6); -webkit-backdrop-filter:blu
 .queue .q-actions .btn{width:auto; flex:1; display:inline-flex; justify-content:center; border:1px solid var(--rule); background:color-mix(in srgb,var(--sheet) 75%,transparent); padding:.4rem .6rem; border-radius:var(--r-sm)}
 .queue .q-actions .btn:hover{border-color:color-mix(in srgb,var(--ripe) 45%,var(--rule))}
 .ledger{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+
+.learn{position:relative; overflow:hidden; margin-bottom:1rem; background:linear-gradient(120deg,color-mix(in srgb,var(--unripe) 10%,var(--sheet)),var(--sheet) 55%)}
+.ln-head{display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; flex-wrap:wrap}
+.ln-head h3{margin:0 0 .2rem}
+.ln-stats{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.75rem; margin:1rem 0 .4rem}
+.ln-stats div{padding:.7rem .85rem; border:1px solid var(--rule); border-radius:var(--r); background:color-mix(in srgb,var(--paper) 50%,transparent)}
+.ln-stats span{display:block; font-size:.76rem; color:var(--ink-3)}
+.ln-stats b{font-size:1.35rem; font-weight:800}
+.ln-stats .up{color:var(--ok)}
+.ln-prog{margin:.75rem 0 .2rem}
+.ln-bar{height:8px; border-radius:999px; background:var(--sunk); overflow:hidden}
+.ln-bar i{display:block; height:100%; width:3%; border-radius:999px; background:var(--grad-leaf); transition:width .6s var(--ease-out); position:relative}
+.ln-bar i::after{content:''; position:absolute; inset:0; background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent); animation:qInd 1.4s linear infinite}
+.ln-prog small{display:block; margin-top:.35rem; color:var(--ink-2); font-weight:600}
+.ln-msg{margin:.6rem 0 0; padding:.6rem .8rem; border-radius:var(--r-sm); border:1px solid var(--rule); background:var(--paper)}
+.ln-msg.ok{border-color:color-mix(in srgb,var(--ok) 55%,var(--rule)); background:color-mix(in srgb,var(--ok) 10%,var(--sheet))}
+@media (max-width:700px){ .ln-stats{grid-template-columns:1fr} }

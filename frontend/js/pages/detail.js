@@ -7,6 +7,7 @@ import { Viewer } from '../components/viewer.js';
 import { glyph, color } from '../components/glyph.js';
 import { printable, downloadCsv } from '../services/report.js';
 import { media } from '../services/media.js';
+import * as api from '../services/api.js';
 import { go } from '../core/router.js';
 
 const toItems = (a) => (a.dets || []).map((d, i) => Array.isArray(d) ? { id: i + 1, box: d.slice(0, 4), crop: d[4], ripeness: d[5], conf: d[6], stage: d[7] }
@@ -124,7 +125,8 @@ export async function detail(page, { id }) {
     try {
       await db.analyses.save({ ...a, dets: items.map((d) => ({ x1: d.box[0], y1: d.box[1], x2: d.box[2], y2: d.box[3], crop: d.crop, rip: d.ripeness, conf: d.conf ?? null, stage: d.stage ?? null, ...(d.manual ? { manual: true } : {}) })),
         summary: sum, total: items.length, ripe: Object.values(sum).reduce((t, s) => t + s.chin, 0), yieldG: yieldG(sum), edited: true });
-      toast(`Đã lưu: ${num(items.length)} quả.`, 'ok'); detail(page, { id });
+      let L = null; try { L = await api.learnSample(await (await fetch(a.thumb)).blob(), items.map((d) => ({ box: d.box, crop: d.crop, ripeness: d.ripeness })), a.id); } catch {}
+      toast(L ? `Đã lưu ${num(items.length)} quả. AI đã nhận ảnh này để học thêm (${L.count} ảnh).` : `Đã lưu: ${num(items.length)} quả.`, 'ok', 6000); detail(page, { id });
     } catch (e) { toast('Không lưu được: ' + e.message, 'err'); }
   };
 
