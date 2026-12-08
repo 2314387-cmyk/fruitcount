@@ -354,3 +354,14 @@ dialog.rp-dlg::backdrop{background:rgba(6,14,10,.6); -webkit-backdrop-filter:blu
 @media (max-width:980px){ .rvw{grid-template-columns:1fr} .rv-side{min-height:0; height:300px} }
 .edit-bar .seg button{white-space:nowrap}
 .edit-bar .seg{flex-wrap:nowrap}
+
+.eb-n b{color:var(--ink)}.eb-add{color:var(--ok); font-weight:700}.eb-rem{color:#E5484D; font-weight:700}
+dialog.ed-dlg{width:min(1200px,96vw); max-height:94vh; padding:0; border:1px solid var(--rule); border-radius:18px; background:var(--sheet); color:var(--ink); overflow:hidden; box-shadow:0 50px 120px -30px rgba(0,0,0,.75)}
+dialog.ed-dlg[open]{display:flex; flex-direction:column; animation:dlgIn .3s var(--ease-spring)}
+dialog.ed-dlg::backdrop{background:rgba(6,14,10,.6); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px)}
+.ed-head{display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; padding:.8rem 1rem; border-bottom:1px solid var(--rule); background:linear-gradient(90deg,color-mix(in srgb,var(--ripe) 10%,var(--sheet)),var(--sheet) 60%)}
+.ed-t{display:grid; flex:1; min-width:0}.ed-t small{color:var(--ink-3); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.ed-body{padding:.8rem 1rem 0; overflow:auto}
+.ed-body .viewer img{max-height:calc(94vh - 250px)}
+.ed-keys{margin:0; padding:.6rem 1rem .8rem; font-size:.76rem; color:var(--ink-3)}
+.ed-keys kbd{margin:0 .1rem}

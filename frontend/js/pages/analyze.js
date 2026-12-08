@@ -14,6 +14,7 @@ import { spark } from '../components/charts.js';
 import { checkApi } from '../components/shell.js';
 import { go } from '../core/router.js';
 import { countUp } from '../core/motion.js';
+import { boxEditor } from '../components/boxeditor.js';
 
 const STATUS = { ready: 'Chờ bắt đầu', wait: 'Đang chờ', run: 'Đang phân tích', done: 'Xong', saved: 'Đã lưu', err: 'Lỗi' };
 const key = (d) => `${d.crop}|${d.ripeness}`;
@@ -114,7 +115,7 @@ export async function analyze(page, q) {
           <div class="res-title"><p class="muted small" id="fname"></p><p class="big-count"><span id="total">0</span> <span id="unit">quả</span></p></div>
           <div class="toolbar">
             <div class="seg" role="group" aria-label="Kiểu hiển thị"><button data-shape="num" aria-pressed="true">Đánh số</button><button data-shape="box" aria-pressed="false">Khung</button><button data-shape="poly" aria-pressed="false">Đường viền</button><button data-shape="none" aria-pressed="false">Ẩn</button></div>
-            <button class="btn ghost small" id="png">Tải ảnh</button><button class="btn ghost small" id="csv">Tải CSV</button><button class="btn ghost small" id="rep">Xuất báo cáo</button>
+            <button class="btn ghost small" id="png">Tải ảnh</button><button class="btn ghost small" id="csv">Tải CSV</button><button class="btn ghost small" id="fix">Sửa kết quả</button><button class="btn ghost small" id="rep">Xuất báo cáo</button>
             <button class="btn primary small" id="save">Lưu vào lịch sử</button>
           </div>
         </div>
@@ -241,6 +242,30 @@ export async function analyze(page, q) {
   if (q.get('plot')) syncCrop();
   $('#plot').onchange = () => { syncCrop(); const it = Q.sel; if (it && (it.status === 'done') && !it.recId) { it.plotId = $('#plot').value || null; it.farmId = S.plotById[it.plotId]?.farmId || null; } };
 
+  $('#fix').onclick = async () => {
+    const it = Q.sel; if (!it?.res || it.kind !== 'image') return toast('Chỉ sửa được kết quả của ảnh.');
+    try { if (it.status !== 'saved') await persist(it); } catch (e) { return toast('Không lưu được: ' + e.message, 'err'); }
+    const a = await db.analyses.get(it.recId); if (!a) return;
+    const dlg = document.createElement('dialog'); dlg.className = 'ed-dlg';
+    dlg.innerHTML = `<div class="ed-head"><div class="ed-t"><b>Sửa kết quả</b><small title="${esc(it.name)}">${esc(shortName(it.name, 48))}</small></div>
+      <div class="rv-cnt"><div><span>AI đếm</span><b>${num(a.total)}</b></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg><div class="now"><span>Sau khi sửa</span><b class="ed-now">${num(a.total)}</b></div></div>
+      <button type="button" class="btn ghost small" data-x>Huỷ</button><button type="button" class="btn primary small" data-s>Lưu</button></div>
+      <div class="ed-body"></div>
+      <p class="ed-keys"><kbd>Bấm khung</kbd> chọn · <kbd>×</kbd> hoặc <kbd>Del</kbd> hoặc <kbd>chuột phải</kbd> xoá quả đếm dư · <kbd>Kéo chuột</kbd> vẽ quả bị sót · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> độ chín · <kbd>Ctrl Z</kbd> hoàn tác</p>`;
+    document.body.append(dlg); dlg.showModal();
+    const ed = boxEditor(dlg.querySelector('.ed-body'), a, { onChange: (sum, n) => { const b = dlg.querySelector('.ed-now'); b.textContent = num(n); b.parentElement.classList.toggle('diff', n !== a.total); } });
+    dlg.querySelector('[data-x]').onclick = () => dlg.close();
+    dlg.querySelector('[data-s]').onclick = async (ev) => {
+      ev.target.disabled = true;
+      try {
+        const { rec, learned } = await ed.save(); const k = (it.res.width || a.thumbW) / a.thumbW;
+        it.items = rec.dets.map((x, i) => ({ id: i + 1, box: [x.x1 * k, x.y1 * k, x.x2 * k, x.y2 * k], crop: x.crop, ripeness: x.rip, conf: x.conf, stage: x.stage, manual: !!x.manual, w: (x.x2 - x.x1) * k, h: (x.y2 - x.y1) * k }));
+        it.res = { ...it.res, detections: it.items }; it._counted = null; show(it);
+        toast(learned ? `Đã lưu ${num(rec.total)} quả · AI đã nhận ảnh này để học (${learned.count} ảnh).` : `Đã lưu ${num(rec.total)} quả.`, 'ok', 6000); dlg.close();
+      } catch (e) { ev.target.disabled = false; toast('Không lưu được: ' + e.message, 'err'); }
+    };
+    dlg.addEventListener('close', () => { ed.destroy(); dlg.remove(); });
+  };
   $('#save').onclick = async () => { try { const rec = await persist(Q.sel); toast('Đã lưu vào lịch sử.', 'ok'); if (Q.items.length === 1) go(`/analysis/${rec.id}`); } catch (e) { toast('Không lưu được: ' + e.message, 'err'); } };
   $('#csv').onclick = () => Q.sel?.items && detectionsCsv(Q.sel.name, Q.sel.items.filter((d) => V.visible(d)), Q.sel.kind === 'video', V.order);
   $('#png').onclick = () => { if (!Q.sel?.res) return; const a = document.createElement('a'); a.href = V.snapshot(2400).url; a.download = Q.sel.name.replace(/\.[^.]+$/, '') + '_danh_so.jpg'; a.click(); };

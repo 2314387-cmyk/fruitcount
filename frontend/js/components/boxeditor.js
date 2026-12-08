@@ -22,12 +22,13 @@ export function boxEditor(root, a, { onChange } = {}) {
   const $ = (q) => root.querySelector(q);
   const V = new Viewer($('.be-view')); V.editing = true; V.shape = 'box';
   let items = toItems(a); const hist = []; let sel = null, draft = null, rip = 'chin', changed = false;
+  const origIds = new Set(items.map((d) => d.id));
   V.load(a.thumb, 'image');
   const snap = () => { hist.push(items.map((d) => ({ ...d, box: [...d.box] }))); if (hist.length > 50) hist.shift(); };
   const refresh = () => {
     V.set({ width: a.thumbW, height: a.thumbH }, items);
-    const add = items.filter((d) => d.manual).length;
-    $('.eb-n').textContent = `${num(items.length)} quả${add ? ` · ${add} khung vẽ tay` : ''}`;
+    const add = items.filter((d) => d.manual).length, rem = [...origIds].filter((id) => !items.some((d) => d.id === id)).length;
+    $('.eb-n').innerHTML = `<b>${num(items.length)} quả</b>${add ? ` <span class="eb-add">+${add} vẽ thêm</span>` : ''}${rem ? ` <span class="eb-rem">−${rem} đã xoá</span>` : ''}`;
     $('.be-del').disabled = sel == null; $('.be-undo').disabled = !hist.length;
     onChange?.(summarize(items), items.length, changed);
   };
@@ -35,13 +36,23 @@ export function boxEditor(root, a, { onChange } = {}) {
   const hitAt = (x, y) => items.filter((d) => x >= d.box[0] && x <= d.box[2] && y >= d.box[1] && y <= d.box[3]).sort((p, q) => (p.box[2] - p.box[0]) * (p.box[3] - p.box[1]) - (q.box[2] - q.box[0]) * (q.box[3] - q.box[1]))[0];
   V.overlay = (ctx, P) => {
     const box = (b, col, dash) => { const [x1, y1] = P(b[0], b[1]), [x2, y2] = P(b[2], b[3]); ctx.save(); ctx.setLineDash(dash); ctx.lineWidth = 2.5 / V.z; ctx.strokeStyle = col; ctx.strokeRect(x1, y1, x2 - x1, y2 - y1); ctx.fillStyle = col + '22'; ctx.fillRect(x1, y1, x2 - x1, y2 - y1); ctx.restore(); };
-    const sd = items.find((d) => d.id === sel); if (sd) box(sd.box, '#FFFFFF', [6 / V.z, 4 / V.z]);
+    const sd = items.find((d) => d.id === sel);
+    if (sd) {
+      box(sd.box, '#FFFFFF', [6 / V.z, 4 / V.z]);
+      const [hx, hy] = P(sd.box[2], sd.box[1]), R = 11 / V.z;
+      ctx.save(); ctx.beginPath(); ctx.arc(hx, hy, R, 0, Math.PI * 2); ctx.fillStyle = '#E5484D'; ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 6 / V.z; ctx.fill(); ctx.shadowBlur = 0;
+      ctx.lineWidth = 2 / V.z; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.beginPath(); const k = R * 0.42; ctx.moveTo(hx - k, hy - k); ctx.lineTo(hx + k, hy + k); ctx.moveTo(hx + k, hy - k); ctx.lineTo(hx - k, hy + k); ctx.stroke(); ctx.restore();
+    }
     if (draft) { const [x0, y0, x1, y1] = draft; box([Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)], color(rip), [5 / V.z, 3 / V.z]); }
   };
   const cv = V.canvas;
+  const onHandle = (x, y) => { const sd = items.find((d) => d.id === sel); if (!sd) return false; const r = 13 / (V.z * V.rect().s); return Math.hypot(x - sd.box[2], y - sd.box[1]) <= r; };
+  cv.addEventListener('contextmenu', (e) => { e.preventDefault(); const [x, y] = V.toImage(e), h = hitAt(x, y); if (h) { sel = h.id; del(); } });
   cv.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
-    const [x, y] = V.toImage(e), h = hitAt(x, y);
+    const [x, y] = V.toImage(e);
+    if (onHandle(x, y)) { del(); return; }
+    const h = hitAt(x, y);
     if (h) { sel = h.id; setRip(h.ripeness); $('.be-crop').value = h.crop; refresh(); return; }
     sel = null; draft = [x, y, x, y]; cv.setPointerCapture(e.pointerId); refresh();
   });

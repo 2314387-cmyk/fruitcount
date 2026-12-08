@@ -118,7 +118,7 @@ export async function detail(page, { id }) {
     if ($('#editBox')) $('#editBox').hidden = on;
     V.shape = on ? 'box' : 'num'; E.sel = null; E.draft = null; refresh();
   };
-  $('#editBox')?.addEventListener('click', () => { E.snap = items.map((d) => ({ ...d, box: [...d.box] })); setEdit(true); $('#ebar').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+  $('#editBox')?.addEventListener('click', () => go(`/review?id=${a.id}`));
   $('#eCancel').onclick = () => { items = E.snap || items; setEdit(false); };
   $('#eSave').onclick = async () => {
     const sum = summarize(items);
