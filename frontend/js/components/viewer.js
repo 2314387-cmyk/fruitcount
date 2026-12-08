@@ -50,7 +50,7 @@ export class Viewer {
     this.canvas.style.pointerEvents = kind === 'image' ? 'auto' : 'none';
     if (kind === 'image') this.img.src = src; else this.vid.src = src;
   }
-  set(res, items) { this.res = res; this.items = items || []; this.order = numbering(this.items, this.kind); this.draw(); }
+  set(res, items) { this.res = res; this.items = items || []; this.order = numbering(this.items, this.kind); this.lk = null; this.draw(); }
   num(id) { return this.order.get(id); }
   busy(on, text = '') { this.busyEl.hidden = !on; this.busyEl.lastElementChild.textContent = text; }
   visible(d) { return !this.hidden.has(`${d.crop}|${d.ripeness}`); }
@@ -71,7 +71,16 @@ export class Viewer {
     c.width = r.vw * dpr; c.height = r.vh * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, r.vw, r.vh);
     if (!this.res || this.shape === 'none') return;
     const P = (x, y) => [r.ox + x * r.s, r.oy + y * r.s];
-    if (this.kind === 'image') { for (const d of this.items) if (this.visible(d)) paint(ctx, d, P, this.shape, d.id === this.hover, false, this.order.get(d.id), r.s, this.z); return; }
+    if (this.kind === 'image') {
+      const list = this.items.filter((d) => this.visible(d));
+      for (const d of list) paint(ctx, d, P, this.shape, d.id === this.hover, false, undefined, r.s, this.z);
+      if (this.shape === 'num') {
+        const key = `${list.length}|${[...this.hidden]}|${r.s}|${r.ox}|${r.oy}|${r.vw}|${r.vh}|${this.z}`;
+        if (this.lk !== key) { this.lk = key; this.labels = layoutLabels(ctx, list, P, this.order, this.z, [2, 2, r.vw - 2, r.vh - 2]); }
+        drawCallouts(ctx, this.labels, this.z, this.hover);
+      } else this.labels = null;
+      return;
+    }
     const byId = new Map(this.items.map((t) => [t.id, t]));
     for (const [id, x1, y1, x2, y2] of this.frameAt(this.vid.currentTime) || []) {
       const t = byId.get(id); if (t && !this.visible(t)) continue;
@@ -82,7 +91,10 @@ export class Viewer {
   move(e) {
     if (this.kind !== 'image' || !this.res) return;
     const r = this.rect(), vr = this.root.getBoundingClientRect(), sr = this.stage.getBoundingClientRect();
-    const x = ((e.clientX - sr.left) / this.z - r.ox) / r.s, y = ((e.clientY - sr.top) / this.z - r.oy) / r.s;
+    const sx = (e.clientX - sr.left) / this.z, sy = (e.clientY - sr.top) / this.z;
+    const x = (sx - r.ox) / r.s, y = (sy - r.oy) / r.s;
+    const lab = this.labels?.find((L) => sx >= L.x && sx <= L.x + L.w && sy >= L.y && sy <= L.y + L.h);
+    if (lab) return this.setHover(lab.d.id, { x: e.clientX - vr.left, y: e.clientY - vr.top });
     const hit = this.items.filter((d) => this.visible(d) && x >= d.box[0] && x <= d.box[2] && y >= d.box[1] && y <= d.box[3])
       .sort((a, b) => (a.box[2] - a.box[0]) * (a.box[3] - a.box[1]) - (b.box[2] - b.box[0]) * (b.box[3] - b.box[1]))[0];
     this.setHover(hit?.id ?? null, hit && { x: e.clientX - vr.left, y: e.clientY - vr.top });
@@ -106,7 +118,11 @@ export class Viewer {
       const P = (x, y) => [x * s, y * s];
       const list = this.kind === 'image' ? this.items.filter((d) => this.visible(d))
         : (this.frameAt(this.vid.currentTime) || []).map(([id, a, b, e, f]) => ({ ...(this.items.find((t) => t.id === id) || { ripeness: 'chua_ro' }), box: [a, b, e, f], poly: null }));
-      for (const d of list) paint(ctx, d, P, this.shape === 'none' ? 'num' : this.shape, false, false, this.order.get(d.id), s);
+      const sh = this.shape === 'none' ? 'num' : this.shape;
+      if (this.kind === 'image') {
+        for (const d of list) paint(ctx, d, P, sh, false, false, undefined, s);
+        if (sh === 'num') { const k = Math.max(1, c.width / 900); drawCallouts(ctx, layoutLabels(ctx, list, P, this.order, 1 / k, [2, 2, c.width - 2, c.height - 2]), 1 / k, null); }
+      } else for (const d of list) paint(ctx, d, P, sh, false, false, this.order.get(d.id), s);
     }
     return { url: c.toDataURL('image/jpeg', 0.8), w: c.width, h: c.height, s };
   }
@@ -133,12 +149,12 @@ export function paint(ctx, d, P, shape, hot, ghost = false, n, scale = 1, zf = 1
   } else if (shape !== 'none') {
     ctx.beginPath(); rrect(ctx, a, b, w, h, Math.min(6, w / 5));
     if (hot) { ctx.fillStyle = col + '40'; ctx.fill(); }
-    ctx.lineWidth = (hot ? 3 : shape === 'num' ? 1.5 : 2) / zf; ctx.strokeStyle = shape === 'num' ? col + 'CC' : col; ctx.stroke();
+    ctx.lineWidth = (hot ? 2.5 : shape === 'num' ? 1.4 : 2) / zf; ctx.strokeStyle = shape === 'num' ? col + 'E6' : col; ctx.stroke();
   }
   if (n != null && !ghost && shape !== 'none') {
     const txt = String(n), fs = Math.max(9, Math.min(15, Math.min(w, h) * zf * 0.42)) / zf; ctx.font = `700 ${fs}px "Be Vietnam Pro",system-ui,sans-serif`;
     const tw = ctx.measureText(txt).width, R = Math.max(fs * 0.72, tw / 2 + 3.5);
-    const cx = a + w / 2, cy = shape === 'num' ? b + h / 2 : b + R * 0.9;
+    const cx = a + w / 2, cy = b - R - 2 / zf;
     ctx.setLineDash([]); ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
     ctx.lineWidth = Math.max(1.5 / zf, fs / 7); ctx.strokeStyle = '#fff'; ctx.stroke();
     ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, cx, cy + fs * 0.04);
@@ -161,6 +177,74 @@ function liveCounter(ctx, v, r) {
   for (const [k, lab] of [['chin', 'chín'], ['chua_chin', 'chưa chín'], ['hong', 'hỏng']]) {
     ctx.fillStyle = color(k); ctx.beginPath(); ctx.arc(cx + 4, y + 46, 4, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#E3EAE2'; const tx = `${by[k]} ${lab}`; ctx.fillText(tx, cx + 11, y + 40); cx += 18 + ctx.measureText(tx).width;
+  }
+  ctx.restore();
+}
+
+const FONT = (px) => `700 ${px}px "Be Vietnam Pro",system-ui,sans-serif`;
+const inter = (A, B) => Math.max(0, Math.min(A[2], B[2]) - Math.max(A[0], B[0])) * Math.max(0, Math.min(A[3], B[3]) - Math.max(A[1], B[1]));
+const ANG = [-90, -45, -135, 0, 180, -60, -120, -30, -150, 30, 150, 45, 135, 60, 120, 90].map((a) => (a * Math.PI) / 180);
+export function layoutLabels(ctx, list, P, order, zf, bounds) {
+  const fs = 11 / zf, padX = 4 / zf, padY = 2.5 / zf;
+  ctx.save(); ctx.font = FONT(fs);
+  const F = list.map((d) => { const [a, b] = P(d.box[0], d.box[1]), [e, f] = P(d.box[2], d.box[3]); return { d, r: [a, b, e, f], cx: (a + e) / 2, cy: (b + f) / 2, n: order.get(d.id) }; });
+  const near = 46 / zf;
+  for (const o of F) o.crowd = F.reduce((k, q) => k + (Math.abs(q.cx - o.cx) < near && Math.abs(q.cy - o.cy) < near ? 1 : 0), 0);
+  const placed = [], out = [];
+  for (const o of [...F].sort((p, q) => q.crowd - p.crowd || p.n - q.n)) {
+    const txt = String(o.n ?? ''), w = ctx.measureText(txt).width + padX * 2, h = fs + padY * 2, A = w * h;
+    const rad = Math.max(o.r[2] - o.r[0], o.r[3] - o.r[1]) / 2;
+    let best = null;
+    for (const [gi, gap] of [7, 15, 26, 40, 58, 80].entries()) {
+      for (const t of ANG) {
+        const dist = rad + gap / zf + Math.hypot(w * Math.cos(t), h * Math.sin(t)) / 2;
+        const lx = o.cx + Math.cos(t) * dist, ly = o.cy + Math.sin(t) * dist;
+        const R = [lx - w / 2, ly - h / 2, lx + w / 2, ly + h / 2];
+        let cost = gi * 0.35 + (ANG.indexOf(t) / ANG.length) * 0.2;
+        if (R[0] < bounds[0] || R[1] < bounds[1] || R[2] > bounds[2] || R[3] > bounds[3]) cost += 50;
+        for (const q of F) { const v = inter(R, q.r); if (v) cost += (v / A) * (q === o ? 9 : 6); }
+        for (const L of placed) { const v = inter([R[0] - 1.5 / zf, R[1] - 1.5 / zf, R[2] + 1.5 / zf, R[3] + 1.5 / zf], L.R); if (v) cost += (v / A) * 14 + 2; }
+        for (const k of [0.35, 0.6, 0.85]) { const px = o.cx + (lx - o.cx) * k, py = o.cy + (ly - o.cy) * k; for (const q of F) if (q !== o && px > q.r[0] && px < q.r[2] && py > q.r[1] && py < q.r[3]) cost += 0.6; }
+        if (!best || cost < best.cost) best = { cost, R, lx, ly, t };
+      }
+      if (best.cost < 1) break;
+    }
+    const L = { d: o.d, txt, R: best.R, x: best.R[0], y: best.R[1], w, h, fs, lx: best.lx, ly: best.ly, cx: o.cx, cy: o.cy, fr: o.r };
+    placed.push(L); out.push(L);
+  }
+  ctx.restore();
+  return out;
+}
+function edgePoint(r, cx, cy, tx, ty) {
+  const dx = tx - cx, dy = ty - cy, hw = (r[2] - r[0]) / 2, hh = (r[3] - r[1]) / 2;
+  const k = Math.min(hw / Math.abs(dx || 1e-9), hh / Math.abs(dy || 1e-9));
+  return [cx + dx * Math.min(k, 1), cy + dy * Math.min(k, 1)];
+}
+export function drawCallouts(ctx, labels, zf, hot) {
+  if (!labels?.length) return;
+  ctx.save(); ctx.setLineDash([]); ctx.lineCap = 'round';
+  const order = [...labels].sort((a, b) => (a.d.id === hot) - (b.d.id === hot));
+  for (const L of order) {
+    const col = color(L.d.ripeness), on = L.d.id === hot;
+    const [ax, ay] = edgePoint(L.fr, L.cx, L.cy, L.lx, L.ly);
+    const ang = Math.atan2(L.ly - ay, L.lx - ax), len = Math.hypot(L.lx - ax, L.ly - ay);
+    const ex = L.lx - Math.cos(ang) * Math.min(len, Math.min(L.w, L.h) / 2), ey = L.ly - Math.sin(ang) * Math.min(len, Math.min(L.w, L.h) / 2);
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ex, ey);
+    ctx.strokeStyle = 'rgba(8,14,10,.6)'; ctx.lineWidth = (on ? 4 : 3) / zf; ctx.stroke();
+    ctx.strokeStyle = on ? '#fff' : col; ctx.lineWidth = (on ? 2 : 1.3) / zf; ctx.stroke();
+    const ah = 5 / zf, aw = 3.2 / zf;
+    ctx.beginPath(); ctx.moveTo(ax, ay);
+    ctx.lineTo(ax + Math.cos(ang) * ah - Math.sin(ang) * aw, ay + Math.sin(ang) * ah + Math.cos(ang) * aw);
+    ctx.lineTo(ax + Math.cos(ang) * ah + Math.sin(ang) * aw, ay + Math.sin(ang) * ah - Math.cos(ang) * aw);
+    ctx.closePath(); ctx.fillStyle = on ? '#fff' : col; ctx.fill();
+  }
+  for (const L of order) {
+    const col = color(L.d.ripeness), on = L.d.id === hot, g = on ? 1.25 : 1;
+    const w = L.w * g, h = L.h * g, x = L.lx - w / 2, y = L.ly - h / 2;
+    ctx.beginPath(); rrect(ctx, x, y, w, h, h / 2);
+    ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 4 / zf; ctx.fillStyle = col; ctx.fill(); ctx.shadowBlur = 0;
+    ctx.lineWidth = (on ? 1.8 : 1.2) / zf; ctx.strokeStyle = '#fff'; ctx.stroke();
+    ctx.font = FONT(L.fs * g); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(L.txt, L.lx, L.ly + L.fs * g * 0.05);
   }
   ctx.restore();
 }

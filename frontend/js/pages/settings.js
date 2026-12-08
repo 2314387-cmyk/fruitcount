@@ -10,7 +10,7 @@ export async function settingsPage(page) {
   const s = settings();
   page.innerHTML = `<div class="settings-grid">
   <section class="panel"><h3>Máy chủ phân tích</h3>
-    <div class="field"><label for="api">Địa chỉ API</label><input id="api" value="${esc(s.apiUrl)}" placeholder="${esc(api.base() || location.origin)}"><small>Để trống: tự dùng http://localhost:8000 khi chạy trên máy, hoặc cùng địa chỉ web khi triển khai Firebase + Cloud Run.</small></div>
+    <div class="field"><label for="api">Địa chỉ API</label><input id="api" value="${esc(s.apiUrl)}" placeholder="${esc(api.base() || location.origin)}"></div>
     <div class="btn-row"><button class="btn primary small" id="saveApi">Lưu</button><button class="btn ghost small" id="testApi">Kiểm tra kết nối</button></div><p class="small" id="apiRes"></p></section>
   <section class="panel"><h3>Tài khoản và dữ liệu</h3>
     <p>${authMode() === 'firebase' ? 'Đang dùng <b>Firebase</b>: tài khoản và dữ liệu lưu trên đám mây, đăng nhập được từ mọi máy.' : 'Đang dùng <b>chế độ máy cục bộ</b>: tài khoản và dữ liệu chỉ lưu trong trình duyệt này.'}</p>
