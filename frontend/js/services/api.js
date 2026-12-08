@@ -18,7 +18,7 @@ async function call(path, opts = {}) {
 export const health = () => call('/api/health');
 export const classes = () => call('/api/classes');
 export function analyzeImage(file, o) {
-  const fd = new FormData(); fd.append('file', file); fd.append('conf', o.conf); fd.append('tiled', o.tiled ? 'auto' : 'off'); fd.append('crop', o.crop || 'auto');
+  const fd = new FormData(); fd.append('file', file); fd.append('conf', o.conf); fd.append('tiled', o.tiled ? 'auto' : 'off'); fd.append('imgsz', o.tiled ? 1280 : 960); fd.append('crop', o.crop || 'auto');
   return call('/api/analyze/image', { method: 'POST', body: fd });
 }
 export async function analyzeVideo(file, o, onProgress) {

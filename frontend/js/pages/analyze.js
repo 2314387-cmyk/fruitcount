@@ -97,7 +97,7 @@ export async function analyze(page, q) {
       <div class="field"><label for="trees">Số cây trong mỗi ảnh / video</label><input type="number" id="trees" min="1" value="${Q.last.trees || 1}"></div>
       <label class="check"><input type="checkbox" id="autosave" ${st.autosave !== false ? 'checked' : ''}> Tự lưu vào lịch sử sau khi phân tích</label>
       <details class="adv" ${q.get('adv') ? 'open' : ''}><summary>Tuỳ chỉnh nâng cao</summary>
-        <label class="check"><input type="checkbox" id="tiled" ${st.tiled ? 'checked' : ''}> Chia ô cho ảnh đông quả</label>
+        <label class="check"><input type="checkbox" id="tiled" ${st.slowTiled ? 'checked' : ''}> Chia ô cho ảnh đông quả (chậm hơn nhiều)</label>
         <div class="field"><label for="tracker">Theo dõi trong video</label><select id="tracker"><option value="bytetrack" ${st.tracker !== 'botsort' ? 'selected' : ''}>ByteTrack – nhanh (khuyên dùng)</option><option value="botsort" ${st.tracker === 'botsort' ? 'selected' : ''}>BoT-SORT – cho video rung lắc mạnh</option></select></div>
         <div class="field"><label>Chỉ đếm quả xuất hiện từ <output id="hitsO">${st.minHits}</output> khung</label><input type="range" id="minHits" min="1" max="15" value="${st.minHits}"></div>
         <div class="field"><label for="line">Cách đếm trong video</label><select id="line"><option value="">Mỗi quả (ID) đếm một lần</option><option value="y:0.5">Chỉ đếm khi qua vạch ngang</option><option value="x:0.5">Chỉ đếm khi qua vạch dọc</option></select></div>
@@ -134,7 +134,7 @@ export async function analyze(page, q) {
   const V = new Viewer($('#viewer'), { onHover: (id) => { $$('#tally svg.on').forEach((s) => s.classList.remove('on')); if (id != null) $(`#tally [data-id="${id}"]`)?.classList.add('on'); } });
   const opt = () => ({ crop: $('#cropSel').value, conf: 'auto', tiled: $('#tiled').checked, tracker: $('#tracker').value, minHits: +$('#minHits').value, line: $('#line').value, stride: 1 });
   $('#minHits').addEventListener('input', () => ($('#hitsO').textContent = $('#minHits').value));
-  page.querySelector('.adv').addEventListener('change', () => saveSettings({ tiled: $('#tiled').checked, tracker: $('#tracker').value, minHits: +$('#minHits').value }));
+  page.querySelector('.adv').addEventListener('change', () => saveSettings({ slowTiled: $('#tiled').checked, tracker: $('#tracker').value, minHits: +$('#minHits').value }));
   $('#autosave').onchange = () => saveSettings({ autosave: $('#autosave').checked });
 
   const drop = $('#drop');
