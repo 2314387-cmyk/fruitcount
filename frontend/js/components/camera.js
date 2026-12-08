@@ -20,14 +20,26 @@ export function openCamera(mode, onFile) {
   if (!navigator.mediaDevices?.getUserMedia || (video && !window.MediaRecorder)) return nativePick(mode, onFile);
   const dlg = document.createElement('dialog'); dlg.className = 'cam-dlg';
   dlg.innerHTML = `
-    <div class="cam-head"><b>${video ? 'Quay video' : 'Chụp ảnh'}</b><small class="cam-n">Hướng camera vào cây, giữ máy chắc tay.</small><button type="button" class="btn ghost small" data-x>Xong</button></div>
+    <div class="cam-head"><b>${video ? 'Quay video' : 'Chụp ảnh'}</b><small class="cam-n">Hướng camera vào cây, giữ máy chắc tay.</small><span class="cam-gps">GPS…</span><button type="button" class="btn ghost small" data-x>Xong</button></div>
     <div class="cam-view"><video playsinline muted autoplay></video><span class="cam-rec" hidden><i></i><b>00:00</b></span><p class="cam-msg">Đang mở camera…</p><div class="cam-flash"></div></div>
     <div class="cam-foot"><button type="button" class="btn ghost small cam-flip" style="visibility:hidden">Đổi camera</button>
       <button type="button" class="cam-shoot${video ? ' video' : ''}" aria-label="${video ? 'Bắt đầu quay' : 'Chụp'}" disabled><i></i></button>
       <span class="cam-hint">${video ? `Bấm nút đỏ để quay, bấm lại để dừng · tối đa ${MAX_SEC} giây` : 'Bấm nút hoặc phím cách để chụp, chụp liền nhiều ảnh được'}</span></div>`;
   document.body.append(dlg); dlg.showModal();
   const $c = (q) => dlg.querySelector(q), vid = $c('video'), shoot = $c('.cam-shoot'), flip = $c('.cam-flip');
-  let stream = null, cams = [], camIdx = -1, rec = null, tick = null, t0 = 0, n = 0, alive = true;
+  let stream = null, cams = [], camIdx = -1, rec = null, tick = null, t0 = 0, n = 0, alive = true, gps = null, watch = null;
+
+  // Vị trí GPS của máy lúc chụp/quay: gắn vào tệp để lần đếm hiện trên trang Bản đồ
+  const gpsEl = $c('.cam-gps');
+  const gpsText = (t, cls) => { gpsEl.textContent = t; gpsEl.className = `cam-gps ${cls || ''}`; };
+  if (navigator.geolocation) {
+    gpsText('Đang lấy vị trí GPS…');
+    watch = navigator.geolocation.watchPosition(
+      (p) => { gps = { lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6), acc: Math.round(p.coords.accuracy) }; gpsText(`Có GPS ±${gps.acc} m`, 'ok'); },
+      (e) => { if (!gps) gpsText(e.code === 1 ? 'Chưa cho phép vị trí' : 'Chưa có GPS', 'off'); },
+      { enableHighAccuracy: true, maximumAge: 30000, timeout: 20000 });
+  } else gpsText('Không có GPS', 'off');
+  const tag = (f) => { if (gps) f.gps = { lat: gps.lat, lng: gps.lng, acc: gps.acc }; return f; };
 
   const stopStream = () => { stream?.getTracks().forEach((t) => t.stop()); stream = null; };
   const msg = (t) => { const m = $c('.cam-msg'); m.hidden = !t; m.textContent = t || ''; };
@@ -60,7 +72,7 @@ export function openCamera(mode, onFile) {
     c.getContext('2d').drawImage(vid, 0, 0);
     const blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.92));
     if (!blob) return;
-    onFile(new File([blob], `chup_${stamp()}_${n + 1}.jpg`, { type: 'image/jpeg', lastModified: Date.now() }));
+    onFile(tag(new File([blob], `chup_${stamp()}_${n + 1}.jpg`, { type: 'image/jpeg', lastModified: Date.now() })));
     const f = $c('.cam-flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
     added('ảnh');
   }
@@ -78,7 +90,7 @@ export function openCamera(mode, onFile) {
       $c('.cam-rec').hidden = true;
       const mt = (r.mimeType || type || 'video/webm').split(';')[0], sec = (Date.now() - t0) / 1000;
       if (!chunks.length || sec < 1) { toast('Video quá ngắn, hãy quay ít nhất 1 giây.'); return; }
-      onFile(new File(chunks, `quay_${stamp()}.${mt.includes('mp4') ? 'mp4' : 'webm'}`, { type: mt, lastModified: Date.now() }));
+      onFile(tag(new File(chunks, `quay_${stamp()}.${mt.includes('mp4') ? 'mp4' : 'webm'}`, { type: mt, lastModified: Date.now() })));
       added('video');
     };
     r.start(1000); rec = r; t0 = Date.now();
@@ -93,6 +105,7 @@ export function openCamera(mode, onFile) {
   $c('[data-x]').onclick = () => dlg.close();
   dlg.addEventListener('close', () => {
     alive = false;
+    if (watch != null) navigator.geolocation.clearWatch(watch);
     if (rec?.state === 'recording') rec.stop(); // vẫn giữ đoạn đang quay
     setTimeout(() => { stopStream(); clearInterval(tick); dlg.remove(); }, 80);
   });
