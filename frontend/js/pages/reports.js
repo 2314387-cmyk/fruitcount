@@ -1,5 +1,6 @@
 import { $, esc, toast } from '../core/dom.js';
-import { num, pct, kg, d, dayKey } from '../core/format.js';
+import { num, pct, kg, d, dayKey, shortName } from '../core/format.js';
+import { combo, initCombo } from '../components/combo.js';
 import * as db from '../services/db.js';
 import { CROPS, HARVEST_TARGET, settings } from '../services/config.js';
 import { totals, daily, plotTrends, sumTotal, yieldCheck } from '../services/stats.js';
@@ -9,14 +10,16 @@ import { exportCsv } from './history.js';
 
 export async function reports(page) {
   const S = await db.snapshot();
+  const farmItems = S.farms.map((f) => ({ value: f.id, label: f.name, sub: [f.address, `${S.plots.filter((p) => p.farmId === f.id).length} lô`].filter(Boolean).join(' · ') }));
   const today = dayKey(Date.now()), monthAgo = dayKey(Date.now() - 29 * 864e5);
   page.innerHTML = `
   <div class="filters">
     <label class="date">Từ <input type="date" id="d1" value="${monthAgo}"></label><label class="date">Đến <input type="date" id="d2" value="${today}"></label>
-    <select id="rf" aria-label="Vườn"><option value="">Tất cả vườn</option>${S.farms.map((f) => `<option value="${f.id}">${esc(f.name)}</option>`).join('')}</select>
+    ${combo({ id: 'rf', items: farmItems, all: 'Tất cả vườn', placeholder: 'Tìm vườn…', label: 'Vườn' })}
     <div class="btn-row"><button class="btn ghost small" data-r="7">7 ngày</button><button class="btn ghost small" data-r="30">30 ngày</button><button class="btn ghost small" data-r="90">90 ngày</button></div>
     <span class="grow"></span><button class="btn ghost small" id="csv">Xuất CSV</button><button class="btn primary small" id="pdf">Xuất báo cáo PDF</button>
   </div><div id="out"></div>`;
+  initCombo(page.querySelector('.filters'), farmItems, { all: 'Tất cả vườn' });
   const pick = () => {
     const a = $('#d1').value, b = $('#d2').value, f = $('#rf').value;
     return S.analyses.filter((x) => { const t = dayKey(x.takenAt || x.createdAt); return (!a || t >= a) && (!b || t <= b) && (!f || x.farmId === f); });
@@ -56,12 +59,12 @@ export async function reports(page) {
     try {
       printable('Báo cáo sản lượng và độ chín', `${f ? esc(f.name) + ' · ' : ''}${d($('#d1').value)} – ${d($('#d2').value)}`, [
         { title: 'Tổng quan', html: `<table><tr><td>Khoảng thời gian</td><td>${d($('#d1').value)} – ${d($('#d2').value)}</td></tr><tr><td>Lần phân tích</td><td>${num(t.analyses)}</td></tr><tr><td>Quả đã đếm</td><td>${num(t.fruits)}</td></tr><tr><td>Chín / chưa chín / hỏng</td><td>${num(t.chin)} / ${num(t.chua_chin)} / ${num(t.hong)}</td></tr><tr><td>Tỉ lệ chín</td><td>${pct(t.chin, t.chin + t.chua_chin)}</td></tr><tr><td>Sản lượng quả chín ước tính</td><td><b>${kg(t.yieldG)}</b></td></tr></table>` },
-        { title: 'Theo ngày', html: $('#rChart svg').outerHTML.replace(/class="s-chin"/g, 'fill="#E46A1B"').replace(/class="s-chua_chin"/g, 'fill="#5E8F2E"').replace(/class="s-hong"/g, 'fill="#7A3B52"').replace(/class="grid"/g, 'stroke="#ddd"').replace(/class="ax"/g, 'font-size="10" fill="#555"') },
+        { title: 'Theo ngày', html: '<div class="chartbox">' + $('#rChart svg').outerHTML.replace(/class="s-chin"/g, 'fill="#E46A1B"').replace(/class="s-chua_chin"/g, 'fill="#5E8F2E"').replace(/class="s-hong"/g, 'fill="#7A3B52"').replace(/class="grid"/g, 'stroke="#ddd"').replace(/class="ax"/g, 'font-size="10" fill="#555"') + '</div>' },
         { title: 'Theo loại quả', html: $('#out .dash-grid .panel:nth-child(2) table').outerHTML },
         { title: 'Theo lô và dự báo thu hoạch', html: $('#plotTbl').outerHTML.replace(/<span class="tag ok">([^<]+)<\/span>/g, '<b>$1</b>') },
         { title: 'Đối chiếu sản lượng ước tính và thực tế', html: $('#cmpTbl').outerHTML },
-        { title: 'Danh sách lần phân tích', html: `<table><tr><th>Thời điểm</th><th>Lô</th><th>Tệp</th><th>Quả</th><th>Chín</th></tr>${L.map((a) => `<tr><td>${new Date(a.takenAt || a.createdAt).toLocaleString('vi-VN')}</td><td>${esc(S.plotById[a.plotId]?.name || '–')}</td><td>${esc(a.fileName)}</td><td>${a.total}</td><td>${a.ripe}</td></tr>`).join('')}</table>` },
-      ], { kpis: [['Lần phân tích', num(t.analyses)], ['Quả đã đếm', num(t.fruits)], ['Tỉ lệ chín', pct(t.chin, t.chin + t.chua_chin)], ['Quả hỏng', num(t.hong)], ['Sản lượng quả chín', kg(t.yieldG)]] });
+        { title: 'Danh sách lần phân tích', html: `<table><tr><th>Thời điểm</th><th>Lô</th><th>Tệp</th><th>Quả</th><th>Chín</th></tr>${L.map((a) => `<tr><td>${new Date(a.takenAt || a.createdAt).toLocaleString('vi-VN')}</td><td>${esc(S.plotById[a.plotId]?.name || '–')}</td><td>${esc(shortName(a.fileName, 36))}</td><td>${a.total}</td><td>${a.ripe}</td></tr>`).join('')}</table>` },
+      ], { kpis: [['Lần phân tích', num(t.analyses)], ['Quả đã đếm', num(t.fruits)], ['Tỉ lệ chín', pct(t.chin, t.chin + t.chua_chin)], ['Quả hỏng', num(t.hong)], ['Sản lượng chín', kg(t.yieldG)]], dist: { chin: t.chin, chua_chin: t.chua_chin, hong: t.hong } });
     } catch (e) { toast(e.message, 'err'); }
   };
   render();

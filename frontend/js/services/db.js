@@ -17,6 +17,10 @@ function col(name) {
       const me = uid();
       return (await idb.all(name)).filter((x) => x.uid === me).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     },
+    async live() { return (await this.list()).filter((x) => !x.deletedAt); },
+    async trashed() { return (await this.list()).filter((x) => x.deletedAt); },
+    async trash(id, extra = {}) { const x = await this.get(id); if (x) await this.save({ ...x, ...extra, deletedAt: new Date().toISOString() }); },
+    async restore(id) { const x = await this.get(id); if (x) { const { deletedAt, trashedWith, ...rest } = x; await this.save(rest); } },
     async get(id) {
       const f = await fb();
       if (f) { const s = await f.F.getDoc(f.F.doc(f.db, 'users', uid(), name, id)); return s.exists() ? s.data() : null; }
@@ -42,7 +46,15 @@ export const analyses = col('analyses');
 export const logs = col('logs');
 
 export async function snapshot() {
-  const [F, P, A, G] = await Promise.all([farms.list(), plots.list(), analyses.list(), logs.list()]);
+  if (!purged) { purged = true; purgeTrash().catch(() => {}); }
+  const [F, P, A, G] = await Promise.all([farms.live(), plots.live(), analyses.list(), logs.list()]);
   const farmById = Object.fromEntries(F.map((x) => [x.id, x])), plotById = Object.fromEntries(P.map((x) => [x.id, x]));
   return { farms: F, plots: P, analyses: A, logs: G, farmById, plotById };
+}
+
+export const TRASH_DAYS = 30;
+let purged = false;
+export async function purgeTrash() {
+  const lim = Date.now() - TRASH_DAYS * 864e5;
+  for (const c of [plots, farms]) for (const x of await c.trashed()) if (new Date(x.deletedAt).getTime() < lim) await c.remove(x.id);
 }

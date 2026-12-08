@@ -11,3 +11,9 @@ export function ago(iso) {
   if (s < 86400) return `${Math.floor(s / 3600)} giờ trước`; if (s < 86400 * 30) return `${Math.floor(s / 86400)} ngày trước`;
   return d(iso);
 }
+export function shortName(s, n = 34) {
+  s = String(s ?? ''); if (s.length <= n) return s;
+  const m = s.match(/(\.[a-z0-9]{2,5})$/i), ext = m ? m[1] : '', base = ext ? s.slice(0, -ext.length) : s;
+  const keep = Math.max(6, n - ext.length - 1), head = Math.ceil(keep * 0.6), tail = keep - head;
+  return `${base.slice(0, head)}…${base.slice(-tail)}${ext}`;
+}

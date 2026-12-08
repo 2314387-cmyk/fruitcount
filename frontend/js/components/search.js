@@ -46,6 +46,7 @@ const PAGES = [
   ['/model', 'Mô hình AI', 'yolo map do chinh xac huan luyen'],
   ['/map', 'Bản đồ', 'gps vi tri toa do'],
   ['/help', 'Hướng dẫn', 'cach dung hoi dap chup anh'],
+  ['/trash', 'Thùng rác', 'xoa khoi phuc vuon lo da xoa'],
   ['/settings', 'Cài đặt', 'api firebase giao dien sao luu'],
   ['/profile', 'Hồ sơ tài khoản', 'doi mat khau ten email'],
 ];

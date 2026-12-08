@@ -145,8 +145,8 @@ export async function farmDetail(page, { id }) {
   $('#addP').onclick = () => addPlot(id, S, reload);
   $('#editF').onclick = async () => { const r = await formDialog({ title: 'Sửa vườn', fields: farmFields(f) }); if (!r) return; await db.farms.save({ ...f, ...r, areaHa: numOr(r.areaHa), lat: numOr(r.lat), lng: numOr(r.lng) }); toast('Đã lưu vườn.', 'ok'); reload(); };
   $('#delF').onclick = async () => {
-    if (!(await confirmDialog(`Xoá vườn ${f.name}?`, `${P.length} lô của vườn cũng bị xoá. Các lần phân tích vẫn giữ trong lịch sử nhưng không còn gắn lô.`))) return;
-    for (const p of P) await db.plots.remove(p.id); await db.farms.remove(f.id); toast('Đã xoá vườn.', 'ok'); go('/farms');
+    if (!(await confirmDialog(`Chuyển vườn ${f.name} vào thùng rác?`, `${P.length} lô của vườn đi cùng. Khôi phục được trong ${db.TRASH_DAYS} ngày.`, 'Chuyển vào thùng rác'))) return;
+    for (const p of P) await db.plots.trash(p.id, { trashedWith: f.id }); await db.farms.trash(f.id); undoToast(`Đã chuyển vườn ${f.name} vào thùng rác.`); go('/farms');
   };
   $('#geo').onclick = () => {
     if (!navigator.geolocation) return toast('Trình duyệt không hỗ trợ định vị.', 'err');
@@ -157,6 +157,8 @@ export async function farmDetail(page, { id }) {
     const lg = e.target.closest('[data-log]'); if (lg) { if (await addLog(S, { plotId: lg.dataset.log })) reload(); return; }
     const ed = e.target.closest('[data-edit]'), de = e.target.closest('[data-del]');
     if (ed) addPlot(id, S, reload, S.plotById[ed.dataset.edit]);
-    if (de) { const p = S.plotById[de.dataset.del]; if (await confirmDialog(`Xoá lô ${p.name}?`, 'Các lần phân tích của lô vẫn giữ trong lịch sử nhưng không còn gắn lô.')) { await db.plots.remove(p.id); toast('Đã xoá lô.', 'ok'); reload(); } }
+    if (de) { const p = S.plotById[de.dataset.del]; if (await confirmDialog(`Chuyển lô ${p.name} vào thùng rác?`, `Khôi phục được trong ${db.TRASH_DAYS} ngày.`, 'Chuyển vào thùng rác')) { await db.plots.trash(p.id); undoToast(`Đã chuyển lô ${p.name} vào thùng rác.`); reload(); } }
   });
 }
+
+function undoToast(msg) { toast(`${msg} Khôi phục được ở mục Thùng rác.`, 'ok', 6000); }

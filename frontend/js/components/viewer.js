@@ -18,7 +18,7 @@ export class Viewer {
     root.addEventListener('wheel', (e) => { if (this.kind !== 'image' || (!e.ctrlKey && this.z === 1)) return; e.preventDefault(); const r = root.getBoundingClientRect(); this.zoomAt(this.z * (e.deltaY < 0 ? 1.25 : 0.8), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
     this.canvas.addEventListener('dblclick', (e) => { const r = root.getBoundingClientRect(); this.zoomAt(this.z >= 4 ? 1 : this.z * 2, e.clientX - r.left, e.clientY - r.top); });
     let drag = null;
-    this.canvas.addEventListener('pointerdown', (e) => { if (this.z === 1) return; drag = { x: e.clientX, y: e.clientY, tx: this.tx, ty: this.ty, moved: false }; this.canvas.setPointerCapture(e.pointerId); });
+    this.canvas.addEventListener('pointerdown', (e) => { if (this.z === 1 || this.editing) return; drag = { x: e.clientX, y: e.clientY, tx: this.tx, ty: this.ty, moved: false }; this.canvas.setPointerCapture(e.pointerId); });
     this.canvas.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true; this.tx = drag.tx + dx; this.ty = drag.ty + dy; this.applyT(); });
     this.canvas.addEventListener('pointerup', () => { drag = null; });
     document.addEventListener('fullscreenchange', () => { root.classList.toggle('is-full', document.fullscreenElement === root); this.zoomAt(1, 0, 0); });
@@ -52,8 +52,9 @@ export class Viewer {
   }
   set(res, items) { this.res = res; this.items = items || []; this.order = numbering(this.items, this.kind); this.lk = null; this.draw(); }
   num(id) { return this.order.get(id); }
-  busy(on, text = '') { this.busyEl.hidden = !on; this.root.classList.toggle('scanning', !!on); this.busyEl.lastElementChild.textContent = text; }
+  busy(on, text = '', scan = true) { this.busyEl.hidden = !on; this.root.classList.toggle('scanning', !!on && scan); this.busyEl.lastElementChild.textContent = text; }
   visible(d) { return !this.hidden.has(`${d.crop}|${d.ripeness}`); }
+  toImage(e) { const r = this.rect(), sr = this.stage.getBoundingClientRect(); return [((e.clientX - sr.left) / this.z - r.ox) / r.s, ((e.clientY - sr.top) / this.z - r.oy) / r.s]; }
   rect() {
     const m = this.kind === 'video' ? this.vid : this.img;
     const nw = this.res?.width || m.naturalWidth || m.videoWidth || 1, nh = this.res?.height || m.naturalHeight || m.videoHeight || 1;
@@ -79,6 +80,7 @@ export class Viewer {
         if (this.lk !== key) { this.lk = key; this.labels = layoutLabels(ctx, list, P, this.order, this.z, [2, 2, r.vw - 2, r.vh - 2]); }
         drawCallouts(ctx, this.labels, this.z, this.hover);
       } else this.labels = null;
+      this.overlay?.(ctx, P, r);
       return;
     }
     const byId = new Map(this.items.map((t) => [t.id, t]));
