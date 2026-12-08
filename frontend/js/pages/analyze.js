@@ -5,6 +5,7 @@ import * as api from '../services/api.js';
 import * as db from '../services/db.js';
 import { CROPS, RIPENESS, settings, saveSettings } from '../services/config.js';
 import { readExif } from '../services/exif.js';
+import { openCamera } from '../components/camera.js';
 import { summarize, sumTotal, yieldG } from '../services/stats.js';
 import { detectionsCsv, printable } from '../services/report.js';
 import { Viewer, fruitLabel } from '../components/viewer.js';
@@ -50,7 +51,7 @@ async function thumbOf(it, maxW = 720) {
   if (it.kind === 'video') {
     const v = document.createElement('video'); v.muted = true; v.preload = 'auto'; v.playsInline = true; v.src = it.url;
     await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = () => no(new Error('Không đọc được video.')); });
-    await new Promise((ok) => { v.onseeked = ok; setTimeout(ok, 2000); v.currentTime = Math.min((v.duration || 0) / 3, 4); });
+    await new Promise((ok) => { v.onseeked = ok; setTimeout(ok, 2000); v.currentTime = Number.isFinite(v.duration) ? Math.min(v.duration / 3, 4) : 0.5; });
     src = v; w = v.videoWidth; h = v.videoHeight;
   } else { const img = new Image(); img.src = it.url; await img.decode(); src = img; w = img.naturalWidth; h = img.naturalHeight; }
   const s = Math.min(1, maxW / w), c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s);
@@ -89,6 +90,10 @@ export async function analyze(page, q) {
         <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 31V13m0 0-7 7m7-7 7 7M10 33v4a3 3 0 0 0 3 3h22a3 3 0 0 0 3-3v-4"/></svg>
         <strong>Chọn ảnh hoặc video</strong><span>Kéo thả nhiều tệp vào đây</span>
       </label>
+      <div class="cap-row">
+        <button type="button" class="btn ghost" id="camPhoto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.2l1.6-2.5h6.4L16.8 8H20v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg>Chụp ảnh</button>
+        <button type="button" class="btn ghost" id="camVideo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6.5" width="12.5" height="11" rx="2"/><path d="m15.5 10.5 5.5-3v9l-5.5-3z"/></svg>Quay video</button>
+      </div>
       <button class="linkish" id="sample">Thử với ảnh mẫu 130 quả hồng</button>
       <div class="field"><label for="plot">Gắn kết quả vào lô</label>
         <select id="plot"><option value="">Không gắn lô</option>${plotOpts}</select>
@@ -144,6 +149,8 @@ export async function analyze(page, q) {
   drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); add([...e.dataTransfer.files]); });
   drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#file').click(); } });
   $('#file').onchange = () => { add([...$('#file').files]); $('#file').value = ''; };
+  $('#camPhoto').onclick = () => openCamera('photo', (f) => add([f]));
+  $('#camVideo').onclick = () => openCamera('video', (f) => add([f]));
 
   function add(files) {
     const ok = files.filter((f) => /^(image|video)\//.test(f.type));

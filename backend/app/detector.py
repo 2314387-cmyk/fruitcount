@@ -9,6 +9,18 @@ DEFAULT_THR = {"cacao": 0.20, "dau": 0.20, "hong": 0.50}
 RIPE_PATH = os.getenv("RIPE_PATH", os.path.join(os.path.dirname(MODEL_PATH), "ripeness.pt"))
 
 
+def _probe_fps(path, n=40):
+    """Đo FPS thật từ dấu thời gian các khung đầu (video quay bằng trình duyệt thường ghi FPS = 1000 hoặc 0)."""
+    c = cv2.VideoCapture(path); t = []
+    for _ in range(n):
+        if not c.grab(): break
+        t.append(c.get(cv2.CAP_PROP_POS_MSEC))
+    c.release()
+    if len(t) >= 3 and t[-1] > t[0]:
+        return max(1.0, min(120.0, (len(t) - 1) * 1000.0 / (t[-1] - t[0])))
+    return 30.0
+
+
 class Detector:
     def __init__(self, path=MODEL_PATH):
         from ultralytics import YOLO
@@ -108,7 +120,9 @@ class Detector:
         try: torch.set_num_threads(max(1, os.cpu_count() or 1))
         except Exception: pass
         cap = cv2.VideoCapture(path)
-        fps = cap.get(cv2.CAP_PROP_FPS) or 25; total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+        fps = cap.get(cv2.CAP_PROP_FPS) or 0; total = max(0, int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0))
+        if not 1 <= fps <= 120: fps = _probe_fps(path)
+        if total > max_frames * 20: total = 0
         w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)); h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
         if not stride or stride < 1: stride = max(1, round(fps / target_fps))
         k = min(1.0, max_side / max(w, h, 1)); sw, sh = int(round(w * k)), int(round(h * k))
