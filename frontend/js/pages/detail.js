@@ -14,7 +14,8 @@ const toItems = (a) => (a.dets || []).map((d, i) => Array.isArray(d) ? { id: i +
 
 export async function detail(page, { id }) {
   const [a, S] = await Promise.all([db.analyses.get(id), db.snapshot()]);
-  if (!a) { page.innerHTML = '<div class="empty-cta"><p>Không tìm thấy lần phân tích này. Có thể nó đã bị xoá.</p><a class="btn ghost" href="#/history">Về lịch sử</a></div>'; return; }
+  if (!a) { page.innerHTML = '<div class="empty-cta"><p>Không tìm thấy lần phân tích này.</p><a class="btn ghost" href="#/history">Về lịch sử</a></div>'; return; }
+  if (a.deletedAt) { page.innerHTML = '<div class="empty-cta"><p>Lần phân tích này đang ở thùng rác.</p><a class="btn primary" href="#/trash">Mở thùng rác</a></div>'; return; }
   let items = toItems(a);
   const plot = S.plotById[a.plotId], farm = S.farmById[a.farmId], w = settings().weights;
   const vm = a.kind === 'video' ? await media.get(a.id) : null;
@@ -127,7 +128,7 @@ export async function detail(page, { id }) {
     } catch (e) { toast('Không lưu được: ' + e.message, 'err'); }
   };
 
-  $('#del').onclick = async () => { if (await confirmDialog('Xoá lần phân tích này?', 'Kết quả và ảnh thu nhỏ sẽ bị xoá vĩnh viễn.')) { await db.analyses.remove(a.id); await media.del(a.id); toast('Đã xoá.', 'ok'); go('/history'); } };
+  $('#del').onclick = async () => { if (await confirmDialog('Chuyển lần phân tích này vào thùng rác?', `Khôi phục được trong ${db.TRASH_DAYS} ngày.`, 'Chuyển vào thùng rác')) { await db.analyses.trash(a.id); toast('Đã chuyển vào thùng rác. Khôi phục được ở mục Thùng rác.', 'ok', 6000); go('/history'); } };
   $('#edit').onclick = async () => {
     const r = await formDialog({ title: 'Sửa lần phân tích', fields: [
       { name: 'plotId', label: 'Lô', type: 'select', value: a.plotId || '', options: [{ value: '', label: 'Không gắn lô' }, ...S.plots.map((p) => ({ value: p.id, label: `${S.farmById[p.farmId]?.name || ''} › ${p.name}` }))] },

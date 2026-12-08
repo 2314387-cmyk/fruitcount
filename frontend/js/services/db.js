@@ -1,6 +1,7 @@
 import { firebase } from './firebase.js';
 import { idb } from './idb.js';
 import { current, authMode } from './auth.js';
+import { media } from './media.js';
 
 const uid = () => { const u = current(); if (!u) throw new Error('Chưa đăng nhập.'); return u.uid; };
 async function fb() { return authMode() === 'firebase' ? firebase() : null; }
@@ -47,7 +48,7 @@ export const logs = col('logs');
 
 export async function snapshot() {
   if (!purged) { purged = true; purgeTrash().catch(() => {}); }
-  const [F, P, A, G] = await Promise.all([farms.live(), plots.live(), analyses.list(), logs.list()]);
+  const [F, P, A, G] = await Promise.all([farms.live(), plots.live(), analyses.live(), logs.live()]);
   const farmById = Object.fromEntries(F.map((x) => [x.id, x])), plotById = Object.fromEntries(P.map((x) => [x.id, x]));
   return { farms: F, plots: P, analyses: A, logs: G, farmById, plotById };
 }
@@ -56,5 +57,5 @@ export const TRASH_DAYS = 30;
 let purged = false;
 export async function purgeTrash() {
   const lim = Date.now() - TRASH_DAYS * 864e5;
-  for (const c of [plots, farms]) for (const x of await c.trashed()) if (new Date(x.deletedAt).getTime() < lim) await c.remove(x.id);
+  for (const c of [analyses, logs, plots, farms]) for (const x of await c.trashed()) if (new Date(x.deletedAt).getTime() < lim) { await c.remove(x.id); if (c === analyses) await media.del(x.id); }
 }

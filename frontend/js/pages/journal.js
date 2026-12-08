@@ -70,14 +70,14 @@ export async function journal(page, q) {
   };
   $('#jp').onchange = (e) => { st.plot = e.target.value; render(); };
   $('#jt').onchange = (e) => { st.type = e.target.value; render(); };
-  $('#jadd').onclick = async () => { const r = await addLog(S, { plotId: st.plot || undefined }); if (r) { S.logs = await db.logs.list(); render(); } };
+  $('#jadd').onclick = async () => { const r = await addLog(S, { plotId: st.plot || undefined }); if (r) { S.logs = await db.logs.live(); render(); } };
   $('#jlist').addEventListener('click', async (e) => {
     const ed = e.target.closest('[data-e]'), x = e.target.closest('[data-x]');
-    if (ed) { const r = await addLog(S, S.logs.find((l) => l.id === ed.dataset.e)); if (r) { S.logs = await db.logs.list(); render(); } }
-    if (x && await confirmDialog('Xoá mục nhật ký này?', 'Không hoàn tác được.')) { await db.logs.remove(x.dataset.x); S.logs = S.logs.filter((l) => l.id !== x.dataset.x); render(); }
+    if (ed) { const r = await addLog(S, S.logs.find((l) => l.id === ed.dataset.e)); if (r) { S.logs = await db.logs.live(); render(); } }
+    if (x && await confirmDialog('Chuyển mục nhật ký này vào thùng rác?', `Khôi phục được trong ${db.TRASH_DAYS} ngày.`, 'Chuyển vào thùng rác')) { await db.logs.trash(x.dataset.x); toast('Đã chuyển vào thùng rác.', 'ok'); S.logs = S.logs.filter((l) => l.id !== x.dataset.x); render(); }
   });
   $('#jcsv').onclick = () => downloadCsv(`nhat_ky_vuon_${dayKey(Date.now())}.csv`, ['ngay', 'vuon', 'lo', 'cong_viec', 'san_luong_kg', 'so_qua', 'chi_phi', 'ghi_chu'],
     S.logs.map((l) => [l.date, S.farmById[l.farmId]?.name || '', S.plotById[l.plotId]?.name || '', LOG_TYPES[l.type]?.label || l.type, l.qtyKg ?? '', l.fruits ?? '', l.cost ?? '', l.note || '']));
   render();
-  if (q.get('type')) { const r = await addLog(S, { plotId: st.plot || undefined, type: q.get('type') }); if (r) { S.logs = await db.logs.list(); render(); } }
+  if (q.get('type')) { const r = await addLog(S, { plotId: st.plot || undefined, type: q.get('type') }); if (r) { S.logs = await db.logs.live(); render(); } }
 }

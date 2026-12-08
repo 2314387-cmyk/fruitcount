@@ -61,9 +61,9 @@ export async function history(page, q) {
   });
   $('#bulkCsv').onclick = () => exportCsv(S.analyses.filter((a) => state.sel.has(a.id)), S);
   $('#bulkDel').onclick = async () => {
-    if (!(await confirmDialog(`Xoá ${state.sel.size} lần phân tích?`, 'Ảnh thu nhỏ và kết quả sẽ bị xoá vĩnh viễn.'))) return;
-    for (const id of state.sel) { await db.analyses.remove(id); await media.del(id); }
-    S.analyses = S.analyses.filter((a) => !state.sel.has(a.id)); toast(`Đã xoá ${state.sel.size} lần phân tích.`, 'ok'); state.sel.clear(); render();
+    if (!(await confirmDialog(`Chuyển ${state.sel.size} lần phân tích vào thùng rác?`, `Khôi phục được trong ${db.TRASH_DAYS} ngày.`, 'Chuyển vào thùng rác'))) return;
+    for (const id of state.sel) await db.analyses.trash(id);
+    S.analyses = S.analyses.filter((a) => !state.sel.has(a.id)); toast(`Đã chuyển ${state.sel.size} lần phân tích vào thùng rác.`, 'ok', 6000); state.sel.clear(); render();
   };
   render();
 }
