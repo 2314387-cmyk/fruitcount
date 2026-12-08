@@ -12,7 +12,7 @@ const NAV = [
   ['/', 'Tổng quan', '<path d="M4 13h6V4H4zm0 7h6v-5H4zm10 0h6v-9h-6zm0-16v5h6V4z"/>'],
   ['/analyze', 'Phân tích', '<path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><circle cx="12" cy="12" r="4"/>', true],
   ['/history', 'Lịch sử', '<path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="8.5"/>', true],
-  ['/review', 'Sửa & dạy AI', '<path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17zM14 7l3 3"/><path d="M19 15v4m-2-2h4"/>', true],
+  ['/review', 'Sửa và cải thiện nhận diện AI', '<path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17zM14 7l3 3"/><path d="M19 15v4m-2-2h4"/>', true],
   ['/farms', 'Vườn và lô', '<path d="M3 20h18M5 20V10l7-5 7 5v10M10 20v-5h4v5"/>', true],
   ['/journal', 'Nhật ký vườn', '<path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM6 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2M9 8h6M9 12h6M9 16h3"/>', true],
   ['/reports', 'Báo cáo', '<path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/>', true],

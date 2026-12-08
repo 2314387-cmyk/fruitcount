@@ -331,3 +331,26 @@ dialog.rp-dlg::backdrop{background:rgba(6,14,10,.6); -webkit-backdrop-filter:blu
 .be-view canvas{cursor:crosshair}
 @media (max-width:980px){ .rvw{grid-template-columns:1fr} .rv-side{position:static; max-height:300px} }
 .rv-f{display:flex; gap:2px}.rv-f button{white-space:nowrap; font-size:.78rem; padding:.32rem .45rem; min-width:0}
+
+.side a[data-path="/review"] span{white-space:normal; line-height:1.25}
+.learn.compact{padding:.85rem 1.1rem; margin-bottom:.9rem}
+.learn.compact .ln-head{align-items:center}
+.learn.compact .ln-head h3{font-size:1.02rem}
+.learn.compact .ln-stats{margin:.65rem 0 0; gap:.6rem}
+.learn.compact .ln-stats div{display:flex; align-items:baseline; justify-content:space-between; gap:.6rem; padding:.5rem .8rem}
+.learn.compact .ln-stats span{font-size:.78rem}
+.learn.compact .ln-stats b{font-size:1.1rem}
+.rvw{grid-template-columns:320px minmax(0,1fr); align-items:stretch; gap:1rem}
+.rv-side{position:relative; top:auto; max-height:none; min-height:420px; padding:.75rem; display:block}
+.rv-f{display:flex; flex:none; gap:3px; padding:3px; margin:0; width:100%}
+.rv-f button{flex:1; justify-content:center; white-space:nowrap; font-size:.8rem; padding:.42rem .4rem; line-height:1.2}
+.rv-list{position:absolute; left:.75rem; right:.75rem; top:3.6rem; bottom:.75rem; overflow-y:auto; overscroll-behavior:contain; padding:2px 4px 2px 2px}
+.rv-main{display:flex; flex-direction:column; gap:0; padding:1rem 1.1rem}
+.rv-main .edit-bar{margin-bottom:.7rem}
+.rv-main .viewer{border:1px solid var(--rule)}
+.rv-main .viewer img{max-height:max(300px, calc(100vh - 470px))}
+.rv-head{padding-bottom:.75rem; margin-bottom:.75rem; border-bottom:1px solid var(--rule)}
+.rv-cnt > div{min-width:84px}
+@media (max-width:980px){ .rvw{grid-template-columns:1fr} .rv-side{min-height:0; height:300px} }
+.edit-bar .seg button{white-space:nowrap}
+.edit-bar .seg{flex-wrap:nowrap}

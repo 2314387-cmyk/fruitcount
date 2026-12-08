@@ -8,7 +8,7 @@ export async function review(page, q) {
   const S = await db.snapshot();
   const all = S.analyses.filter((a) => a.kind !== 'video' && a.thumb && a.thumbW);
   const st = { f: q.get('id') ? 'all' : 'todo', id: null };
-  page.innerHTML = `${learnHtml('Dạy AI từ các ảnh bạn sửa')}
+  page.innerHTML = `${learnHtml('Cải thiện nhận diện từ các ảnh bạn sửa', true)}
   <div class="rvw">
     <aside class="rv-side panel">
       <div class="seg rv-f" role="group" aria-label="Lọc ảnh"><button data-f="todo">Chưa sửa <i></i></button><button data-f="done">Đã sửa <i></i></button><button data-f="all">Tất cả <i></i></button></div>

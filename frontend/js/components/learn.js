@@ -2,7 +2,7 @@ import { esc, toast } from '../core/dom.js';
 import { num, d } from '../core/format.js';
 import * as api from '../services/api.js';
 
-export const learnHtml = (title = 'Học thêm từ ảnh bạn đã sửa') => `<section class="panel learn" id="learnBox">
+export const learnHtml = (title = 'Học thêm từ ảnh bạn đã sửa', compact = false) => `<section class="panel learn${compact ? ' compact' : ''}" id="learnBox">
     <div class="ln-head"><div><h3>${esc(title)}</h3><p class="muted small">Sửa khung quả → AI học lại từ đáp án đúng.</p></div>
       <button class="btn primary" id="lnTrain" disabled>Huấn luyện thêm</button></div>
     <div class="ln-stats"><div><span>Ảnh AI đã nhận để học</span><b id="lnN">–</b></div><div><span>Lần học gần nhất</span><b id="lnLast">–</b></div><div><span>Sai số đếm trước → sau</span><b id="lnErr">–</b></div></div>
