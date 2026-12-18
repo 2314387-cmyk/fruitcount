@@ -7,11 +7,11 @@ const PER_CLASS = [
   ['cacao', 'Ca cao chín', 0.924, 0.827, 0.883], ['cacao', 'Ca cao chưa chín', 0.879, 0.845, 0.933], ['cacao', 'Ca cao hỏng', 0.344, 0.268, 0.308],
   ['hong', 'Hồng chín', 0.560, 0.786, 0.713], ['hong', 'Hồng chưa chín', 0.591, 0.880, 0.775],
   ['dau', 'Dâu chín', 0.930, 0.662, 0.759], ['dau', 'Dâu chưa chín', 0.845, 0.437, 0.566],
-  ['carot', 'Cà rốt đạt chuẩn', 0.504, 0.690, 0.639], ['carot', 'Cà rốt chưa đạt', 0.631, 0.905, 0.836], ['carot', 'Cà rốt hỏng', 0.808, 0.957, 0.953],
+  ['carot', 'Cà rốt đạt chuẩn', 0.590, 0.574, 0.604], ['carot', 'Cà rốt chưa đạt', 0.616, 0.793, 0.784], ['carot', 'Cà rốt hỏng', 0.851, 0.837, 0.919],
 ];
 // Model phụ cà rốt (YOLO11s) – số đo trên tập test, xem docs/ket_qua_carot.md
 const pct = (v) => `${(v * 100).toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%`;
-const CAROT = { map50: 0.809, one: 0.987, four: 1.0, grade: 0.791, before: 0.69, test: 155 };
+const CAROT = { map50: 0.769, one: 0.981, many: 0.968, manyBefore: 0.411, grade: 0.784, before: 0.69, test: '155 ảnh 1 củ + 80 ảnh nhiều củ' };
 const COMPARE = [['Ca cao', 74.0, 72.2], ['Hồng giòn', 37.5, 60.9], ['Dâu tây', 72.5, 72.0], ['Ảnh ngoài thực tế', 26.9, 61.0], ['Tất cả', 70.0, 71.0]];
 const DATA = [
   ['RipSetCocoaCNCH12', 'Ca cao', '4.005 ảnh', 'Colombia, 5 giai đoạn chín', 'CC BY 4.0'],
@@ -62,12 +62,12 @@ export async function modelPage(page) {
   </section>
   <section class="panel mb-carot"><div class="panel-head"><h3><span class="mb-dot c-carot"></span>Model phụ cà rốt · YOLO11s · 3 lớp</h3><span class="muted small">tập test ${CAROT.test} ảnh</span></div>
     <div class="kpis">
-      <div class="kpi"><span>mAP50 tập test</span><b>${CAROT.map50.toLocaleString('vi-VN')}</b><small>khung nguyên củ</small></div>
+      <div class="kpi"><span>mAP50 tập test</span><b>${CAROT.map50.toLocaleString('vi-VN')}</b><small>có cả ảnh nhiều củ</small></div>
       <div class="kpi"><span>Đếm đúng – ảnh 1 củ</span><b>${pct(CAROT.one)}</b><small>trước khi đổi nhãn: ${pct(CAROT.before)}</small></div>
-      <div class="kpi"><span>Đếm đúng – ảnh ghép 4 củ</span><b>${pct(CAROT.four)}</b><small>30 ảnh ghép từ ảnh test, 120 củ</small></div>
+      <div class="kpi"><span>Đếm đúng – ảnh nhiều củ</span><b>${pct(CAROT.many)}</b><small>80 ảnh ghép, 341 củ (bản trước: ${pct(CAROT.manyBefore)})</small></div>
       <div class="kpi"><span>Xếp đúng mức</span><b>${pct(CAROT.grade)}</b><small>đạt chuẩn / chưa đạt / hỏng, ảnh 1 củ</small></div>
     </div>
-    <p class="muted small">Bộ gốc khoanh từng vết thối, vết nứt (một củ có thể có 5 khung), nên đã đổi thành một khung bao nguyên củ, mức lấy theo lỗi nặng nhất. Chế độ tự động chạy cả hai model rồi tự nhận ra ảnh cà rốt hay ảnh quả khác (hai model hay khoanh nhầm sang nhau); biết trước loại quả thì chọn hẳn loại đó để chính xác nhất.</p></section>
+    <p class="muted small">Bộ gốc khoanh từng vết thối, vết nứt (một củ có thể có 5 khung), nên đã đổi thành một khung bao nguyên củ, mức lấy theo lỗi nặng nhất; thêm 1.900 ảnh ghép nhiều củ (xếp bó, nằm chéo, có lá, nhiều nền) và ảnh hồng không có cà rốt. Chế độ tự động chạy cả hai model rồi tự nhận ra ảnh cà rốt hay ảnh quả khác (hai model hay khoanh nhầm sang nhau); biết trước loại quả thì chọn hẳn loại đó để chính xác nhất.</p></section>
   <section class="panel mb-flow"><h3>Quy trình</h3>
     <ol>${STEPS.map(([t, s], i) => `<li><span class="mb-n">${i + 1}</span><b>${t}</b><small>${s}</small></li>`).join('')}</ol></section>
   <section class="dash-grid">

@@ -9,7 +9,7 @@
 | mAP50 tập test (572 ảnh) | **0,705** (ca cao chín 0,883 · ca cao chưa chín 0,933 · hồng chưa chín 0,775 · dâu chín 0,759) |
 | Độ chính xác đếm (tập test) | 71% — ảnh chụp ngoài thực tế tăng từ 27% (lần 1) lên 61% (lần 2) |
 | Ảnh vườn thật (7 ảnh ca cao) | không đếm nhầm quả nào; còn sót nhiều trái nhỏ/bị che (chi tiết trong `docs/`) |
-| Cà rốt (model phụ) | YOLO11s, 3 lớp đạt chuẩn / chưa đạt / hỏng, `backend/weights/extra/carot.pt`; mAP50 test **0,809**, đếm đúng 98,7% (ảnh 1 củ) và 100% (ảnh ghép 4 củ); chế độ tự động tự nhận ra ảnh cà rốt hay ảnh quả khác |
+| Cà rốt (model phụ) | YOLO11s, 3 lớp đạt chuẩn / chưa đạt / hỏng, `backend/weights/extra/carot.pt`; đếm đúng 98,1% ảnh 1 củ và 96,8% ảnh ghép nhiều củ (học thêm ảnh ghép bó / nằm chéo / có lá); chế độ tự động tự nhận ra ảnh cà rốt hay ảnh quả khác |
 | Video | video 12 giây (30 khung/giây) trên laptop CPU: ~40 giây, đếm 114 quả hồng; chạy nền có thanh tiến độ, số quả tạm tính và bộ đếm chạy khi phát lại |
 
 Chi tiết: [`docs/ket_qua_huan_luyen_lan_1.md`](docs/ket_qua_huan_luyen_lan_1.md), [`docs/ket_qua_huan_luyen_lan_2.md`](docs/ket_qua_huan_luyen_lan_2.md), [`docs/danh_gia_tren_anh_that.md`](docs/danh_gia_tren_anh_that.md), [`docs/ket_qua_carot.md`](docs/ket_qua_carot.md), nguồn dữ liệu và giấy phép: [`docs/NGUON_VA_GIAY_PHEP.md`](docs/NGUON_VA_GIAY_PHEP.md).

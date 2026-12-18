@@ -1,50 +1,50 @@
 {
- "dataset": "Carrot_Defects v4 (CarrotQualityGrading, Roboflow Universe, CC BY 4.0), khung nguyên củ",
+ "dataset": "Carrot_Defects v4 (CarrotQualityGrading, Roboflow Universe, CC BY 4.0), khung nguyên củ + ảnh ghép nhiều củ + ảnh quả khác",
  "model": "YOLO11s",
  "imgsz": 640,
  "splits": {
   "train": {
-   "images": 1067,
-   "dat": 175,
-   "chua_dat": 388,
-   "hong": 504
+   "images": 2666,
+   "dat": 1055,
+   "chua_dat": 2383,
+   "hong": 3159
   },
   "val": {
-   "images": 302,
-   "dat": 52,
-   "chua_dat": 109,
-   "hong": 141
+   "images": 509,
+   "dat": 183,
+   "chua_dat": 366,
+   "hong": 490
   },
   "test": {
-   "images": 155,
-   "dat": 25,
-   "chua_dat": 51,
-   "hong": 79
+   "images": 363,
+   "dat": 163,
+   "chua_dat": 307,
+   "hong": 497
   }
  },
- "map50": 0.809,
- "map5095": 0.729,
- "precision": 0.647,
- "recall": 0.85,
+ "map50": 0.769,
+ "map5095": 0.723,
+ "precision": 0.685,
+ "recall": 0.735,
  "per_class": {
   "carot_chin": {
-   "p": 0.504,
-   "r": 0.69,
-   "map50": 0.639
+   "p": 0.59,
+   "r": 0.574,
+   "map50": 0.604
   },
   "carot_chua_chin": {
-   "p": 0.631,
-   "r": 0.905,
-   "map50": 0.836
+   "p": 0.616,
+   "r": 0.793,
+   "map50": 0.784
   },
   "carot_hong": {
-   "p": 0.808,
-   "r": 0.957,
-   "map50": 0.953
+   "p": 0.851,
+   "r": 0.837,
+   "map50": 0.919
   }
  },
  "threshold": 0.45,
- "count_acc_val": 0.917,
- "count_acc_test": 0.877,
- "count_acc_ghep4": 0.95
+ "count_acc_val": 0.916,
+ "count_acc_test": 0.915,
+ "count_acc_ghep4": 0.848
 }

@@ -78,3 +78,38 @@ Củ hỏng nhận rất tốt. Củ đạt chuẩn yếu nhất: dễ lẫn v�
 ## Giới hạn
 - Toàn bộ ảnh học là **một củ trên nền tối** sau thu hoạch. Chưa thử với đống cà rốt chồng lên nhau hay cà rốt còn đất. Ảnh ghép 4 củ chỉ là phép thử gần đúng cho trường hợp nhiều củ.
 - Tập test cùng nguồn với tập train (cùng nền, cùng cách chụp), nên số đo trên ảnh ngoài thực tế sẽ thấp hơn.
+
+## Lần 3 (19/12/2026): thêm ảnh ghép nhiều củ — model đang dùng
+Thử trên ảnh thật lấy từ mạng (bó 4 củ, 3 củ nằm chéo), model lần 2 khoanh **1 khung cho cả bó** hoặc không thấy củ nằm chéo. Lý do: mọi ảnh học đều là 1 củ nằm ngang trên nền kim loại tối.
+
+**Dữ liệu `carot_ghep_v5.zip`** (tạo bằng `colab/cong_cu/tao_du_lieu_ghep_carot.py`):
+- Cắt từng củ trong ảnh gốc theo mặt nạ (màu cam + đa giác nhãn), xoay cho nằm ngang.
+- Dán nhiều củ vào một ảnh: 40% xếp **bó song song sát nhau**, 45% rải rác (1–10 củ, xoay đủ góc, che lấp nhau tối đa một nửa), 15% một củ to.
+- 45% củ được vẽ thêm **cuống lá xanh**; khung chỉ bao phần củ còn thấy.
+- Nền: kim loại (lấy từ ảnh gốc), đen, trắng, vân gỗ, chuyển màu, vải, ảnh vườn hồng; có bóng đổ, chỉnh sáng, mờ nhẹ.
+- Thêm ảnh hồng **không có cà rốt** (48 ảnh, không trùng các ảnh hồng dùng để đo).
+- Củ lấy đúng theo tập: ảnh ghép của tập test chỉ dùng củ của tập test.
+
+| Tập | Ảnh gốc | Ảnh ghép (số củ) | Ảnh không có cà rốt |
+|---|---|---|---|
+| train | 1.067 | 1.500 (5.530) | 99 |
+| val | 302 | 200 (737) | 7 |
+| test | 155 | 200 (812) | 8 |
+
+**Huấn luyện:** YOLO11s học tiếp từ model lần 2, 40 epoch, ảnh 640, GPU T4.
+
+**Đo trên máy chủ của app** (chọn Cà rốt, ngưỡng 0,30):
+
+| | Lần 2 | **Lần 3** |
+|---|---|---|
+| Đếm đúng – 155 ảnh test 1 củ | 98,7% | 98,1% |
+| Đếm đúng – 30 ảnh ghép 2×2 từ ảnh test (120 củ) | 100% | 99,2% |
+| Đếm đúng – 80 ảnh ghép nhiều củ của tập test (341 củ) | 41,1% | **96,8%** |
+| Xếp đúng mức – ảnh 1 củ | 79,1% | 78,4% |
+| Ảnh quả khác bị khoanh nhầm cà rốt (81 ảnh hồng, dâu, ca cao; ép chọn Cà rốt) | 35 ảnh | **10 ảnh** |
+| Ảnh thật trên mạng: 3 củ nằm chéo | 0/3 | **3/3** |
+| Ảnh thật trên mạng: bó 4 củ sát nhau | 1/4 | 1/4 (vẫn gộp thành 1–2 khung) |
+
+mAP50 trên tập test mới (có ảnh nhiều củ) 0,769: đạt chuẩn 0,604 · chưa đạt 0,784 · hỏng 0,919.
+
+**Cần nói rõ khi báo cáo:** ảnh ghép của tập test do cùng một chương trình tạo ra, nên con số 96,8% cao hơn thực tế. Trên 2 ảnh thật, model mới đúng 1 ảnh, ảnh bó 4 củ còn sai. Muốn chắc chắn hơn cần chụp và gán nhãn ảnh thật nhiều củ (bó, đống, củ còn đất); trình sửa khung giờ đã vẽ được viền sát từng củ để làm việc này. Model lần 2 được giữ ở `backend/weights/extra_cu/carot_v2_khung_nguyen_cu.pt` để quay lại khi cần.
