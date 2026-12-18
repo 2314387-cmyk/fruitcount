@@ -6,8 +6,10 @@ import { summarize, sumTotal, yieldG } from '../services/stats.js';
 import { Viewer } from './viewer.js';
 import { color } from './glyph.js';
 
+// Firestore không lưu được mảng lồng nhau → viền lưu phẳng [x1, y1, x2, y2, …], đọc ra thì ghép lại thành cặp
+const pairs = (p) => (Array.isArray(p?.[0]) ? p : Array.from({ length: Math.floor((p?.length || 0) / 2) }, (_, i) => [p[2 * i], p[2 * i + 1]]));
 export const toItems = (a) => (a.dets || []).map((d, i) => Array.isArray(d) ? { id: i + 1, box: d.slice(0, 4), crop: d[4], ripeness: d[5], conf: d[6], stage: d[7] }
-  : { id: i + 1, box: [d.x1, d.y1, d.x2, d.y2], crop: d.crop, ripeness: d.rip, conf: d.conf, stage: d.stage, manual: !!d.manual, ...(d.poly ? { poly: d.poly } : {}) });
+  : { id: i + 1, box: [d.x1, d.y1, d.x2, d.y2], crop: d.crop, ripeness: d.rip, conf: d.conf, stage: d.stage, manual: !!d.manual, ...(d.poly?.length ? { poly: pairs(d.poly) } : {}) });
 
 // ---- hình học ----
 const bboxOf = (p) => { const xs = p.map((q) => q[0]), ys = p.map((q) => q[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
@@ -192,7 +194,7 @@ export function boxEditor(root, a, { onChange } = {}) {
   refresh();
   async function save() {
     const sum = summarize(items);
-    const rec = { ...a, dets: items.map((d) => ({ x1: d.box[0], y1: d.box[1], x2: d.box[2], y2: d.box[3], crop: d.crop, rip: d.ripeness, conf: d.conf ?? null, stage: d.stage ?? null, ...(d.manual ? { manual: true } : {}), ...(d.poly ? { poly: d.poly } : {}) })),
+    const rec = { ...a, dets: items.map((d) => ({ x1: d.box[0], y1: d.box[1], x2: d.box[2], y2: d.box[3], crop: d.crop, rip: d.ripeness, conf: d.conf ?? null, stage: d.stage ?? null, ...(d.manual ? { manual: true } : {}), ...(d.poly ? { poly: d.poly.flat() } : {}) })),
       summary: sum, total: items.length, ripe: Object.values(sum).reduce((t, s) => t + s.chin, 0), yieldG: yieldG(sum), edited: true, reviewedAt: new Date().toISOString() };
     await db.analyses.save(rec);
     let learned = null;
