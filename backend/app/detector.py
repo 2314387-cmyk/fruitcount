@@ -1,11 +1,12 @@
-import os, time, json
+import os, time, json, glob
 import numpy as np, cv2
 from .classes import parse_class
-from .tiling import tiles, merge
+from .tiling import tiles, merge, iou_matrix
 from .counting import TrackCounter
 
 MODEL_PATH = os.getenv("MODEL_PATH", os.path.join(os.path.dirname(__file__), "..", "weights", "best.pt"))
-DEFAULT_THR = {"cacao": 0.20, "dau": 0.20, "hong": 0.50}
+DEFAULT_THR = {"cacao": 0.20, "dau": 0.20, "hong": 0.50, "carot": 0.30}
+EXTRA_DIR = os.getenv("EXTRA_DIR", os.path.join(os.path.dirname(MODEL_PATH), "extra"))
 RIPE_PATH = os.getenv("RIPE_PATH", os.path.join(os.path.dirname(MODEL_PATH), "ripeness.pt"))
 
 
@@ -26,8 +27,15 @@ class Detector:
         from ultralytics import YOLO
         self.path = os.path.abspath(path)
         self.model = YOLO(self.path)
-        self.names = {int(k): v for k, v in self.model.names.items()}
+        self.main_names = {int(k): v for k, v in self.model.names.items()}
         self.task = getattr(self.model, "task", "detect")
+        # Model phụ cho loại quả mới (vd. weights/extra/carot.pt): chạy song song, mã lớp cộng thêm 100, 200…
+        self.subs = [dict(model=self.model, path=self.path, off=0, names=self.main_names)]
+        for k, f in enumerate(sorted(glob.glob(os.path.join(EXTRA_DIR, "*.pt")))):
+            m = YOLO(f); off = 100 * (k + 1)
+            self.subs.append(dict(model=m, path=os.path.abspath(f), off=off, names={int(i): n for i, n in m.names.items()}))
+        for s in self.subs: s["crops"] = {parse_class(n)["crop"] for n in s["names"].values()}
+        self.names = {s["off"] + i: n for s in self.subs for i, n in s["names"].items()}
         tf = os.path.join(os.path.dirname(self.path), "thresholds.json")
         self.thr = {**DEFAULT_THR, **(json.load(open(tf, encoding="utf-8")) if os.path.exists(tf) else {})}
         self.ripe = YOLO(RIPE_PATH) if os.path.exists(RIPE_PATH) else None
@@ -59,11 +67,29 @@ class Detector:
     def classes(self):
         return [dict(id=i, name=n, **parse_class(n)) for i, n in self.names.items()]
 
-    def _predict(self, img, conf, imgsz):
-        r = self.model.predict(img, conf=conf, imgsz=imgsz, verbose=False, agnostic_nms=True, max_det=1000)[0]
-        b = r.boxes
-        polys = r.masks.xy if (r.masks is not None) else [None] * len(b)
-        return (b.xyxy.cpu().numpy(), b.conf.cpu().numpy(), b.cls.cpu().numpy().astype(int), polys)
+    def models_for(self, crop):
+        hit = [s for s in self.subs if crop and crop in s["crops"]]
+        return hit or self.subs
+
+    def model_names(self):
+        return ", ".join(os.path.basename(s["path"]) for s in self.subs)
+
+    def _predict(self, img, conf, imgsz, crop=None):
+        B, S, C, P, src = [], [], [], [], []
+        for k, s in enumerate(self.models_for(crop)):
+            r = s["model"].predict(img, conf=conf, imgsz=imgsz, verbose=False, agnostic_nms=True, max_det=1000)[0]
+            b = r.boxes
+            B.append(b.xyxy.cpu().numpy()); S.append(b.conf.cpu().numpy()); C.append(b.cls.cpu().numpy().astype(int) + s["off"])
+            P.extend(list(r.masks.xy) if r.masks is not None else [None] * len(b)); src.append(np.full(len(b), k))
+        B, S, C, src = np.concatenate(B).reshape(-1, 4), np.concatenate(S), np.concatenate(C), np.concatenate(src)
+        if src.size and src.max() > 0:   # hai model khác nhau cùng khoanh một vật → chỉ giữ khung tự tin hơn
+            iou = iou_matrix(B, B); drop = np.zeros(len(S), bool)
+            for i in np.argsort(-S):
+                if drop[i]: continue
+                drop |= (iou[i] > 0.5) & (src != src[i])
+            keep = np.where(~drop)[0]
+            B, S, C, P = B[keep].reshape(-1, 4), S[keep], C[keep], [P[i] for i in keep]
+        return B, S, C, P
 
     def image(self, img, conf=None, imgsz=1280, tiled="auto", tile=640, crop=None):
         t0 = time.time(); h, w = img.shape[:2]
@@ -78,12 +104,12 @@ class Detector:
         user_conf = conf; conf = conf if conf is not None else min(self.thr.values())
         use_tiles = tiled is True or (tiled == "auto" and max(w, h) > 1.6 * tile)
         if not use_tiles:
-            B, S, C, P = self._predict(img, conf, imgsz)
+            B, S, C, P = self._predict(img, conf, imgsz, crop)
         else:
             B, S, C, P = [], [], [], []
             for (x1, y1, x2, y2) in tiles(w, h, tile, 0.2) + [(0, 0, w, h)]:
                 part = img[y1:y2, x1:x2]
-                b, s, c, p = self._predict(part, conf, tile if (x2 - x1) <= tile else imgsz)
+                b, s, c, p = self._predict(part, conf, tile if (x2 - x1) <= tile else imgsz, crop)
                 for bi, si, ci, pi in zip(b, s, c, p):
                     edge = ((bi[0] < 2 and x1 > 0) or (bi[1] < 2 and y1 > 0) or
                             (bi[2] > (x2 - x1) - 2 and x2 < w) or (bi[3] > (y2 - y1) - 2 and y2 < h))
@@ -112,7 +138,26 @@ class Detector:
                 d["area"] = round(d["w"] * d["h"] * 0.785, 1)
             dets.append(d)
         return dict(width=w, height=h, detections=dets, tiled=bool(use_tiles), thresholds=(user_conf if user_conf is not None else self.thr),
-                    ms=round((time.time() - t0) * 1000), model=os.path.basename(self.path) + (" + ripeness" if self.ripe is not None else ""))
+                    ms=round((time.time() - t0) * 1000), model=self.model_names() + (" + ripeness" if self.ripe is not None else ""))
+
+    def pick_video_model(self, path, crop, imgsz=640, probes=4):
+        """Video chỉ theo dõi bằng một model: theo loại quả đã chọn, hoặc model khoanh được nhiều quả hơn trên vài khung đầu."""
+        subs = self.models_for(crop)
+        if len(subs) == 1: return subs[0]
+        cap = cv2.VideoCapture(path); n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0); frames = []
+        for i in range(probes):
+            if n > 0: cap.set(cv2.CAP_PROP_POS_FRAMES, int(n * (i + 1) / (probes + 1)))
+            ok, f = cap.read()
+            if ok: frames.append(f)
+        cap.release()
+        if not frames: return subs[0]
+        def score(s):
+            t = 0.0
+            for r in s["model"].predict(frames, conf=0.1, imgsz=imgsz, verbose=False):
+                for c, v in zip(r.boxes.cls.cpu().numpy().astype(int), r.boxes.conf.cpu().numpy()):
+                    if v >= self.thr.get(parse_class(s["names"][int(c)])["crop"], 0.25): t += float(v)
+            return t
+        return max(subs, key=score)
 
     def video(self, path, conf=None, imgsz=640, tracker="botsort", stride=0, min_hits=3,
               line=None, max_frames=6000, keep_boxes=True, crop=None, progress=None, max_side=960, target_fps=5):
@@ -128,7 +173,8 @@ class Detector:
         k = min(1.0, max_side / max(w, h, 1)); sw, sh = int(round(w * k)), int(round(h * k))
         cfg = os.path.join(os.path.dirname(__file__), f"{tracker}.yaml")
         from ultralytics import YOLO
-        tm = YOLO(self.path)
+        sub = self.pick_video_model(path, crop, imgsz)
+        tm = YOLO(sub["path"]); off = sub["off"]
         thr_of = lambda c: conf if conf is not None else self.thr.get(self.relabel(parse_class(self.names[int(c)]), crop)["crop"], 0.25)
         counter = TrackCounter(self.names, min_hits=min_hits, line=line, min_best=thr_of)
         track_conf = 0.1
@@ -145,7 +191,7 @@ class Detector:
             b = r.boxes
             if b is not None and b.id is not None:
                 ids = b.id.cpu().numpy().astype(int); xy = b.xyxy.cpu().numpy() / k
-                cl = b.cls.cpu().numpy().astype(int); cf = b.conf.cpu().numpy()
+                cl = b.cls.cpu().numpy().astype(int) + off; cf = b.conf.cpu().numpy()
                 counter.update(idx, ids, xy, cl, cf, w, h)
                 if keep_boxes:
                     frames[idx] = [[int(i), *[round(float(v), 1) for v in bb], int(c)] for i, bb, c in zip(ids, xy, cl)]
@@ -164,4 +210,4 @@ class Detector:
         return dict(width=w, height=h, fps=fps, frames_total=total, frames_done=idx, stride=stride,
                     tracker=tracker, tracks=tr, timeline=timeline, boxes=frames,
                     raw_ids=len(counter.hits), ms=round((time.time() - t0) * 1000), imgsz=imgsz,
-                    model=os.path.basename(self.path), line=line, thresholds=(conf if conf is not None else self.thr))
+                    model=os.path.basename(sub["path"]), line=line, thresholds=(conf if conf is not None else self.thr))

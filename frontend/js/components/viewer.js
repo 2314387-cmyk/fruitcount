@@ -1,7 +1,7 @@
-import { CROPS, RIPENESS } from '../services/config.js';
+import { CROPS, RIPENESS, ripeName } from '../services/config.js';
 import { color } from './glyph.js';
 
-export const fruitLabel = (d) => `${CROPS[d.crop] || d.crop} · ${RIPENESS[d.ripeness] || d.ripeness}${d.stage ? ` (giai đoạn ${d.stage})` : ''}`;
+export const fruitLabel = (d) => `${CROPS[d.crop] || d.crop} · ${ripeName(d.crop, d.ripeness)}${d.stage ? ` (giai đoạn ${d.stage})` : ''}`;
 
 export class Viewer {
   constructor(root, { onHover } = {}) {

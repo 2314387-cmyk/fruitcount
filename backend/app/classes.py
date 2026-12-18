@@ -1,4 +1,4 @@
-CROPS = {"cacao": "Ca cao", "hong": "Hồng giòn", "dau": "Dâu tây"}
+CROPS = {"cacao": "Ca cao", "hong": "Hồng giòn", "dau": "Dâu tây", "carot": "Cà rốt"}
 RIPENESS = {"chin": "Chín", "chua_chin": "Chưa chín", "hong": "Hỏng"}
 
 

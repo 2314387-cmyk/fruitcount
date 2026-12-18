@@ -1,7 +1,7 @@
 import { $, esc, toast, confirmDialog, formDialog } from '../core/dom.js';
 import { num, pct, kg, dt, shortName } from '../core/format.js';
 import * as db from '../services/db.js';
-import { CROPS, RIPENESS, settings } from '../services/config.js';
+import { CROPS, RIPENESS, ripeName, settings } from '../services/config.js';
 import { sumTotal, summarize, yieldG } from '../services/stats.js';
 import { Viewer } from '../components/viewer.js';
 import { glyph, color } from '../components/glyph.js';
@@ -70,7 +70,7 @@ export async function detail(page, { id }) {
     $('#dSum').innerHTML = `<thead><tr><th>Loại quả</th><th>Chín</th><th>Chưa chín</th><th>Hỏng</th><th>Tổng</th></tr></thead><tbody>${sumOf(sum).map(([c, s]) => `<tr><td>${CROPS[c] || c}</td><td>${s.chin}</td><td>${s.chua_chin}</td><td>${s.hong}</td><td><b>${sumTotal(s)}</b></td></tr>`).join('') || '<tr><td colspan="5" class="muted">Chưa có quả</td></tr>'}</tbody>`;
     const ch = sumOf(sum).reduce((t, [, s]) => t + s.chin, 0), cc = sumOf(sum).reduce((t, [, s]) => t + s.chua_chin, 0);
     $('#dRipe').innerHTML = `Tỉ lệ chín <b>${pct(ch, ch + cc)}</b> · Sản lượng quả chín ước tính <b>${kg(sumOf(sum).reduce((g, [c, s]) => g + s.chin * (w[c] || 0), 0))}</b>`;
-    $('#tally').innerHTML = list().map((d) => glyph(d.crop, d.ripeness, `Quả ${V.num(d.id) ?? d.id}, ${CROPS[d.crop] || d.crop} ${RIPENESS[d.ripeness]}`, `data-id="${d.id}"`)).join('');
+    $('#tally').innerHTML = list().map((d) => glyph(d.crop, d.ripeness, `Quả ${V.num(d.id) ?? d.id}, ${CROPS[d.crop] || d.crop} ${ripeName(d.crop, d.ripeness)}`, `data-id="${d.id}"`)).join('');
   };
   paintSide(a.summary, a.total);
   $('#tally').addEventListener('mouseover', (e) => { const s = e.target.closest('[data-id]'); if (s && a.kind !== 'video') { V.hover = +s.dataset.id; V.draw(); } });

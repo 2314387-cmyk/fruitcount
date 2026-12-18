@@ -6,7 +6,7 @@ import { go } from '../core/router.js';
 
 const SCENE = [[42.2, 1.1, 25.1, 29.7], [29.2, 28.0, 29.7, 30.4], [8.9, 61.1, 31.6, 34.4], [59.1, 64.8, 31.0, 34.9]];
 function scan() {
-  const crops = [['hong', 'Hồng giòn'], ['cacao', 'Ca cao'], ['dau', 'Dâu tây']];
+  const crops = [['hong', 'Hồng giòn'], ['cacao', 'Ca cao'], ['dau', 'Dâu tây'], ['carot', 'Cà rốt']];
   return `<div class="scan">
     <div class="scan-card">
       <div class="scan-photo"><img src="img/fruits/scene.jpg" alt="">
@@ -35,7 +35,7 @@ function layout(title, sub, body, foot) {
       <a class="brand light" href="#/login"><svg viewBox="0 0 32 32"><circle cx="16" cy="18" r="11"/><path d="M16 7c2-4 6-4 8-3-2 3-5 4-8 3z"/></svg><span>FruitCount</span></a>
       ${specimen()}
       <div class="art-copy"><p class="art-big">Đếm từng quả.<br>Biết lô nào nên thu hoạch.</p>
-      <ul><li>Đếm ca cao, hồng giòn, dâu tây từ ảnh và video</li><li>Phân loại chín, chưa chín, hỏng cho từng quả</li><li>Theo dõi tỉ lệ chín theo lô và dự báo ngày thu hoạch</li></ul></div>
+      <ul><li>Đếm ca cao, hồng giòn, dâu tây, cà rốt từ ảnh và video</li><li>Phân loại chín, chưa chín, hỏng cho từng quả</li><li>Theo dõi tỉ lệ chín theo lô và dự báo ngày thu hoạch</li></ul></div>
     </section>
     <section class="auth-form"><div class="auth-card">
       <h1>${title}</h1><p class="muted">${sub}</p>${body}

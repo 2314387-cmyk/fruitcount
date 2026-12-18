@@ -106,7 +106,7 @@ def train(get_det, set_det, epochs=15, dry=False, only=None):
             from .detector import Detector
             old = get_det(); before = count_error(old, ids); before["gold"] = gold_error(old)
             yaml = os.path.join(ROOT, "data.yaml")
-            names = old.names
+            names = old.main_names
             open(yaml, "w", encoding="utf-8").write(
                 f"path: {ROOT.replace(os.sep, '/')}\ntrain: images\nval: images\nnames:\n" + "".join(f"  {i}: {n}\n" for i, n in sorted(names.items())))
             STATE["stage"] = "Đang học từ ảnh đã sửa"

@@ -28,7 +28,8 @@ export function help(page) {
   ${sec('do-chin', 'Nhận biết độ chín', `<div class="ripe-guide">
     <figure><div class="rg-art">${fruitArt.hong('xanh')}${fruitArt.hong('chin')}</div><figcaption><b>Hồng giòn</b>: xanh, vàng xanh là chưa chín; vàng cam đến cam đỏ đều là chín, ăn giòn.</figcaption></figure>
     <figure><div class="rg-art">${fruitArt.cacao('xanh')}${fruitArt.cacao('chin')}</div><figcaption><b>Ca cao</b>: theo tuổi trái, 0–2, 2–4, 4–6 tháng là chưa chín; trên 6 tháng, vỏ chuyển vàng cam (hoặc đỏ cam với giống trái đỏ) là chín. Trái đen, teo là hỏng.</figcaption></figure>
-    <figure><div class="rg-art">${fruitArt.dau('xanh')}${fruitArt.dau('chin')}</div><figcaption><b>Dâu tây</b>: trắng xanh là chưa chín; đỏ trên 3/4 quả là chín, thu hái được.</figcaption></figure></div>`)}
+    <figure><div class="rg-art">${fruitArt.dau('xanh')}${fruitArt.dau('chin')}</div><figcaption><b>Dâu tây</b>: trắng xanh là chưa chín; đỏ trên 3/4 quả là chín, thu hái được.</figcaption></figure>
+    <figure><div class="rg-art">${fruitArt.carot('xanh')}${fruitArt.carot('chin')}</div><figcaption><b>Cà rốt</b>: đếm củ đã nhổ, đặt trên luống, rổ hoặc bàn. Thẳng, cam đều, không nứt là đạt chuẩn; cong, vai xanh là chưa đạt; nứt, thối mềm là hỏng.</figcaption></figure></div>`)}
   ${sec('san-luong', 'Cách tính sản lượng và dự báo', `<p><b>Sản lượng ước tính cả lô</b> = (tổng quả chín đếm được ÷ tổng số cây đã chụp) × số cây của lô × khối lượng trung bình một quả. Dùng các lần đếm trong 10 ngày gần nhất.</p>
     <p><b>Dự báo ngày thu hoạch</b>: FruitCount vẽ tỉ lệ quả chín của lô theo từng ngày đếm, kẻ đường thẳng phù hợp nhất (hồi quy tuyến tính) và kéo dài tới ngưỡng ${HARVEST_TARGET * 100}%. Càng nhiều lần đếm, dự báo càng tin cậy.</p>
     <p><b>Độ chính xác</b>: sai số = (ước tính − thực tế) ÷ thực tế. Nhật ký hiển thị sai số trung bình (MAPE) qua các lần thu hoạch.</p>`)}

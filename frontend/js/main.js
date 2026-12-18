@@ -66,5 +66,5 @@ function bootError(msg) {
     <ol><li>Đóng mọi tab FruitCount khác (localhost:5500).</li><li>Bấm “Tải lại” bên dưới. Nếu vẫn lỗi, nhấn Ctrl + Shift + R.</li></ol>
     <button class="btn primary" onclick="location.reload()">Tải lại</button></div></div>`;
 }
-fetch('img/fruits/hong_chin.jpg', { method: 'HEAD', cache: 'no-store' }).then((r) => setPhotoMode(r.ok)).catch(() => {})
+Promise.all(['hong', 'cacao', 'dau', 'carot'].map((c) => fetch(`img/fruits/${c}_chin.jpg`, { method: 'HEAD', cache: 'no-store' }).then((r) => setPhotoMode(r.ok, c)).catch(() => {})))
   .then(() => auth.init()).then(() => { clearTimeout(watchdog); start(); }).catch((e) => { clearTimeout(watchdog); bootError(e.message); });

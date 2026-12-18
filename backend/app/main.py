@@ -26,7 +26,7 @@ def det():
 @app.get("/api/health")
 def health():
     try:
-        d = det(); return dict(ok=True, model=os.path.basename(d.path), task=d.task, classes=len(d.names))
+        d = det(); return dict(ok=True, model=os.path.basename(d.path), models=d.model_names(), task=d.task, classes=len(d.names), crops=sorted({c for s in d.subs for c in s['crops']}))
     except HTTPException as e:
         return dict(ok=False, detail=e.detail)
 
@@ -133,7 +133,7 @@ from . import learn as _learn
 async def learn_sample(file: UploadFile = File(...), labels: str = Form("[]"), sid: str = Form("")):
     data = await file.read()
     try:
-        return _learn.add_sample(sid or uuid.uuid4().hex[:12], data, json.loads(labels), det().names)
+        return _learn.add_sample(sid or uuid.uuid4().hex[:12], data, json.loads(labels), det().main_names)
     except ValueError as e:
         raise HTTPException(400, str(e))
 

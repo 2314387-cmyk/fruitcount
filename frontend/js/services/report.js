@@ -1,4 +1,4 @@
-import { CROPS, RIPENESS } from './config.js';
+import { CROPS, RIPENESS, ripeName } from './config.js';
 import { esc } from '../core/dom.js';
 
 export function downloadCsv(filename, header, rows) {
@@ -11,8 +11,8 @@ export function detectionsCsv(name, items, isVideo, order = new Map()) {
   items = [...items].sort((a, b) => (order.get(a.id) || 0) - (order.get(b.id) || 0));
   const head = isVideo ? ['so_thu_tu', 'loai_qua', 'do_chin', 'giai_doan', 'so_khung', 'khung_dau', 'khung_cuoi', 'ty_le_dong_thuan']
     : ['so_thu_tu', 'loai_qua', 'do_chin', 'giai_doan', 'do_tin_cay', 'x1', 'y1', 'x2', 'y2', 'rong_px', 'cao_px'];
-  const rows = items.map((d) => isVideo ? [order.get(d.id) ?? d.id, CROPS[d.crop] || d.crop, RIPENESS[d.ripeness], d.stage ?? '', d.frames, d.first, d.last, d.vote_share]
-    : [order.get(d.id) ?? d.id, CROPS[d.crop] || d.crop, RIPENESS[d.ripeness], d.stage ?? '', d.conf, ...d.box, d.w, d.h]);
+  const rows = items.map((d) => isVideo ? [order.get(d.id) ?? d.id, CROPS[d.crop] || d.crop, ripeName(d.crop, d.ripeness), d.stage ?? '', d.frames, d.first, d.last, d.vote_share]
+    : [order.get(d.id) ?? d.id, CROPS[d.crop] || d.crop, ripeName(d.crop, d.ripeness), d.stage ?? '', d.conf, ...d.box, d.w, d.h]);
   downloadCsv(name.replace(/\.[^.]+$/, '') + '_ket_qua.csv', head, rows);
 }
 export function reportHtml(title, subtitle, sections, opts = {}) {

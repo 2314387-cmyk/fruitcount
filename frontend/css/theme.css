@@ -403,3 +403,11 @@ dialog.cam-dlg::backdrop{background:rgba(6,14,10,.72); -webkit-backdrop-filter:b
 .cam-gps.ok{color:#9BD872; background:rgba(140,203,92,.15)}
 .cam-gps.off{color:#FFB0A6; background:rgba(255,120,100,.12)}
 @media (max-width:560px){.cam-head small{display:none}}
+
+/* Cà rốt */
+.c-carot::before{background:#E8590C}
+.mb-dot.c-carot{background:#E8590C}
+.cmdk-it.c-carot .ck-ic{color:#E8590C}
+.hchip.c-carot::before{background:#E8590C}
+.crop-card.c-carot{background:linear-gradient(140deg,color-mix(in srgb,#E8590C 14%,var(--sheet)) 0%,var(--sheet) 62%)}
+.ripe-guide{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}

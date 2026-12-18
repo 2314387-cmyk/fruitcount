@@ -3,7 +3,7 @@ import { num, pct, kg, shortName } from '../core/format.js';
 import { media } from '../services/media.js';
 import * as api from '../services/api.js';
 import * as db from '../services/db.js';
-import { CROPS, RIPENESS, settings, saveSettings } from '../services/config.js';
+import { CROPS, RIPENESS, ripeName, settings, saveSettings } from '../services/config.js';
 import { readExif } from '../services/exif.js';
 import { openCamera } from '../components/camera.js';
 import { summarize, sumTotal, yieldG } from '../services/stats.js';
@@ -224,7 +224,7 @@ export async function analyze(page, q) {
     if (it.res && it._counted !== it.status) { it._counted = it.status; countUp([$('#total')], 700); }
     $('#unit').textContent = it.kind === 'video' ? 'quả, mỗi quả đếm một lần' : 'quả';
     const groups = [...new Set(items.map(key))].sort();
-    $('#chips').innerHTML = groups.map((g) => { const [c, r] = g.split('|'); return `<button class="chip" data-k="${g}" aria-pressed="${!V.hidden.has(g)}">${glyph(c, r)}${CROPS[c] || c} ${(RIPENESS[r] || r).toLowerCase()} <b>${items.filter((d) => key(d) === g).length}</b></button>`; }).join('');
+    $('#chips').innerHTML = groups.map((g) => { const [c, r] = g.split('|'); return `<button class="chip" data-k="${g}" aria-pressed="${!V.hidden.has(g)}">${glyph(c, r)}${CROPS[c] || c} ${ripeName(c, r).toLowerCase()} <b>${items.filter((d) => key(d) === g).length}</b></button>`; }).join('');
     let prev = null;
     $('#tally').innerHTML = [...shown].sort((a, b) => key(a).localeCompare(key(b)) || V.num(a.id) - V.num(b.id)).map((d) => { const gap = prev && prev !== key(d) ? '<span class="gap"></span>' : ''; prev = key(d); return gap + glyph(d.crop, d.ripeness, `Quả số ${V.num(d.id)}, ${fruitLabel(d)}`, `data-id="${d.id}" tabindex="0"`).replace('<svg ', `<svg data-n="${V.num(d.id)}" `); }).join('') || `<p class="muted">${it.res ? 'Chưa có quả nào.' : '–'}</p>`;
     const sum = summarize(shown);

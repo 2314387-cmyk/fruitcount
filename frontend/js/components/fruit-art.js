@@ -2,6 +2,7 @@ const P = {
   hong: { chin: ['#F6A23A', '#E5671B', '#B8420F'], xanh: ['#BCD25A', '#89AE34', '#5E8424'] },
   cacao: { chin: ['#F6C443', '#E3911F', '#B3621A'], xanh: ['#A9CB4E', '#6E9E2C', '#456F1E'] },
   dau: { chin: ['#F2575B', '#D3243A', '#931728'], xanh: ['#EEF2C9', '#CBDA8E', '#9DB860'] },
+  carot: { chin: ['#FFB24D', '#F0761C', '#B9480C'], xanh: ['#F8CF8E', '#E2A350', '#A9732E'] },
 };
 let uid = 0;
 const grad = (id, [a, b, c], cx = '35%', cy = '30%') =>
@@ -52,10 +53,21 @@ export function strawberry(state = 'chin') {
     <g fill="#3F7A2A"><path d="M100 46 64 30l14 22zM100 46l36-16-14 22zM100 46 80 18l26 20zM100 46l20-28-26 20z"/><path d="M100 46 54 50l34 4zM100 46l46 4-34 4z" fill="#356924"/></g>
     <path d="M100 40c0-14 4-24 12-30" stroke="#356924" stroke-width="5" stroke-linecap="round" fill="none"/></svg>`;
 }
-let photos = false;
-export const setPhotoMode = (v) => { photos = !!v; };
-export const hasPhotos = () => photos;
-const real = (crop, svg) => (state = 'chin') => photos
+export function carrot(state = 'chin') {
+  const id = `cr${uid++}`, c = P.carot[state];
+  let rings = '';
+  for (let k = 0; k < 7; k++) { const y = 74 + k * 16, w = 26 - k * 3.4; rings += `<path d="M${(100 - w).toFixed(1)} ${y}q${(w * 0.5).toFixed(1)} 4 ${(w * 0.9).toFixed(1)} 1" fill="none" stroke="${c[2]}" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/>`; }
+  return `<svg viewBox="0 0 200 220" class="fruit-art" aria-hidden="true"><defs>${grad(id, c, '35%', '25%')}</defs>
+    <g fill="#4E8F2E"><path d="M100 54C84 32 70 14 56 8c10 16 22 32 38 50z"/><path d="M100 54c4-22 10-40 22-50-2 18-8 36-16 54z" fill="#3F7A24"/><path d="M100 54c14-16 34-26 52-26-14 10-30 22-46 32z" fill="#5FA03A"/></g>
+    <path d="M70 60c18-8 42-8 60 0 4 22-6 70-22 130-3 10-13 10-16 0C76 130 66 82 70 60z" fill="url(#${id})"/>
+    ${rings}
+    <ellipse cx="86" cy="84" rx="7" ry="20" fill="#fff" opacity=".22" transform="rotate(-8 86 84)"/></svg>`;
+}
+let photos = new Set();
+// Ảnh quả thật trong frontend/img/fruits/<loại>_chin.jpg: loại nào có ảnh thì dùng ảnh, chưa có thì dùng hình vẽ
+export const setPhotoMode = (v, crop = 'hong') => { v ? photos.add(crop) : photos.delete(crop); };
+export const hasPhotos = (crop = 'hong') => photos.has(crop);
+const real = (crop, svg) => (state = 'chin') => photos.has(crop)
   ? `<img class="fruit-art fruit-photo fp-${crop} fp-${state}" src="img/fruits/${crop}_${state === 'xanh' ? 'xanh' : 'chin'}.jpg" alt="" decoding="async">`
   : svg(state);
-export const fruitArt = { hong: real('hong', persimmon), cacao: real('cacao', cacao), dau: real('dau', strawberry) };
+export const fruitArt = { hong: real('hong', persimmon), cacao: real('cacao', cacao), dau: real('dau', strawberry), carot: real('carot', carrot) };
