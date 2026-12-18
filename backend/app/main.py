@@ -57,12 +57,14 @@ def _crop(v: str):
 
 @app.post("/api/analyze/image")
 async def analyze_image(file: UploadFile = File(...), conf: str = Form("auto"),
-                        tiled: str = Form("auto"), imgsz: int = Form(1280), crop: str = Form("auto")):
+                        tiled: str = Form("auto"), imgsz: int = Form(1280), crop: str = Form("auto"),
+                        big_iou: str = Form(""), degreen: str = Form(""), tta: str = Form("")):
     img = cv2.imdecode(np.frombuffer(await _read(file), np.uint8), cv2.IMREAD_COLOR)
     if img is None:
         raise HTTPException(400, "Không đọc được ảnh. Hãy dùng JPG hoặc PNG.")
     t = {"auto": "auto", "on": True, "off": False}.get(tiled, "auto")
-    return det().image(img, conf=_conf(conf), imgsz=imgsz, tiled=t, crop=_crop(crop))
+    over = {k: v for k, v in (("iou", float(big_iou) if big_iou else None), ("degreen", degreen == "1" if degreen else None), ("tta", tta == "1" if tta else None)) if v is not None}
+    return det().image(img, conf=_conf(conf), imgsz=imgsz, tiled=t, crop=_crop(crop), over=over or None)
 
 
 import threading

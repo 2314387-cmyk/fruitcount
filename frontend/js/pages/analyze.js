@@ -3,7 +3,7 @@ import { num, pct, kg, shortName } from '../core/format.js';
 import { media } from '../services/media.js';
 import * as api from '../services/api.js';
 import * as db from '../services/db.js';
-import { CROPS, RIPENESS, ripeName, settings, saveSettings } from '../services/config.js';
+import { CROPS, RIPENESS, ripeName, ripeHeads, unitOf, settings, saveSettings } from '../services/config.js';
 import { readExif } from '../services/exif.js';
 import { openCamera } from '../components/camera.js';
 import { summarize, sumTotal, yieldG } from '../services/stats.js';
@@ -228,9 +228,10 @@ export async function analyze(page, q) {
     let prev = null;
     $('#tally').innerHTML = [...shown].sort((a, b) => key(a).localeCompare(key(b)) || V.num(a.id) - V.num(b.id)).map((d) => { const gap = prev && prev !== key(d) ? '<span class="gap"></span>' : ''; prev = key(d); return gap + glyph(d.crop, d.ripeness, `Quả số ${V.num(d.id)}, ${fruitLabel(d)}`, `data-id="${d.id}" tabindex="0"`).replace('<svg ', `<svg data-n="${V.num(d.id)}" `); }).join('') || `<p class="muted">${it.res ? 'Chưa có quả nào.' : '–'}</p>`;
     const sum = summarize(shown);
-    $('#sum').innerHTML = `<thead><tr><th>Loại quả</th><th>Chín</th><th>Chưa chín</th><th>Hỏng</th><th>Tổng</th></tr></thead><tbody>${Object.entries(sum).map(([c, s]) => `<tr><td>${CROPS[c] || c}</td><td>${s.chin}</td><td>${s.chua_chin}</td><td>${s.hong}</td><td><b>${sumTotal(s)}</b></td></tr>`).join('') || '<tr><td colspan="5" class="muted">Chưa có quả</td></tr>'}</tbody>`;
+    const hd = ripeHeads(Object.keys(sum));
+    $('#sum').innerHTML = `<thead><tr><th>Loại quả</th><th>${hd[0]}</th><th>${hd[1]}</th><th>${hd[2]}</th><th>Tổng</th></tr></thead><tbody>${Object.entries(sum).map(([c, s]) => `<tr><td>${CROPS[c] || c}</td><td>${s.chin}</td><td>${s.chua_chin}</td><td>${s.hong}</td><td><b>${sumTotal(s)}</b></td></tr>`).join('') || '<tr><td colspan="5" class="muted">Chưa có quả</td></tr>'}</tbody>`;
     const w = settings().weights;
-    $('#yield').innerHTML = Object.entries(sum).filter(([c]) => w[c]).map(([c, s]) => `<label class="yrow">${CROPS[c]}: ${s.chin} quả chín × <input type="number" min="1" value="${w[c]}" data-crop="${c}" aria-label="Khối lượng trung bình một quả ${CROPS[c]} (gam)"> g <b>${kg(s.chin * w[c])}</b></label>`).join('') || '<p class="muted small">Chưa có quả chín.</p>';
+    $('#yield').innerHTML = Object.entries(sum).filter(([c]) => w[c]).map(([c, s]) => `<label class="yrow">${CROPS[c]}: ${s.chin} ${unitOf(c)} ${ripeName(c, 'chin').toLowerCase()} × <input type="number" min="1" value="${w[c]}" data-crop="${c}" aria-label="Khối lượng trung bình một quả ${CROPS[c]} (gam)"> g <b>${kg(s.chin * w[c])}</b></label>`).join('') || '<p class="muted small">Chưa có quả chín.</p>';
     $('#vstats').hidden = it.kind !== 'video' || !it.res;
     if (it.kind === 'video' && it.res) {
       const r = it.res; $('#spark').innerHTML = spark(r.timeline || []);

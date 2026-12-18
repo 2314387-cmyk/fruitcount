@@ -38,6 +38,8 @@ class Detector:
         for s in self.subs:
             s["crops"] = {parse_class(n)["crop"] for n in s["names"].values()}
             s["big"] = bool(s["crops"]) and s["crops"] <= BIG_CROPS
+            cfg = os.path.splitext(s["path"])[0] + ".json"    # tuỳ chọn riêng của model phụ, vd. extra/carot.json
+            s["opts"] = json.load(open(cfg, encoding="utf-8")) if os.path.exists(cfg) else {}
         self.names = {s["off"] + i: n for s in self.subs for i, n in s["names"].items()}
         tf = os.path.join(os.path.dirname(self.path), "thresholds.json")
         self.thr = {**DEFAULT_THR, **(json.load(open(tf, encoding="utf-8")) if os.path.exists(tf) else {})}
@@ -96,10 +98,21 @@ class Detector:
     def model_names(self):
         return ", ".join(os.path.basename(s["path"]) for s in self.subs)
 
-    def _predict(self, img, conf, imgsz, subs):
+    @staticmethod
+    def _degreen(img):
+        """Làm xám phần lá xanh (cuống, ngọn) để model cà rốt không lẫn lá với vai xanh của củ."""
+        hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+        m = cv2.inRange(hsv, (35, 50, 40), (90, 255, 255)) > 0
+        hsv[..., 1][m] = 0
+        return cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)
+
+    def _predict(self, img, conf, imgsz, subs, over=None):
         B, S, C, P, src = [], [], [], [], []
         for s in subs:
-            r = s["model"].predict(img, conf=conf, imgsz=imgsz, verbose=False, agnostic_nms=True, max_det=1000)[0]
+            o = {**s.get("opts", {}), **(over or {})} if s.get("big") else {}
+            im = self._degreen(img) if o.get("degreen") else img
+            r = s["model"].predict(im, conf=conf, imgsz=imgsz, verbose=False, agnostic_nms=True, max_det=1000,
+                                   iou=float(o.get("iou", 0.7)), augment=bool(o.get("tta", False)))[0]
             b = r.boxes
             B.append(b.xyxy.cpu().numpy()); S.append(b.conf.cpu().numpy()); C.append(b.cls.cpu().numpy().astype(int) + s["off"])
             P.extend(list(r.masks.xy) if r.masks is not None else [None] * len(b)); src.append(np.full(len(b), s["off"]))
@@ -140,7 +153,7 @@ class Detector:
         return (np.array([B[i] for i in keep]).reshape(-1, 4), np.array([S[i] for i in keep]), np.array([C[i] for i in keep], int),
                 [P[i] for i in keep], np.array([src[i] for i in keep], int), True, 1.0)
 
-    def image(self, img, conf=None, imgsz=1280, tiled="auto", tile=640, crop=None):
+    def image(self, img, conf=None, imgsz=1280, tiled="auto", tile=640, crop=None, over=None):
         t0 = time.time(); h, w = img.shape[:2]
         user_conf = conf; conf = conf if conf is not None else min(self.thr.values())
         subs = self.models_for(crop); small = [s for s in subs if not s["big"]]; big = [s for s in subs if s["big"]]
@@ -148,7 +161,7 @@ class Detector:
         if small:
             *r, use_tiles, k = self._raw(img, conf, imgsz, tiled, tile, small); parts.append(r)
         if big:   # quả to (cà rốt): một lượt trên nguyên ảnh ở đúng cỡ lúc huấn luyện
-            parts.append(self._predict(img, conf, 640, big))
+            parts.append(self._predict(img, conf, 640, big, over))
         B = np.concatenate([p[0] for p in parts]).reshape(-1, 4); S = np.concatenate([p[1] for p in parts])
         C = np.concatenate([p[2] for p in parts]).astype(int); P = [x for p in parts for x in p[3]]
         src = np.concatenate([p[4] for p in parts]).astype(int)
@@ -240,7 +253,9 @@ class Detector:
             ok, frame = cap.read()
             if not ok: break
             if k < 1: frame = cv2.resize(frame, (sw, sh), interpolation=cv2.INTER_AREA)
-            r = tm.track(frame, conf=track_conf, imgsz=imgsz, agnostic_nms=True, persist=True, tracker=cfg, verbose=False)[0]
+            o = sub.get("opts", {}) if sub.get("big") else {}
+            r = tm.track(self._degreen(frame) if o.get("degreen") else frame, conf=track_conf, imgsz=imgsz, agnostic_nms=True, persist=True,
+                         tracker=cfg, verbose=False, iou=float(o.get("iou", 0.7)))[0]
             b = r.boxes
             if b is not None and b.id is not None:
                 ids = b.id.cpu().numpy().astype(int); xy = b.xyxy.cpu().numpy() / k
