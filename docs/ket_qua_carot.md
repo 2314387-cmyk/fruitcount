@@ -112,4 +112,10 @@ Thử trên ảnh thật lấy từ mạng (bó 4 củ, 3 củ nằm chéo), mod
 
 mAP50 trên tập test mới (có ảnh nhiều củ) 0,769: đạt chuẩn 0,604 · chưa đạt 0,784 · hỏng 0,919.
 
+**Chế độ Tự động với model lần 3** (đo trên máy chủ, quy tắc chọn ảnh cà rốt / ảnh quả khác giữ nguyên):
+- 40 ảnh hồng kiểm tra riêng: **0/40** ảnh bị thêm cà rốt (lần 2: 3/40).
+- 31 ảnh cà rốt (19 ảnh 1 củ + 12 ảnh ghép, 64 củ): **27/31 ảnh đếm đúng hoàn toàn**; 4 ảnh bị coi cả ảnh là ca cao, nên tính theo số củ chỉ đúng 73,4%.
+- Ảnh thật 3 củ nằm chéo: 3 cà rốt (đúng). Ảnh thật bó 4 củ: bị coi là 2 quả ca cao (sai).
+- Kết luận: chế độ tự động giờ gần như không nhận nhầm quả khác thành cà rốt, nhưng đôi khi bỏ lỡ cả ảnh cà rốt. Biết trước là cà rốt thì chọn Cà rốt để đếm chính xác nhất.
+
 **Cần nói rõ khi báo cáo:** ảnh ghép của tập test do cùng một chương trình tạo ra, nên con số 96,8% cao hơn thực tế. Trên 2 ảnh thật, model mới đúng 1 ảnh, ảnh bó 4 củ còn sai. Muốn chắc chắn hơn cần chụp và gán nhãn ảnh thật nhiều củ (bó, đống, củ còn đất); trình sửa khung giờ đã vẽ được viền sát từng củ để làm việc này. Model lần 2 được giữ ở `backend/weights/extra_cu/carot_v2_khung_nguyen_cu.pt` để quay lại khi cần.
