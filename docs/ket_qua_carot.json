@@ -1,0 +1,50 @@
+{
+ "dataset": "Carrot_Defects v4 (CarrotQualityGrading, Roboflow Universe, CC BY 4.0), khung nguyên củ",
+ "model": "YOLO11s",
+ "imgsz": 640,
+ "splits": {
+  "train": {
+   "images": 1067,
+   "dat": 175,
+   "chua_dat": 388,
+   "hong": 504
+  },
+  "val": {
+   "images": 302,
+   "dat": 52,
+   "chua_dat": 109,
+   "hong": 141
+  },
+  "test": {
+   "images": 155,
+   "dat": 25,
+   "chua_dat": 51,
+   "hong": 79
+  }
+ },
+ "map50": 0.809,
+ "map5095": 0.729,
+ "precision": 0.647,
+ "recall": 0.85,
+ "per_class": {
+  "carot_chin": {
+   "p": 0.504,
+   "r": 0.69,
+   "map50": 0.639
+  },
+  "carot_chua_chin": {
+   "p": 0.631,
+   "r": 0.905,
+   "map50": 0.836
+  },
+  "carot_hong": {
+   "p": 0.808,
+   "r": 0.957,
+   "map50": 0.953
+  }
+ },
+ "threshold": 0.45,
+ "count_acc_val": 0.917,
+ "count_acc_test": 0.877,
+ "count_acc_ghep4": 0.95
+}

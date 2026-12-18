@@ -1,4 +1,4 @@
-# FruitCount — đếm và phân loại độ chín ca cao, hồng giòn, dâu tây
+# FruitCount — đếm và phân loại độ chín ca cao, hồng giòn, dâu tây, cà rốt
 
 Đồ án chuyên ngành 2026. Ứng dụng web: đưa **ảnh hoặc video** vào → AI (YOLO11) khoanh từng quả → phân loại **chín / chưa chín / hỏng** → đếm (video: mỗi quả chỉ đếm một lần nhờ theo dõi ID) → ước tính sản lượng → xuất CSV / báo cáo PDF → lưu lịch sử (trình duyệt hoặc Firebase).
 
@@ -9,9 +9,10 @@
 | mAP50 tập test (572 ảnh) | **0,705** (ca cao chín 0,883 · ca cao chưa chín 0,933 · hồng chưa chín 0,775 · dâu chín 0,759) |
 | Độ chính xác đếm (tập test) | 71% — ảnh chụp ngoài thực tế tăng từ 27% (lần 1) lên 61% (lần 2) |
 | Ảnh vườn thật (7 ảnh ca cao) | không đếm nhầm quả nào; còn sót nhiều trái nhỏ/bị che (chi tiết trong `docs/`) |
+| Cà rốt (model phụ) | YOLO11s, 3 lớp đạt chuẩn / chưa đạt / hỏng, `backend/weights/extra/carot.pt`; mAP50 test **0,809**, đếm đúng 98,7% (ảnh 1 củ) và 100% (ảnh ghép 4 củ); chọn "Cà rốt" khi phân tích |
 | Video | video 12 giây (30 khung/giây) trên laptop CPU: ~40 giây, đếm 114 quả hồng; chạy nền có thanh tiến độ, số quả tạm tính và bộ đếm chạy khi phát lại |
 
-Chi tiết: [`docs/ket_qua_huan_luyen_lan_1.md`](docs/ket_qua_huan_luyen_lan_1.md), [`docs/ket_qua_huan_luyen_lan_2.md`](docs/ket_qua_huan_luyen_lan_2.md), [`docs/danh_gia_tren_anh_that.md`](docs/danh_gia_tren_anh_that.md), nguồn dữ liệu và giấy phép: [`docs/NGUON_VA_GIAY_PHEP.md`](docs/NGUON_VA_GIAY_PHEP.md).
+Chi tiết: [`docs/ket_qua_huan_luyen_lan_1.md`](docs/ket_qua_huan_luyen_lan_1.md), [`docs/ket_qua_huan_luyen_lan_2.md`](docs/ket_qua_huan_luyen_lan_2.md), [`docs/danh_gia_tren_anh_that.md`](docs/danh_gia_tren_anh_that.md), [`docs/ket_qua_carot.md`](docs/ket_qua_carot.md), nguồn dữ liệu và giấy phép: [`docs/NGUON_VA_GIAY_PHEP.md`](docs/NGUON_VA_GIAY_PHEP.md).
 
 ## Quy trình huấn luyện (thư mục `colab/`, chạy trên Google Colab GPU)
 | Notebook | Việc |
@@ -22,6 +23,7 @@ Chi tiết: [`docs/ket_qua_huan_luyen_lan_1.md`](docs/ket_qua_huan_luyen_lan_1.m
 | `buoc4b_inat_tu_gan_nhan` | Ảnh iNaturalist → Grounding DINO khoanh quả → gợi ý độ chín → người duyệt |
 | `buoc5_huan_luyen_lan2` | Huấn luyện lần 2 (YOLO11m, 7 lớp), đánh giá, chọn ngưỡng đếm, xuất model |
 | `buoc6_cham_do_chin` | Thử nghiệm model phân loại độ chín riêng trên từng quả cắt ra (hướng phát triển) |
+| `buoc7_carot` | Model phụ cà rốt (YOLO11s): dữ liệu Carrot_Defects v4 đã đổi sang khung nguyên củ, huấn luyện, chọn ngưỡng, xuất `carot.pt` |
 
 ## Cấu trúc
 ```

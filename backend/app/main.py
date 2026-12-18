@@ -50,7 +50,8 @@ def _conf(v: str):
 
 def _crop(v: str):
     if v in ("", "auto", None): return None
-    if v not in ("cacao", "hong", "dau"): raise HTTPException(400, "crop phải là auto, cacao, hong hoặc dau")
+    from .classes import CROPS
+    if v not in CROPS: raise HTTPException(400, "crop phải là auto hoặc một trong: " + ", ".join(CROPS))
     return v
 
 

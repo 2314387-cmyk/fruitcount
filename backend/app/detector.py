@@ -1,11 +1,12 @@
 import os, time, json, glob
 import numpy as np, cv2
 from .classes import parse_class
-from .tiling import tiles, merge, iou_matrix
+from .tiling import tiles, merge, iou_matrix, ios_matrix
 from .counting import TrackCounter
 
 MODEL_PATH = os.getenv("MODEL_PATH", os.path.join(os.path.dirname(__file__), "..", "weights", "best.pt"))
 DEFAULT_THR = {"cacao": 0.20, "dau": 0.20, "hong": 0.50, "carot": 0.30}
+BIG_CROPS = {"carot"}   # quả to, ít quả mỗi ảnh: chạy nguyên ảnh ở 640, không phóng to, không cắt ô
 EXTRA_DIR = os.getenv("EXTRA_DIR", os.path.join(os.path.dirname(MODEL_PATH), "extra"))
 RIPE_PATH = os.getenv("RIPE_PATH", os.path.join(os.path.dirname(MODEL_PATH), "ripeness.pt"))
 
@@ -34,7 +35,9 @@ class Detector:
         for k, f in enumerate(sorted(glob.glob(os.path.join(EXTRA_DIR, "*.pt")))):
             m = YOLO(f); off = 100 * (k + 1)
             self.subs.append(dict(model=m, path=os.path.abspath(f), off=off, names={int(i): n for i, n in m.names.items()}))
-        for s in self.subs: s["crops"] = {parse_class(n)["crop"] for n in s["names"].values()}
+        for s in self.subs:
+            s["crops"] = {parse_class(n)["crop"] for n in s["names"].values()}
+            s["big"] = bool(s["crops"]) and s["crops"] <= BIG_CROPS
         self.names = {s["off"] + i: n for s in self.subs for i, n in s["names"].items()}
         tf = os.path.join(os.path.dirname(self.path), "thresholds.json")
         self.thr = {**DEFAULT_THR, **(json.load(open(tf, encoding="utf-8")) if os.path.exists(tf) else {})}
@@ -68,57 +71,71 @@ class Detector:
         return [dict(id=i, name=n, **parse_class(n)) for i, n in self.names.items()]
 
     def models_for(self, crop):
-        hit = [s for s in self.subs if crop and crop in s["crops"]]
-        return hit or self.subs
+        """Chọn loại quả → model có loại đó. Tự động → chỉ model chính: model cà rốt chỉ học ảnh cà rốt,
+        thử trên 41 ảnh hồng/dâu/ca cao thì khoanh nhầm 16 ảnh; model chính cũng khoanh nhầm cà rốt thành ca cao."""
+        if crop: return [s for s in self.subs if crop in s["crops"]] or self.subs
+        return [s for s in self.subs if not s["big"]] or self.subs
 
     def model_names(self):
         return ", ".join(os.path.basename(s["path"]) for s in self.subs)
 
-    def _predict(self, img, conf, imgsz, crop=None):
+    def _predict(self, img, conf, imgsz, subs):
         B, S, C, P, src = [], [], [], [], []
-        for k, s in enumerate(self.models_for(crop)):
+        for s in subs:
             r = s["model"].predict(img, conf=conf, imgsz=imgsz, verbose=False, agnostic_nms=True, max_det=1000)[0]
             b = r.boxes
             B.append(b.xyxy.cpu().numpy()); S.append(b.conf.cpu().numpy()); C.append(b.cls.cpu().numpy().astype(int) + s["off"])
-            P.extend(list(r.masks.xy) if r.masks is not None else [None] * len(b)); src.append(np.full(len(b), k))
-        B, S, C, src = np.concatenate(B).reshape(-1, 4), np.concatenate(S), np.concatenate(C), np.concatenate(src)
-        if src.size and src.max() > 0:   # hai model khác nhau cùng khoanh một vật → chỉ giữ khung tự tin hơn
-            iou = iou_matrix(B, B); drop = np.zeros(len(S), bool)
-            for i in np.argsort(-S):
-                if drop[i]: continue
-                drop |= (iou[i] > 0.5) & (src != src[i])
-            keep = np.where(~drop)[0]
-            B, S, C, P = B[keep].reshape(-1, 4), S[keep], C[keep], [P[i] for i in keep]
-        return B, S, C, P
+            P.extend(list(r.masks.xy) if r.masks is not None else [None] * len(b)); src.append(np.full(len(b), s["off"]))
+        return np.concatenate(B).reshape(-1, 4), np.concatenate(S), np.concatenate(C), P, np.concatenate(src)
+
+    @staticmethod
+    def _dedup(B, S, C, P, src):
+        """Hai model khác nhau cùng khoanh một vật → chỉ giữ khung tự tin hơn."""
+        if not len(S) or len(set(src.tolist())) < 2: return B, S, C, P
+        hit = (iou_matrix(B, B) > 0.5) | (ios_matrix(B, B) > 0.6); drop = np.zeros(len(S), bool)   # trùng hoặc nằm gọn trong nhau
+        for i in np.argsort(-S):
+            if drop[i]: continue
+            drop |= hit[i] & (src != src[i])
+        keep = np.where(~drop)[0]
+        return B[keep].reshape(-1, 4), S[keep], C[keep], [P[i] for i in keep]
+
+    def _raw(self, img, conf, imgsz, tiled, tile, subs):
+        """Khung thô (toạ độ ảnh gốc) của các model quả nhỏ: phóng to ảnh nhỏ, cắt ô ảnh lớn."""
+        h, w = img.shape[:2]
+        if tiled == "auto" and max(w, h) < 1100:
+            k = min(2.0, 2200 / max(w, h))
+            B, S, C, P, src, used, _ = self._raw(cv2.resize(img, None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC), conf, imgsz, True, tile, subs)
+            return B / k, S, C, [None if p is None else p / k for p in P], src, used, k
+        use_tiles = tiled is True or (tiled == "auto" and max(w, h) > 1.6 * tile)
+        if not use_tiles:
+            return (*self._predict(img, conf, imgsz, subs), False, 1.0)
+        B, S, C, P, src = [], [], [], [], []
+        for (x1, y1, x2, y2) in tiles(w, h, tile, 0.2) + [(0, 0, w, h)]:
+            part = img[y1:y2, x1:x2]
+            b, s, c, p, o = self._predict(part, conf, tile if (x2 - x1) <= tile else imgsz, subs)
+            for bi, si, ci, pi, oi in zip(b, s, c, p, o):
+                edge = ((bi[0] < 2 and x1 > 0) or (bi[1] < 2 and y1 > 0) or
+                        (bi[2] > (x2 - x1) - 2 and x2 < w) or (bi[3] > (y2 - y1) - 2 and y2 < h))
+                if edge and (x2 - x1) < w: continue
+                B.append(bi + [x1, y1, x1, y1]); S.append(si); C.append(ci); src.append(oi)
+                P.append(None if pi is None else pi + [x1, y1])
+        keep = merge(B, S)
+        return (np.array([B[i] for i in keep]).reshape(-1, 4), np.array([S[i] for i in keep]), np.array([C[i] for i in keep], int),
+                [P[i] for i in keep], np.array([src[i] for i in keep], int), True, 1.0)
 
     def image(self, img, conf=None, imgsz=1280, tiled="auto", tile=640, crop=None):
         t0 = time.time(); h, w = img.shape[:2]
-        if tiled == "auto" and max(w, h) < 1100:
-            k = min(2.0, 2200 / max(w, h))
-            r = self.image(cv2.resize(img, None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC), conf, imgsz, True, tile, crop)
-            for d in r["detections"]:
-                d["box"] = [round(v / k, 1) for v in d["box"]]; d["w"] = round(d["w"] / k, 1); d["h"] = round(d["h"] / k, 1)
-                d["area"] = round(d["area"] / k / k, 1)
-                if "poly" in d: d["poly"] = [[round(x / k, 1), round(y / k, 1)] for x, y in d["poly"]]
-            r.update(width=w, height=h, upscaled=k, ms=round((time.time() - t0) * 1000)); return r
         user_conf = conf; conf = conf if conf is not None else min(self.thr.values())
-        use_tiles = tiled is True or (tiled == "auto" and max(w, h) > 1.6 * tile)
-        if not use_tiles:
-            B, S, C, P = self._predict(img, conf, imgsz, crop)
-        else:
-            B, S, C, P = [], [], [], []
-            for (x1, y1, x2, y2) in tiles(w, h, tile, 0.2) + [(0, 0, w, h)]:
-                part = img[y1:y2, x1:x2]
-                b, s, c, p = self._predict(part, conf, tile if (x2 - x1) <= tile else imgsz, crop)
-                for bi, si, ci, pi in zip(b, s, c, p):
-                    edge = ((bi[0] < 2 and x1 > 0) or (bi[1] < 2 and y1 > 0) or
-                            (bi[2] > (x2 - x1) - 2 and x2 < w) or (bi[3] > (y2 - y1) - 2 and y2 < h))
-                    if edge and (x2 - x1) < w: continue
-                    B.append(bi + [x1, y1, x1, y1]); S.append(si); C.append(ci)
-                    P.append(None if pi is None else pi + [x1, y1])
-            keep = merge(B, S)
-            B = np.array([B[i] for i in keep]).reshape(-1, 4); S = np.array([S[i] for i in keep])
-            C = np.array([C[i] for i in keep]); P = [P[i] for i in keep]
+        subs = self.models_for(crop); small = [s for s in subs if not s["big"]]; big = [s for s in subs if s["big"]]
+        parts, use_tiles, k = [], False, 1.0
+        if small:
+            *r, use_tiles, k = self._raw(img, conf, imgsz, tiled, tile, small); parts.append(r)
+        if big:   # quả to (cà rốt): một lượt trên nguyên ảnh ở đúng cỡ lúc huấn luyện
+            parts.append(self._predict(img, conf, 640, big))
+        B = np.concatenate([p[0] for p in parts]).reshape(-1, 4); S = np.concatenate([p[1] for p in parts])
+        C = np.concatenate([p[2] for p in parts]).astype(int); P = [x for p in parts for x in p[3]]
+        src = np.concatenate([p[4] for p in parts]).astype(int)
+        B, S, C, P = self._dedup(B, S, C, P, src)
         infos = [self.relabel(parse_class(self.names[int(c)]), crop) for c in C]
         thr = lambda x: user_conf if user_conf is not None else self.thr.get(x["crop"], 0.25)
         keep = [i for i in range(len(S)) if S[i] >= thr(infos[i])]
@@ -137,8 +154,10 @@ class Detector:
             else:
                 d["area"] = round(d["w"] * d["h"] * 0.785, 1)
             dets.append(d)
-        return dict(width=w, height=h, detections=dets, tiled=bool(use_tiles), thresholds=(user_conf if user_conf is not None else self.thr),
+        out = dict(width=w, height=h, detections=dets, tiled=bool(use_tiles), thresholds=(user_conf if user_conf is not None else self.thr),
                     ms=round((time.time() - t0) * 1000), model=self.model_names() + (" + ripeness" if self.ripe is not None else ""))
+        if k != 1.0: out["upscaled"] = k
+        return out
 
     def pick_video_model(self, path, crop, imgsz=640, probes=4):
         """Video chỉ theo dõi bằng một model: theo loại quả đã chọn, hoặc model khoanh được nhiều quả hơn trên vài khung đầu."""
