@@ -67,7 +67,7 @@ export async function modelPage(page) {
       <div class="kpi"><span>Đếm đúng – ảnh ghép 4 củ</span><b>${pct(CAROT.four)}</b><small>30 ảnh ghép từ ảnh test, 120 củ</small></div>
       <div class="kpi"><span>Xếp đúng mức</span><b>${pct(CAROT.grade)}</b><small>đạt chuẩn / chưa đạt / hỏng, ảnh 1 củ</small></div>
     </div>
-    <p class="muted small">Bộ gốc khoanh từng vết thối, vết nứt (một củ có thể có 5 khung), nên đã đổi thành một khung bao nguyên củ, mức lấy theo lỗi nặng nhất. Chế độ tự động chỉ đếm ca cao, hồng, dâu; muốn đếm cà rốt thì chọn <b>Cà rốt</b> ở ô loại quả.</p></section>
+    <p class="muted small">Bộ gốc khoanh từng vết thối, vết nứt (một củ có thể có 5 khung), nên đã đổi thành một khung bao nguyên củ, mức lấy theo lỗi nặng nhất. Chế độ tự động chạy cả hai model rồi tự nhận ra ảnh cà rốt hay ảnh quả khác (hai model hay khoanh nhầm sang nhau); biết trước loại quả thì chọn hẳn loại đó để chính xác nhất.</p></section>
   <section class="panel mb-flow"><h3>Quy trình</h3>
     <ol>${STEPS.map(([t, s], i) => `<li><span class="mb-n">${i + 1}</span><b>${t}</b><small>${s}</small></li>`).join('')}</ol></section>
   <section class="dash-grid">

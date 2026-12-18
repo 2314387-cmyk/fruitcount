@@ -55,12 +55,25 @@ Củ hỏng nhận rất tốt. Củ đạt chuẩn yếu nhất: dễ lẫn v�
 
 ## Cách app chạy cà rốt
 - Cà rốt là quả to, ít quả mỗi ảnh: model phụ chạy **một lượt trên nguyên ảnh ở 640 px**, không phóng to, không cắt ô. Ca cao, hồng, dâu vẫn phóng to và cắt ô như cũ.
-- **Phải chọn "Cà rốt"** ở ô loại quả (lô trồng cà rốt thì app tự chọn). Chế độ **Tự động** chỉ chạy model chính (ca cao, hồng, dâu), giữ nguyên như trước khi thêm cà rốt. Lý do, đo trên máy chủ:
-  - Cho cả hai model chạy chung trên 28 ảnh cà rốt (20 ảnh đơn + 8 ảnh ghép): model chính khoanh nhầm thêm 40 khung "ca cao" (nền kim loại tối và chính củ cà rốt).
-  - Cho model cà rốt chạy trên 41 ảnh hồng, dâu, ca cao (ảnh vườn + ảnh test hồng): khoanh nhầm "cà rốt" ở 16 ảnh, vì model chỉ học ảnh cà rốt, chưa học ảnh không có cà rốt.
-  - Muốn có chế độ tự động cho cả 4 loại thì cần huấn luyện lại có thêm ảnh của loại quả khác làm ảnh nền (để model cà rốt học "không phải cà rốt").
+- Chế độ **Tự động nhận diện** chạy cả hai model rồi tự quyết định **cả ảnh là ảnh cà rốt hay ảnh quả khác**. Phải có bước này vì hai model hay khoanh nhầm sang nhau (đo trên máy chủ):
+  - Model chính chạy trên ảnh cà rốt: khoanh nhầm củ cà rốt thành "ca cao" hoặc "hồng", và khoanh cả những mảng nền kim loại tối (khung rất to). Trên 28 ảnh cà rốt nó tạo thêm 40 khung sai.
+  - Model cà rốt chạy trên 41 ảnh hồng, dâu, ca cao: khoanh nhầm "cà rốt" ở 16 ảnh, vì nó chỉ học ảnh cà rốt.
+- Cách quyết định (`Detector._arbitrate`), sau khi mỗi model đã lọc theo ngưỡng của mình:
+  1. Khung "cà rốt" chứa từ 3 quả nhỏ trở lên do model chính khoanh → đó là một chùm quả khác, bỏ khung cà rốt.
+  2. Khung cà rốt và khung của model chính đè lên cùng một vật → tin model cà rốt, trừ khi model chính tự tin hơn hẳn (hơn 0,35).
+  3. Cộng độ tự tin: tổng của các khung cà rốt còn lại so với tổng của các khung model chính còn lại (không tính khung khổng lồ chiếm hơn 20% ảnh mà độ tin dưới 0,7, thường là nền). Cà rốt lớn hơn **gấp đôi** → ảnh cà rốt, chỉ giữ khung cà rốt. Ngược lại → ảnh quả khác, giữ nguyên kết quả model chính (y như trước khi thêm cà rốt).
+- Video ở chế độ tự động: lấy 4 khung, mỗi khung bỏ phiếu theo đúng cách trên; quá nửa là cà rốt thì theo dõi bằng model cà rốt.
+- Kết quả chế độ tự động, đo trên máy chủ. Các con số trong quy tắc (0,35; gấp đôi; 20%) được chọn trên nhóm ảnh thứ nhất, rồi kiểm tra lại trên nhóm ảnh thứ hai chưa dùng đến:
+
+  | | Ảnh dùng để chọn quy tắc | Ảnh kiểm tra riêng (không dùng khi chọn) |
+  |---|---|---|
+  | Ảnh cà rốt: đếm đúng số củ | 30 ảnh, 60 củ: **100%** | 29 ảnh, 59 củ: **93,2%** (1 ảnh bị coi là ca cao, 1 ảnh ghép sót 1 củ) |
+  | Ảnh quả khác: giữ nguyên kết quả cũ, không thêm cà rốt | 41 ảnh vườn / test: **40/41** (sai 1 ảnh nhỏ 320 px dùng làm hình minh hoạ) | 40 ảnh hồng: **37/40** (3 ảnh hồng chín bị nhận là cà rốt) |
+
+  Biết trước loại quả thì nên chọn hẳn loại đó (lô trồng có ghi loại quả thì app tự chọn): khi chọn Cà rốt, đếm đúng 98,7%; khi chọn hồng, dâu, ca cao thì kết quả y như trước.
+- Hướng cải thiện: huấn luyện lại model cà rốt có thêm ảnh hồng, dâu, ca cao làm ảnh nền (để nó học "không phải cà rốt"), khi đó chế độ tự động sẽ chắc hơn.
 - Khi chọn một loại quả mà có hai model cùng chạy, app bỏ khung trùng giữa hai model (IoU > 0,5 hoặc khung này nằm gọn trong khung kia > 60%), giữ khung tự tin hơn.
-- Video: chọn model theo loại quả đã chọn.
+- Chọn hẳn một loại quả thì chỉ chạy model của loại đó.
 
 ## Giới hạn
 - Toàn bộ ảnh học là **một củ trên nền tối** sau thu hoạch. Chưa thử với đống cà rốt chồng lên nhau hay cà rốt còn đất. Ảnh ghép 4 củ chỉ là phép thử gần đúng cho trường hợp nhiều củ.

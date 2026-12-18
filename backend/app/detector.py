@@ -71,10 +71,27 @@ class Detector:
         return [dict(id=i, name=n, **parse_class(n)) for i, n in self.names.items()]
 
     def models_for(self, crop):
-        """Chọn loại quả → model có loại đó. Tự động → chỉ model chính: model cà rốt chỉ học ảnh cà rốt,
-        thử trên 41 ảnh hồng/dâu/ca cao thì khoanh nhầm 16 ảnh; model chính cũng khoanh nhầm cà rốt thành ca cao."""
-        if crop: return [s for s in self.subs if crop in s["crops"]] or self.subs
-        return [s for s in self.subs if not s["big"]] or self.subs
+        hit = [s for s in self.subs if crop and crop in s["crops"]]
+        return hit or self.subs
+
+    @staticmethod
+    def _arbitrate(B, S, isbig, area):
+        """Chế độ tự động khi có model quả to (cà rốt): hai model hay khoanh nhầm sang nhau (model chính gọi
+        củ cà rốt là ca cao/hồng và khoanh nền tối; model cà rốt gọi quả hồng, dâu là cà rốt), nên quyết định
+        cả ảnh là ảnh cà rốt hay ảnh quả khác. Trả về chỉ số các khung được giữ."""
+        B = np.asarray(B, float).reshape(-1, 4); S = np.asarray(S, float); isbig = np.asarray(isbig, bool)
+        ci, mi = np.where(isbig)[0], np.where(~isbig)[0]
+        if not len(ci) or not len(mi): return np.arange(len(S))
+        ar = (B[:, 2] - B[:, 0]) * (B[:, 3] - B[:, 1]); ov = ios_matrix(B[mi], B[ci]) > 0.5   # [khung chính, khung cà rốt]
+        keepc, lost = [], np.zeros(len(mi), bool)
+        for j, c in enumerate(ci):
+            K = ov[:, j]
+            if (K & (ar[mi] < 0.25 * ar[c])).sum() >= 3: continue        # "củ" chứa ≥3 quả nhỏ → là chùm quả khác
+            if K.any() and S[mi][K].max() > S[c] + 0.35: continue        # model chính chắc chắn hơn hẳn
+            keepc.append(c); lost |= K                                    # cùng một vật: tin model chuyên cà rốt
+        if not keepc: return mi
+        blob = (ar[mi] > 0.2 * area) & (S[mi] < 0.7)                      # khung khổng lồ, kém tự tin: nền
+        return np.array(keepc) if S[keepc].sum() > 2 * S[mi][~lost & ~blob].sum() else mi
 
     def model_names(self):
         return ", ".join(os.path.basename(s["path"]) for s in self.subs)
@@ -135,10 +152,15 @@ class Detector:
         B = np.concatenate([p[0] for p in parts]).reshape(-1, 4); S = np.concatenate([p[1] for p in parts])
         C = np.concatenate([p[2] for p in parts]).astype(int); P = [x for p in parts for x in p[3]]
         src = np.concatenate([p[4] for p in parts]).astype(int)
-        B, S, C, P = self._dedup(B, S, C, P, src)
+        mixed = crop is None and big and small
+        if not mixed: B, S, C, P = self._dedup(B, S, C, P, src)
         infos = [self.relabel(parse_class(self.names[int(c)]), crop) for c in C]
         thr = lambda x: user_conf if user_conf is not None else self.thr.get(x["crop"], 0.25)
         keep = [i for i in range(len(S)) if S[i] >= thr(infos[i])]
+        if mixed:
+            bigoff = {s["off"] for s in big}
+            keep = [keep[i] for i in self._arbitrate([B[i] for i in keep], [S[i] for i in keep], [src[i] in bigoff for i in keep], w * h)]
+            keep.sort()
         B, S, C, P, infos = [B[i] for i in keep], [S[i] for i in keep], [C[i] for i in keep], [P[i] for i in keep], [infos[i] for i in keep]
         infos = self.rescore(img, B, infos)
         dets = []
@@ -170,6 +192,18 @@ class Detector:
             if ok: frames.append(f)
         cap.release()
         if not frames: return subs[0]
+        big = [s for s in subs if s["big"]]; small = [s for s in subs if not s["big"]]
+        if crop is None and big and small:   # giống ảnh: mỗi khung thử bỏ phiếu "cà rốt" hay "quả khác"
+            votes = 0
+            for f in frames:
+                B, S, C, P, src = self._predict(f, 0.1, imgsz, small + big)
+                ok = np.array([S[i] >= self.thr.get(parse_class(self.names[int(C[i])])["crop"], 0.25) for i in range(len(S))], bool)
+                bigoff = {s["off"] for s in big}; idx = np.where(ok)[0]
+                kept = self._arbitrate(B[idx], S[idx], [src[i] in bigoff for i in idx], f.shape[0] * f.shape[1])
+                votes += bool(len(kept)) and all(src[idx[i]] in bigoff for i in kept)
+            if votes * 2 > len(frames): return big[0]
+            subs = small
+            if len(subs) == 1: return subs[0]
         def score(s):
             t = 0.0
             for r in s["model"].predict(frames, conf=0.1, imgsz=imgsz, verbose=False):

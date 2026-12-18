@@ -100,8 +100,7 @@ export async function analyze(page, q) {
         <select id="plot"><option value="">Không gắn lô</option>${plotOpts}</select>
         ${S.plots.length ? '' : '<small><a href="#/farms">Tạo vườn và lô</a></small>'}</div>
       <div class="field"><label for="cropSel">Loại quả trong ảnh</label>
-        <select id="cropSel"><option value="auto">Tự động (ca cao, hồng, dâu)</option>${Object.entries(CROPS).map(([k, v]) => `<option value="${k}" ${Q.last.crop === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
-        <small class="muted">Cà rốt: chọn <b>Cà rốt</b> ở đây (chế độ tự động không đếm cà rốt).</small></div>
+        <select id="cropSel"><option value="auto">Tự động nhận diện (cả 4 loại)</option>${Object.entries(CROPS).map(([k, v]) => `<option value="${k}" ${Q.last.crop === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
       <div class="field"><label for="trees">Số cây trong mỗi ảnh / video</label><input type="number" id="trees" min="1" value="${Q.last.trees || 1}"></div>
       <label class="check"><input type="checkbox" id="autosave" ${st.autosave !== false ? 'checked' : ''}> Tự lưu vào lịch sử sau khi phân tích</label>
       <details class="adv" ${q.get('adv') ? 'open' : ''}><summary>Tuỳ chỉnh nâng cao</summary>
