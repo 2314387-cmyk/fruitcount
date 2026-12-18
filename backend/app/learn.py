@@ -1,4 +1,4 @@
-import os, json, time, shutil, threading
+import os, json, time, shutil, threading, glob
 import numpy as np, cv2
 from .classes import parse_class
 
@@ -82,6 +82,25 @@ def add_sample(sid, img_bytes, labels, det):
     return dict(count=len(samples()), boxes=boxes, skipped=len(labels) - len(used), extra=extra)
 
 
+def _replay(sroot, part):
+    """Ảnh cũ của model phụ (extra/<tên>/replay/<part>/images|labels): trộn vào khi học thêm (train) và để kiểm tra không tệ đi (gold)."""
+    d = os.path.join(sroot, "replay", part)
+    out = []
+    for im in sorted(glob.glob(os.path.join(d, "images", "*.jpg"))):
+        lb = os.path.join(d, "labels", os.path.splitext(os.path.basename(im))[0] + ".txt")
+        if os.path.exists(lb): out.append((im, lb))
+    return out
+
+
+def _gold_err(detector, pairs, crop):
+    if not pairs: return None
+    gt = pr = err = 0
+    for im, lb in pairs:
+        g = sum(1 for l in open(lb) if l.strip()); p = len(detector.image(cv2.imread(im), crop=crop)["detections"])
+        gt += g; pr += p; err += abs(p - g)
+    return round(err / max(gt, 1), 4)
+
+
 def count_error(detector, ids, lbl=LBL, crop=None):
     gt = pr = err = 0
     for sid in ids:
@@ -116,7 +135,8 @@ def status():
     return dict(samples=len(ids), ids=ids, **STATE, last=(m["history"][-1] if m["history"] else None))
 
 
-def train(get_det, set_det, epochs=15, dry=False, only=None):
+def train(get_det, set_det, epochs=15, dry=False, only=None, target=None):
+    """target: None = model chính + model phụ; 'main' = chỉ model chính; tên loại quả (vd. 'carot') = chỉ model phụ của loại đó."""
     if STATE["training"]:
         raise RuntimeError("Đang huấn luyện.")
     ids = [i for i in samples() if (only is None or i.startswith(only))]
@@ -129,50 +149,66 @@ def train(get_det, set_det, epochs=15, dry=False, only=None):
         try:
             from ultralytics import YOLO
             from .detector import Detector
-            old = get_det(); before = count_error(old, ids); before["gold"] = gold_error(old)
-            yaml = os.path.join(ROOT, "data.yaml")
-            names = old.main_names
-            open(yaml, "w", encoding="utf-8").write(
-                f"path: {ROOT.replace(os.sep, '/')}\ntrain: images\nval: images\nnames:\n" + "".join(f"  {i}: {n}\n" for i, n in sorted(names.items())))
-            STATE["stage"] = "Đang học từ ảnh đã sửa"
-            model = YOLO(old.path)
-            model.add_callback("on_train_epoch_end", lambda tr: STATE.update(epoch=tr.epoch + 1))
-            model.train(data=yaml, epochs=epochs, imgsz=640, batch=4, device="cpu", workers=0, lr0=0.001, lrf=0.5,
-                        freeze=10, warmup_epochs=0, mosaic=0.0, close_mosaic=0, plots=False, verbose=False, amp=False,
-                        project=os.path.join(ROOT, "runs"), name="hoc_them", exist_ok=True, patience=0, val=False, save=True)
-            new_path = os.path.join(ROOT, "runs", "hoc_them", "weights", "last.pt")
-            STATE["stage"] = "So sánh model mới với model cũ"
-            new = Detector(new_path); new.thr = dict(old.thr); after = count_error(new, ids); after["gold"] = gold_error(new)
-            gold_ok = before["gold"] is None or after["gold"] is None or after["gold"] <= before["gold"] + 0.02
-            swapped = after["error"] < before["error"] and gold_ok and not dry
-            if swapped:
-                wdir = os.path.dirname(old.path); stamp = time.strftime("%Y%m%d_%H%M%S")
-                shutil.copy(old.path, os.path.join(wdir, f"best_truoc_hoc_them_{stamp}.pt"))
-                shutil.copy(new_path, old.path)
-                fresh = Detector(old.path); set_det(fresh)
+            before = after = None; swapped = False
+            if target in (None, "", "all", "main"):
+                old = get_det(); before = count_error(old, ids); before["gold"] = gold_error(old)
+                yaml = os.path.join(ROOT, "data.yaml")
+                names = old.main_names
+                open(yaml, "w", encoding="utf-8").write(
+                    f"path: {ROOT.replace(os.sep, '/')}\ntrain: images\nval: images\nnames:\n" + "".join(f"  {i}: {n}\n" for i, n in sorted(names.items())))
+                STATE["stage"] = "Đang học từ ảnh đã sửa"
+                model = YOLO(old.path)
+                model.add_callback("on_train_epoch_end", lambda tr: STATE.update(epoch=tr.epoch + 1))
+                model.train(data=yaml, epochs=epochs, imgsz=640, batch=4, device="cpu", workers=0, lr0=0.001, lrf=0.5,
+                            freeze=10, warmup_epochs=0, mosaic=0.0, close_mosaic=0, plots=False, verbose=False, amp=False,
+                            project=os.path.join(ROOT, "runs"), name="hoc_them", exist_ok=True, patience=0, val=False, save=True)
+                new_path = os.path.join(ROOT, "runs", "hoc_them", "weights", "last.pt")
+                STATE["stage"] = "So sánh model mới với model cũ"
+                new = Detector(new_path); new.thr = dict(old.thr); after = count_error(new, ids); after["gold"] = gold_error(new)
+                gold_ok = before["gold"] is None or after["gold"] is None or after["gold"] <= before["gold"] + 0.02
+                swapped = after["error"] < before["error"] and gold_ok and not dry
+                if swapped:
+                    wdir = os.path.dirname(old.path); stamp = time.strftime("%Y%m%d_%H%M%S")
+                    shutil.copy(old.path, os.path.join(wdir, f"best_truoc_hoc_them_{stamp}.pt"))
+                    shutil.copy(new_path, old.path)
+                    fresh = Detector(old.path); set_det(fresh)
             extra = {}
             for k in range(1, len(get_det().subs)):
                 cur = get_det(); sub = cur.subs[k]; name = os.path.basename(sub["path"]); crop = sorted(sub["crops"])[0]
+                if target == "main" or (target not in (None, "", "all") and target not in sub["crops"]): continue
                 ldir = os.path.join(sub_dir(sub), "labels")
                 sids = [i for i in ids if os.path.exists(os.path.join(ldir, i + ".txt"))]
                 if sum(1 for i in sids if open(os.path.join(ldir, i + ".txt")).read().strip()) < 3: continue   # cần ≥3 ảnh có quả loại này
-                STATE.update(stage=f"Đang học: {name}", epoch=0)
+                STATE.update(stage=f"Đo model {name} hiện tại", epoch=0)
                 b = count_error(cur, sids, ldir, crop)
                 sroot = sub_dir(sub); ylm = os.path.join(sroot, "data.yaml")
+                gold = _replay(sroot, "gold"); bg = _gold_err(cur, gold, crop)
+                STATE.update(stage=f"Đang học: {name}", epoch=0)
                 # ultralytics tìm nhãn theo đường dẫn ảnh (images → labels), nên dựng thư mục riêng có images/labels
                 di, dl = os.path.join(sroot, "ds", "images"), os.path.join(sroot, "ds", "labels")
                 shutil.rmtree(os.path.join(sroot, "ds"), ignore_errors=True); os.makedirs(di); os.makedirs(dl)
-                for i in sids: shutil.copy(os.path.join(IMG, i + ".jpg"), di); shutil.copy(os.path.join(ldir, i + ".txt"), dl)
+                pos = [i for i in sids if open(os.path.join(ldir, i + ".txt")).read().strip()]
+                neg = [i for i in sids if i not in pos][:len(pos)]               # ảnh không có loại quả này: tối đa bằng số ảnh có
+                rep_n = max(1, round(40 / max(1, len(pos))))                       # nhân bản ảnh bạn sửa cho đủ nặng ký
+                for i in pos:
+                    for r in range(rep_n):
+                        shutil.copy(os.path.join(IMG, i + ".jpg"), os.path.join(di, f"{i}_{r}.jpg")); shutil.copy(os.path.join(ldir, i + ".txt"), os.path.join(dl, f"{i}_{r}.txt"))
+                for i in neg: shutil.copy(os.path.join(IMG, i + ".jpg"), di); shutil.copy(os.path.join(ldir, i + ".txt"), dl)
+                for im, lb in _replay(sroot, "train"):                            # trộn dữ liệu cũ để model không quên
+                    shutil.copy(im, di); shutil.copy(lb, dl)
                 open(ylm, "w", encoding="utf-8").write(f"path: {os.path.join(sroot, 'ds').replace(os.sep, '/')}\ntrain: images\nval: images\nnames:\n"
                                                        + "".join(f"  {i}: {n}\n" for i, n in sorted(sub["names"].items())))
                 mdl = YOLO(sub["path"]); mdl.add_callback("on_train_epoch_end", lambda t: STATE.update(epoch=t.epoch + 1))
-                mdl.train(data=ylm, epochs=epochs, imgsz=640, batch=4, device="cpu", workers=0, lr0=0.001, lrf=0.5, freeze=10, warmup_epochs=0,
+                ep2 = min(epochs, 8); STATE.update(epochs=ep2)
+                mdl.train(data=ylm, epochs=ep2, imgsz=640, batch=8, device="cpu", workers=0, lr0=0.001, lrf=0.5, freeze=10, warmup_epochs=0,
                           mosaic=0.0, close_mosaic=0, plots=False, verbose=False, amp=False, project=os.path.join(sroot, "runs"), name="hoc_them",
                           exist_ok=True, patience=0, val=False, save=True)
                 npath = os.path.join(sroot, "runs", "hoc_them", "weights", "last.pt"); bak = sub["path"] + ".tam"
                 shutil.copy(sub["path"], bak); shutil.copy(npath, sub["path"])
+                STATE.update(stage=f"So sánh {name} mới với bản cũ")
                 trial = Detector(cur.path); trial.thr = dict(cur.thr); a2 = count_error(trial, sids, ldir, crop)
-                ok = a2["error"] < b["error"] and not dry
+                ag = _gold_err(trial, gold, crop); b["gold"], a2["gold"] = bg, ag
+                ok = a2["error"] < b["error"] and (bg is None or ag <= bg + 0.03) and not dry   # tốt hơn trên ảnh bạn sửa, không tệ đi trên ảnh cũ
                 if ok:
                     old_dir = os.path.join(os.path.dirname(os.path.dirname(sub["path"])), "extra_cu"); os.makedirs(old_dir, exist_ok=True)   # không để trong extra/ (sẽ bị nạp thành model)
                     shutil.copy(bak, os.path.join(old_dir, name.replace(".pt", f"_truoc_hoc_them_{time.strftime('%Y%m%d_%H%M%S')}.pt"))); set_det(trial)
@@ -180,6 +216,8 @@ def train(get_det, set_det, epochs=15, dry=False, only=None):
                     shutil.copy(bak, sub["path"])
                 os.remove(bak)
                 extra[name] = dict(samples=len(sids), before=b, after=a2, swapped=ok)
+            if target not in (None, "", "all", "main") and not extra:
+                raise RuntimeError("Cần ít nhất 3 ảnh đã sửa có loại quả này (chọn đúng loại quả trong ô khi sửa) để học thêm.")
             rec = dict(when=time.strftime("%Y-%m-%dT%H:%M:%S"), samples=len(ids), epochs=epochs,
                                      before=before, after=after, swapped=swapped, seconds=round(time.time() - t0), extra=extra)
             if dry:

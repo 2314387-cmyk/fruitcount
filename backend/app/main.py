@@ -147,12 +147,12 @@ def learn_status():
 
 
 @app.post("/api/learn/train")
-def learn_train(epochs: int = Form(15), dry: int = Form(0), only: str = Form("")):
+def learn_train(epochs: int = Form(15), dry: int = Form(0), only: str = Form(""), target: str = Form("")):
     def set_det(d):
         global _det
         _det = d
     try:
-        return _learn.train(det, set_det, epochs=max(1 if dry else 3, min(60, epochs)), dry=bool(dry), only=only or None)
+        return _learn.train(det, set_det, epochs=max(1 if dry else 3, min(60, epochs)), dry=bool(dry), only=only or None, target=target or None)
     except RuntimeError as e:
         raise HTTPException(409, str(e))
 

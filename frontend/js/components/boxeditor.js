@@ -52,7 +52,7 @@ export function boxEditor(root, a, { onChange } = {}) {
   const snap = () => { hist.push(items.map((d) => ({ ...d, box: [...d.box], ...(d.poly ? { poly: d.poly.map((q) => [...q]) } : {}) }))); if (hist.length > 60) hist.shift(); };
   const hint = () => {
     $('.be-hint').innerHTML = path ? `Đang vẽ viền: <b>${path.length} điểm</b> · bấm lại điểm đầu, nhấp đúp hoặc <kbd>Enter</kbd> để xong · <kbd>Backspace</kbd> bỏ điểm cuối · <kbd>Esc</kbd> huỷ`
-      : tool === 'poly' ? '<b>Viền:</b> giữ chuột kéo một vòng quanh quả rồi thả, hoặc bấm từng điểm quanh quả. Chọn khung rồi kéo các chấm trắng để chỉnh. Phóng to bằng <kbd>+</kbd> / Ctrl+cuộn; giữ <kbd>Space</kbd> + kéo để di chuyển ảnh.'
+      : tool === 'poly' ? '<b>Viền:</b> giữ chuột kéo một vòng quanh quả rồi thả, hoặc bấm từng điểm quanh quả. Chọn khung rồi kéo các chấm trắng để chỉnh. AI nhận nhầm loại quả: bỏ chọn khung (<kbd>Esc</kbd>) rồi đổi ô loại quả là đổi cả ảnh. Giữ <kbd>Space</kbd> + kéo để di chuyển ảnh khi phóng to.'
       : '<b>Khung:</b> kéo chuột để vẽ khung. Chọn khung rồi kéo 4 góc để chỉnh, kéo giữa khung để dời.';
   };
   const refresh = () => {
@@ -174,7 +174,12 @@ export function boxEditor(root, a, { onChange } = {}) {
   const pickRip = (r) => { setRip(r); const d = items.find((x) => x.id === sel); if (d && d.ripeness !== r) { snap(); d.ripeness = r; changed = true; } refresh(); };
   $('.be-rip').onclick = (e) => { const b = e.target.closest('[data-r]'); if (b) pickRip(b.dataset.r); };
   $('.be-tool').onclick = (e) => { const b = e.target.closest('[data-t]'); if (b) setTool(b.dataset.t); };
-  $('.be-crop').onchange = () => { const d = items.find((x) => x.id === sel); if (d) { snap(); d.crop = $('.be-crop').value; changed = true; } refresh(); };
+  $('.be-crop').onchange = () => {   // chọn 1 khung → đổi khung đó; không chọn khung nào → đổi cả ảnh (AI nhận nhầm loại quả)
+    const c = $('.be-crop').value, d = items.find((x) => x.id === sel);
+    const todo = d ? [d] : items.filter((x) => x.crop !== c);
+    if (todo.length) { snap(); todo.forEach((x) => { x.crop = c; }); changed = true; }
+    refresh();
+  };
   const del = () => { if (sel == null) return; snap(); items = items.filter((d) => d.id !== sel); sel = null; changed = true; refresh(); };
   const undo = () => { if (path) { path = null; return refresh(); } if (!hist.length) return; items = hist.pop(); sel = null; changed = true; refresh(); };
   $('.be-del').onclick = del; $('.be-undo').onclick = undo;
