@@ -3,7 +3,17 @@ import { color } from './glyph.js';
 
 export const fruitLabel = (d) => `${CROPS[d.crop] || d.crop} · ${ripeName(d.crop, d.ripeness)}${d.stage ? ` (giai đoạn ${d.stage})` : ''}`;
 
+// Giữ Space (hoặc Alt / nút giữa chuột) + kéo để di chuyển ảnh khi đang sửa khung
+let spaceDown = false;
+addEventListener('keydown', (e) => {
+  if (e.code !== 'Space' || e.target?.closest?.('input, textarea, select, button, [contenteditable]')) return;
+  if (!document.querySelector('.viewer.editing')) return;
+  e.preventDefault(); if (!spaceDown) { spaceDown = true; document.body.classList.add('v-space'); }
+});
+addEventListener('keyup', (e) => { if (e.code === 'Space') { spaceDown = false; document.body.classList.remove('v-space'); } });
+
 export class Viewer {
+  static get space() { return spaceDown; }
   constructor(root, { onHover } = {}) {
     this.root = root; this.onHover = onHover;
     root.classList.add('viewer');
@@ -16,9 +26,9 @@ export class Viewer {
     this.tools.addEventListener('click', (e) => { const b = e.target.closest('[data-z]'); if (!b) return; const r = root.getBoundingClientRect(), c = [r.width / 2, r.height / 2];
       ({ in: () => this.zoomAt(this.z * 1.6, ...c), out: () => this.zoomAt(this.z / 1.6, ...c), fit: () => this.zoomAt(1, ...c), full: () => this.fullscreen() })[b.dataset.z](); });
     root.addEventListener('wheel', (e) => { if (this.kind !== 'image' || (!e.ctrlKey && this.z === 1)) return; e.preventDefault(); const r = root.getBoundingClientRect(); this.zoomAt(this.z * (e.deltaY < 0 ? 1.25 : 0.8), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
-    this.canvas.addEventListener('dblclick', (e) => { const r = root.getBoundingClientRect(); this.zoomAt(this.z >= 4 ? 1 : this.z * 2, e.clientX - r.left, e.clientY - r.top); });
+    this.canvas.addEventListener('dblclick', (e) => { if (this.noDblZoom?.()) return; const r = root.getBoundingClientRect(); this.zoomAt(this.z >= 4 ? 1 : this.z * 2, e.clientX - r.left, e.clientY - r.top); });
     let drag = null;
-    this.canvas.addEventListener('pointerdown', (e) => { if (this.z === 1 || this.editing) return; drag = { x: e.clientX, y: e.clientY, tx: this.tx, ty: this.ty, moved: false }; this.canvas.setPointerCapture(e.pointerId); });
+    this.canvas.addEventListener('pointerdown', (e) => { if (this.z === 1 || (this.editing && !(e.button === 1 || e.altKey || spaceDown))) return; if (e.button === 1) e.preventDefault(); drag = { x: e.clientX, y: e.clientY, tx: this.tx, ty: this.ty, moved: false }; this.canvas.setPointerCapture(e.pointerId); });
     this.canvas.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true; this.tx = drag.tx + dx; this.ty = drag.ty + dy; this.applyT(); });
     this.canvas.addEventListener('pointerup', () => { drag = null; });
     document.addEventListener('fullscreenchange', () => { root.classList.toggle('is-full', document.fullscreenElement === root); this.zoomAt(1, 0, 0); });
@@ -41,7 +51,7 @@ export class Viewer {
       this.tx = Math.min(0, Math.max(w - w * this.z, this.tx)); this.ty = Math.min(0, Math.max(h - h * this.z, this.ty)); }
     this.stage.style.transform = this.z === 1 ? '' : `translate(${this.tx}px,${this.ty}px) scale(${this.z})`;
     this.root.classList.toggle('zoomed', this.z > 1);
-    this.ztag.hidden = this.z === 1; this.ztag.textContent = `${Math.round(this.z * 100)}% · kéo để di chuyển, nhấp đúp để phóng thêm`;
+    this.ztag.hidden = this.z === 1; this.ztag.textContent = `${Math.round(this.z * 100)}% · ${this.editing ? 'giữ Space + kéo để di chuyển ảnh' : 'kéo để di chuyển, nhấp đúp để phóng thêm'}`;
   }
   fullscreen() { if (document.fullscreenElement) document.exitFullscreen(); else this.root.requestFullscreen?.().catch(() => {}); }
   load(src, kind) {

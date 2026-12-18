@@ -63,7 +63,8 @@ export function initLearn(box) {
     $l('#lnRes').innerHTML = s.error ? `<p class="form-error">${esc(s.error)}</p>`
       : last && !s.training ? `<p class="ln-msg ${last.swapped ? 'ok' : ''}">${last.swapped
         ? `Model mới đếm đúng hơn trên ${last.samples} ảnh đã sửa (sai số ${P(last.before.error)} → ${P(last.after.error)}) và đã được đưa vào dùng.`
-        : `Model mới chưa tốt hơn (sai số ${P(last.before.error)} → ${P(last.after.error)}), vẫn giữ model cũ. Sửa thêm vài ảnh rồi thử lại.`}</p>` : '';
+        : `Model mới chưa tốt hơn (sai số ${P(last.before.error)} → ${P(last.after.error)}), vẫn giữ model cũ. Sửa thêm vài ảnh rồi thử lại.`}</p>`
+        + Object.entries(last.extra || {}).map(([m, r]) => `<p class="ln-msg ${r.swapped ? 'ok' : ''}">${esc(m)} (${r.samples} ảnh): sai số ${P(r.before.error)} → ${P(r.after.error)} · ${r.swapped ? 'đã dùng model mới' : 'giữ model cũ'}.</p>`).join('') : '';
     if (Array.isArray(s.ids) && !s.training) resend(s.ids);
   }
   $l('#lnTrain').onclick = async () => { try { await api.learnTrain(12); toast('Bắt đầu học thêm. Trong lúc học, phân tích sẽ chậm hơn.', 'ok', 6000); refresh(); } catch (e) { toast(e.message, 'err'); } };

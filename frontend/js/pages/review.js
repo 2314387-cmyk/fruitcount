@@ -39,7 +39,7 @@ export async function review(page, q) {
     $('#rvMain').innerHTML = `<div class="rv-head"><div class="rv-title"><h3 title="${esc(a.fileName)}">${esc(shortName(a.fileName, 46))}</h3><small>${esc(S.plotById[a.plotId]?.name || 'Chưa gắn lô')} · ${d(a.takenAt || a.createdAt)}</small></div>
         <div class="rv-cnt"><div><span>AI đếm</span><b>${num(a.total)}</b></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg><div class="now"><span>Sau khi sửa</span><b id="rvNow">${num(a.total)}</b></div></div></div>
       <div id="rvEd"></div>
-      <div class="rv-foot"><span class="rv-keys"><kbd>Kéo chuột</kbd> vẽ khung <kbd>Bấm khung</kbd> chọn <kbd>Del</kbd> xoá <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> độ chín <kbd>Ctrl Z</kbd> hoàn tác <kbd>Ctrl Enter</kbd> lưu</span>
+      <div class="rv-foot"><span class="rv-keys"><kbd>Kéo vòng quanh quả</kbd> vẽ viền <kbd>V</kbd>/<kbd>K</kbd> viền / khung <kbd>Bấm khung</kbd> chọn, kéo chấm trắng để chỉnh <kbd>Del</kbd> xoá <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> mức <kbd>Ctrl Z</kbd> hoàn tác <kbd>Space</kbd>+kéo dời ảnh <kbd>Ctrl Enter</kbd> lưu</span>
         <span class="grow"></span><a class="btn ghost small" href="#/analysis/${a.id}">Mở chi tiết</a><button class="btn ghost" id="rvSkip">Bỏ qua</button><button class="btn primary" id="rvSave">Lưu &amp; ảnh tiếp</button></div>`;
     ed = boxEditor($('#rvEd'), a, { onChange: (sum, n) => { const el = $('#rvNow'); if (el) { el.textContent = num(n); el.parentElement.classList.toggle('diff', n !== a.total); } } });
     $('#rvSave').onclick = save; $('#rvSkip').onclick = () => next(true);

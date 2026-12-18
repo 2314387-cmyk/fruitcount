@@ -413,3 +413,9 @@ dialog.cam-dlg::backdrop{background:rgba(6,14,10,.72); -webkit-backdrop-filter:b
 .ripe-guide{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
 .mh-art.four svg,.mh-art.four .fruit-photo,.mh-art.four .fruit-photo:nth-child(2){width:23%; max-width:116px}
 .mb-carot{margin-bottom:1rem}.mb-carot .kpis{margin:.4rem 0 .6rem}.mb-carot h3 .mb-dot{display:inline-block; margin-right:.4rem}
+/* Trình sửa khung: vẽ viền / khung */
+.viewer.editing canvas{cursor:crosshair}
+body.v-space .viewer.editing canvas{cursor:grab}
+.edit-bar .be-tool button i.be-ic{width:auto; height:auto; border-radius:0; display:inline; background:none; font-style:normal; margin-right:.3rem; opacity:.85}
+.be-hint{margin:.45rem .2rem 0; line-height:1.5}
+.be-hint kbd{font-size:.78em}

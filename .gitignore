@@ -11,3 +11,5 @@ backend/weights/*_lan1.*
 frontend/img/fruits/
 backend/learn/
 backend/weights/best_truoc_*
+backend/weights/extra_cu/
+backend/weights/extra/*.tam

@@ -134,7 +134,7 @@ from . import learn as _learn
 async def learn_sample(file: UploadFile = File(...), labels: str = Form("[]"), sid: str = Form("")):
     data = await file.read()
     try:
-        return _learn.add_sample(sid or uuid.uuid4().hex[:12], data, json.loads(labels), det().main_names)
+        return _learn.add_sample(sid or uuid.uuid4().hex[:12], data, json.loads(labels), det())
     except ValueError as e:
         raise HTTPException(400, str(e))
 

@@ -259,7 +259,7 @@ export async function analyze(page, q) {
       <div class="rv-cnt"><div><span>AI đếm</span><b>${num(a.total)}</b></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg><div class="now"><span>Sau khi sửa</span><b class="ed-now">${num(a.total)}</b></div></div>
       <button type="button" class="btn ghost small" data-x>Huỷ</button><button type="button" class="btn primary small" data-s>Lưu</button></div>
       <div class="ed-body"></div>
-      <p class="ed-keys"><kbd>Bấm khung</kbd> chọn · <kbd>×</kbd> hoặc <kbd>Del</kbd> hoặc <kbd>chuột phải</kbd> xoá quả đếm dư · <kbd>Kéo chuột</kbd> vẽ quả bị sót · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> độ chín · <kbd>Ctrl Z</kbd> hoàn tác</p>`;
+      <p class="ed-keys"><kbd>Bấm khung</kbd> chọn · <kbd>×</kbd> hoặc <kbd>Del</kbd> hoặc <kbd>chuột phải</kbd> xoá quả đếm dư · <kbd>Kéo vòng quanh quả</kbd> vẽ viền quả bị sót (<kbd>K</kbd> để vẽ khung chữ nhật) · kéo chấm trắng để chỉnh · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> mức · <kbd>Ctrl Z</kbd> hoàn tác · <kbd>Space</kbd>+kéo dời ảnh khi phóng to</p>`;
     document.body.append(dlg); dlg.showModal();
     const ed = boxEditor(dlg.querySelector('.ed-body'), a, { onChange: (sum, n) => { const b = dlg.querySelector('.ed-now'); b.textContent = num(n); b.parentElement.classList.toggle('diff', n !== a.total); } });
     dlg.querySelector('[data-x]').onclick = () => dlg.close();
