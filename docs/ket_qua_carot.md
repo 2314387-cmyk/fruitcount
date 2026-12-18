@@ -1,4 +1,4 @@
-# Kết quả huấn luyện cà rốt — YOLO11s, 3 lớp (18/12/2026)
+# Kết quả huấn luyện cà rốt — model phụ 3 lớp (18–19/12/2026)
 
 Cà rốt dùng một **model phụ** (`backend/weights/extra/carot.pt`), chạy song song với model chính `best.pt`. Model chính không phải huấn luyện lại.
 
@@ -79,7 +79,7 @@ Củ hỏng nhận rất tốt. Củ đạt chuẩn yếu nhất: dễ lẫn v�
 - Toàn bộ ảnh học là **một củ trên nền tối** sau thu hoạch. Chưa thử với đống cà rốt chồng lên nhau hay cà rốt còn đất. Ảnh ghép 4 củ chỉ là phép thử gần đúng cho trường hợp nhiều củ.
 - Tập test cùng nguồn với tập train (cùng nền, cùng cách chụp), nên số đo trên ảnh ngoài thực tế sẽ thấp hơn.
 
-## Lần 3 (19/12/2026): thêm ảnh ghép nhiều củ — model đang dùng
+## Lần 3 (19/12/2026): thêm ảnh ghép nhiều củ
 Thử trên ảnh thật lấy từ mạng (bó 4 củ, 3 củ nằm chéo), model lần 2 khoanh **1 khung cho cả bó** hoặc không thấy củ nằm chéo. Lý do: mọi ảnh học đều là 1 củ nằm ngang trên nền kim loại tối.
 
 **Dữ liệu `carot_ghep_v5.zip`** (tạo bằng `colab/cong_cu/tao_du_lieu_ghep_carot.py`):
@@ -119,3 +119,28 @@ mAP50 trên tập test mới (có ảnh nhiều củ) 0,769: đạt chuẩn 0,60
 - Kết luận: chế độ tự động giờ gần như không nhận nhầm quả khác thành cà rốt, nhưng đôi khi bỏ lỡ cả ảnh cà rốt. Biết trước là cà rốt thì chọn Cà rốt để đếm chính xác nhất.
 
 **Cần nói rõ khi báo cáo:** ảnh ghép của tập test do cùng một chương trình tạo ra, nên con số 96,8% cao hơn thực tế. Trên 2 ảnh thật, model mới đúng 1 ảnh, ảnh bó 4 củ còn sai. Muốn chắc chắn hơn cần chụp và gán nhãn ảnh thật nhiều củ (bó, đống, củ còn đất); trình sửa khung giờ đã vẽ được viền sát từng củ để làm việc này. Model lần 2 được giữ ở `backend/weights/extra_cu/carot_v2_khung_nguyen_cu.pt` để quay lại khi cần.
+
+## Lần 4 (19/12/2026, chạy qua đêm): YOLO11m — model đang dùng
+Cùng dữ liệu `carot_ghep_v5.zip`, đổi sang model lớn hơn **YOLO11m** (khởi tạo từ COCO), 80 epoch (dừng sớm sau 20 epoch không tiến bộ), ảnh nạp sẵn vào RAM, GPU T4; chạy xong lúc 3:05 sáng.
+
+Trong Colab (tập test có ảnh nhiều củ): mAP50 **0,773** (lần 3: 0,769) · đạt chuẩn 0,577 · chưa đạt 0,812 · hỏng 0,928.
+
+**Đo trên máy chủ** (chọn Cà rốt, ngưỡng 0,30, cùng bộ ảnh với lần 3):
+
+| | Lần 3 (YOLO11s) | **Lần 4 (YOLO11m)** |
+|---|---|---|
+| Đếm đúng – 155 ảnh 1 củ | 98,1% | **99,4%** |
+| Đếm đúng – 30 ảnh ghép 2×2 | 99,2% | 99,2% |
+| Đếm đúng – 80 ảnh ghép nhiều củ (341 củ) | 96,8% | 96,8% |
+| Xếp đúng mức – ảnh 1 củ | 78,4% | **80,5%** |
+| Ảnh quả khác bị khoanh nhầm cà rốt (81 ảnh, ép chọn Cà rốt) | 10 | 12 |
+| Ảnh thật bó 4 củ | 1/4 | **2/4** |
+| Ảnh thật 3 củ nằm chéo | 3/3 | 3/3 |
+| Thời gian mỗi ảnh trên CPU (chọn Cà rốt) | ~0,2 giây | ~0,5 giây |
+
+Chọn YOLO11m vì xếp mức và đếm ảnh thật tốt hơn; đổi lại chậm hơn khoảng 0,3 giây mỗi ảnh. Bản lần 3 giữ ở `backend/weights/extra_cu/carot_v3_ghep_11s.pt`.
+
+**Chế độ Tự động với YOLO11m** (cùng 73 ảnh như lần 3):
+- 40 ảnh hồng: **0/40** bị thêm cà rốt (giống lần 3).
+- 31 ảnh cà rốt (64 củ): 26/31 ảnh đếm đúng hoàn toàn (lần 3: 27/31); vẫn 4 ảnh bị coi cả ảnh là ca cao, 1 ảnh ghép sót 1 củ.
+- Ảnh thật bó 4 củ: **2 cà rốt** (lần 3: bị coi là 2 quả ca cao); ảnh 3 củ nằm chéo: 3 cà rốt.

@@ -7,11 +7,11 @@ const PER_CLASS = [
   ['cacao', 'Ca cao chín', 0.924, 0.827, 0.883], ['cacao', 'Ca cao chưa chín', 0.879, 0.845, 0.933], ['cacao', 'Ca cao hỏng', 0.344, 0.268, 0.308],
   ['hong', 'Hồng chín', 0.560, 0.786, 0.713], ['hong', 'Hồng chưa chín', 0.591, 0.880, 0.775],
   ['dau', 'Dâu chín', 0.930, 0.662, 0.759], ['dau', 'Dâu chưa chín', 0.845, 0.437, 0.566],
-  ['carot', 'Cà rốt đạt chuẩn', 0.590, 0.574, 0.604], ['carot', 'Cà rốt chưa đạt', 0.616, 0.793, 0.784], ['carot', 'Cà rốt hỏng', 0.851, 0.837, 0.919],
+  ['carot', 'Cà rốt đạt chuẩn', 0.560, 0.534, 0.577], ['carot', 'Cà rốt chưa đạt', 0.677, 0.827, 0.812], ['carot', 'Cà rốt hỏng', 0.799, 0.869, 0.928],
 ];
 // Model phụ cà rốt (YOLO11s) – số đo trên tập test, xem docs/ket_qua_carot.md
 const pct = (v) => `${(v * 100).toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%`;
-const CAROT = { map50: 0.769, one: 0.981, many: 0.968, manyBefore: 0.411, grade: 0.784, before: 0.69, test: '155 ảnh 1 củ + 80 ảnh nhiều củ' };
+const CAROT = { map50: 0.773, one: 0.994, many: 0.968, manyBefore: 0.411, grade: 0.805, before: 0.69, test: '155 ảnh 1 củ + 80 ảnh nhiều củ' };
 const COMPARE = [['Ca cao', 74.0, 72.2], ['Hồng giòn', 37.5, 60.9], ['Dâu tây', 72.5, 72.0], ['Ảnh ngoài thực tế', 26.9, 61.0], ['Tất cả', 70.0, 71.0]];
 const DATA = [
   ['RipSetCocoaCNCH12', 'Ca cao', '4.005 ảnh', 'Colombia, 5 giai đoạn chín', 'CC BY 4.0'],
@@ -23,7 +23,7 @@ const DATA = [
 const STEPS = [
   ['Thu thập', '5 bộ dữ liệu công khai, ~7.000 ảnh; ghi nguồn và giấy phép từng bộ.'],
   ['Gán nhãn', 'Grounding DINO khoanh quả → gợi ý độ chín theo màu → CLIP lọc lá/hoa → người duyệt ~1.400 ô.'],
-  ['Huấn luyện', 'YOLO11m trên Colab GPU L4, ảnh 960 px, cân bằng lớp hiếm, chia tập theo nhóm chụp. Cà rốt: model phụ YOLO11s, GPU T4, ảnh 640 px.'],
+  ['Huấn luyện', 'YOLO11m trên Colab GPU L4, ảnh 960 px, cân bằng lớp hiếm, chia tập theo nhóm chụp. Cà rốt: model phụ YOLO11m, GPU T4, ảnh 640 px.'],
   ['Đánh giá', 'mAP trên tập test; độ chính xác ĐẾM; chọn ngưỡng riêng từng loại quả.'],
   ['Ứng dụng', 'Ảnh: chia ô bắt quả nhỏ. Video: theo dõi ID, mỗi quả đếm một lần. Ước tính sản lượng.'],
 ];
@@ -36,7 +36,7 @@ export async function modelPage(page) {
   <section class="mh">
     <div class="mh-text">
       <p class="mh-eyebrow">Mô hình nhận diện quả</p>
-      <h2>YOLO11m + YOLO11s · 10 lớp · 4 loại</h2>
+      <h2>2 model YOLO11m · 10 lớp · 4 loại</h2>
       <p class="muted">Khoanh từng quả, phân loại <b>chín / chưa chín / hỏng</b> cho ca cao, hồng giòn và dâu tây; cà rốt chia <b>đạt chuẩn / chưa đạt / hỏng</b> bằng một model phụ chạy song song. Huấn luyện trên Google Colab, tổng cộng ~5.300 ảnh huấn luyện.</p>
       <p class="mh-live ${h?.ok ? 'on' : ''}">${h?.ok ? `● Đang chạy: <b>${esc(h.models || h.model)}</b> · ${h.classes} lớp${thr ? ` · ngưỡng ca cao ${thr.cacao} · hồng ${thr.hong} · dâu ${thr.dau}${thr.carot != null ? ` · cà rốt ${thr.carot}` : ''}` : ''}` : ''}</p>
     </div>
@@ -60,7 +60,7 @@ export async function modelPage(page) {
         <span class="mb-bar new"><i style="width:${b}%"></i></span><em><b>${b.toLocaleString('vi-VN')}%</b></em></div></li>`).join('')}</ul>
       <p class="muted small"><span class="mk-old">Lần 1: YOLO11s, 9 lớp</span> · <span class="mk-new">Lần 2: YOLO11m, 7 lớp + ảnh iNaturalist</span></p></div>
   </section>
-  <section class="panel mb-carot"><div class="panel-head"><h3><span class="mb-dot c-carot"></span>Model phụ cà rốt · YOLO11s · 3 lớp</h3><span class="muted small">tập test ${CAROT.test} ảnh</span></div>
+  <section class="panel mb-carot"><div class="panel-head"><h3><span class="mb-dot c-carot"></span>Model phụ cà rốt · YOLO11m · 3 lớp</h3><span class="muted small">tập test ${CAROT.test} ảnh</span></div>
     <div class="kpis">
       <div class="kpi"><span>mAP50 tập test</span><b>${CAROT.map50.toLocaleString('vi-VN')}</b><small>có cả ảnh nhiều củ</small></div>
       <div class="kpi"><span>Đếm đúng – ảnh 1 củ</span><b>${pct(CAROT.one)}</b><small>trước khi đổi nhãn: ${pct(CAROT.before)}</small></div>
