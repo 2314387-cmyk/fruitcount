@@ -95,53 +95,6 @@
                             android:inputType="none" />
                     </com.google.android.material.textfield.TextInputLayout>
 
-                    <TextView
-                        style="@style/FieldLabel"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/engine_label" />
-
-                    <com.google.android.material.button.MaterialButtonToggleGroup
-                        android:id="@+id/engineGroup"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        app:selectionRequired="true"
-                        app:singleSelection="true">
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/engineAuto"
-                            style="@style/ToggleButton"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/engine_auto"
-                            app:icon="@drawable/ic_bolt" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/engineDevice"
-                            style="@style/ToggleButton"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/engine_device"
-                            app:icon="@drawable/ic_phone" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/engineServer"
-                            style="@style/ToggleButton"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/engine_server"
-                            app:icon="@drawable/ic_server" />
-                    </com.google.android.material.button.MaterialButtonToggleGroup>
-
-                    <TextView
-                        android:id="@+id/engineHint"
-                        style="@style/Muted"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

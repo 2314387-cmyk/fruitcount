@@ -18,20 +18,10 @@ async function call(path, opts = {}) {
 }
 // Trong app Android: chưa có máy chủ (hoặc không kết nối được) thì AI chạy ngay trên điện thoại
 const DEVICE = { ok: true, device: true, model: 'AI trên điện thoại', classes: 10, task: 'detect', detail: '' };
-let probe = { url: '', ok: false, at: 0 };
-/** Máy chủ có trả lời trong 2,5 giây không (nhớ kết quả 30 giây) — tránh treo lâu khi địa chỉ cũ không còn. */
-async function serverUp() {
-  const u = base(); if (!u) return false;
-  if (probe.url === u && Date.now() - probe.at < 30000) return probe.ok;
-  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 2500);
-  let ok = false;
-  try { ok = (await fetch(u + '/api/health', { signal: ac.signal })).ok; } catch {}
-  clearTimeout(t); probe = { url: u, ok, at: Date.now() };
-  return ok;
-}
-const useDevice = async () => hasNative() && !(await serverUp());
-/** Đang dùng bộ đếm trên điện thoại (app Android, chưa có / không kết nối được máy chủ). */
-export const usingDevice = () => hasNative() && (!base() || (probe.url === base() && !probe.ok));
+// App Android không dùng máy chủ: mọi ảnh, video đếm bằng AI ngay trên điện thoại
+const useDevice = async () => hasNative();
+/** Đang dùng bộ đếm trên điện thoại (trong app Android). */
+export const usingDevice = () => hasNative();
 const offline = (e) => hasNative() && (e.status === 0 || e.status === 503);
 export async function health() {
   if (await useDevice()) return DEVICE;

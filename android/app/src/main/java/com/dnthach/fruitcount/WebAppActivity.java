@@ -36,7 +36,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 
-import com.dnthach.fruitcount.net.ServerStore;
 import com.dnthach.fruitcount.util.NativeHost;
 import com.dnthach.fruitcount.util.Session;
 import com.dnthach.fruitcount.util.SharedInbox;
@@ -179,7 +178,7 @@ public class WebAppActivity extends AppCompatActivity {
         offlineButton.setVisibility(View.GONE);
         coverSpinner.setVisibility(View.VISIBLE);
         coverText.setText(R.string.opening);
-        web.loadUrl(NativeHost.startUrl(ServerStore.get(this), route));
+        web.loadUrl(NativeHost.startUrl("", route)); // app không dùng máy chủ: phần web đếm bằng AI trên điện thoại
     }
 
     /** Trang Tổng quan / Đăng nhập: bấm quay lại thì về trang đầu của app (tránh vòng lặp chuyển trang). */
@@ -243,8 +242,7 @@ public class WebAppActivity extends AppCompatActivity {
             if (!NativeHost.isAppUrl(url)) return;
             loaded = true;
             cover.setVisibility(View.GONE);
-            String api = ServerStore.get(WebAppActivity.this);
-            if (!api.isEmpty()) view.evaluateJavascript("window.FCApp && window.FCApp.setApi(" + JSONObject.quote(api) + ")", null);
+            view.evaluateJavascript("window.FCApp && window.FCApp.setApi('')", null);
             // vừa đăng nhập ở màn hình của app → đăng nhập luôn phần web, khỏi gõ lại
             String[] login = Session.takeForWeb();
             if (login != null) {

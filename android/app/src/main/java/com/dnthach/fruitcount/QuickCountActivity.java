@@ -36,8 +36,6 @@ import com.dnthach.fruitcount.ai.VideoAnalyzer;
 import com.dnthach.fruitcount.data.AnalysisRepo;
 import com.dnthach.fruitcount.data.Plot;
 import com.dnthach.fruitcount.net.AnalyzeResult;
-import com.dnthach.fruitcount.net.ApiClient;
-import com.dnthach.fruitcount.net.ServerStore;
 import com.dnthach.fruitcount.util.FileSaver;
 import com.dnthach.fruitcount.util.Fruit;
 import com.dnthach.fruitcount.util.ImageUtil;
@@ -47,13 +45,11 @@ import com.dnthach.fruitcount.util.Ui;
 import com.dnthach.fruitcount.view.ResultPanel;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 
 import java.io.File;
 import java.io.FileOutputStream;
-import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -70,16 +66,15 @@ import java.util.concurrent.Executors;
  * mất mạng vẫn lưu trên máy và tự đồng bộ lên Firebase khi có mạng lại, hiện ở Lịch sử của app và web.
  */
 public class QuickCountActivity extends AppCompatActivity {
-    private static final String CROP_KEY = "quick_crop", ENGINE_KEY = "engine_mode";
+    private static final String CROP_KEY = "quick_crop";
 
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
 
     private MaterialAutoCompleteTextView cropInput, plotInput;
-    private MaterialButtonToggleGroup engineGroup;
     private MaterialButton takeButton, pickButton, recordButton, pickVideoButton, saveButton;
     private View busyCard, resultCard, webButton;
-    private TextView busyText, errorText, statusBanner, engineHint, saveStatus;
+    private TextView busyText, errorText, statusBanner, saveStatus;
     private LinearProgressIndicator busyProgress;
     private NestedScrollView scroll;
     private ResultPanel panel;
@@ -124,8 +119,6 @@ public class QuickCountActivity extends AppCompatActivity {
         scroll = findViewById(R.id.scroll);
         cropInput = findViewById(R.id.cropInput);
         plotInput = findViewById(R.id.plotInput);
-        engineGroup = findViewById(R.id.engineGroup);
-        engineHint = findViewById(R.id.engineHint);
         statusBanner = findViewById(R.id.statusBanner);
         takeButton = findViewById(R.id.takeButton);
         pickButton = findViewById(R.id.pickButton);
@@ -160,15 +153,6 @@ public class QuickCountActivity extends AppCompatActivity {
             plots.clear();
             plots.addAll(list);
             setPlotItems();
-        });
-
-        // ----- bộ phân tích -----
-        String mode = prefs.getString(ENGINE_KEY, "auto");
-        engineGroup.check("device".equals(mode) ? R.id.engineDevice : "server".equals(mode) ? R.id.engineServer : R.id.engineAuto);
-        engineGroup.addOnButtonCheckedListener((g, id, checked) -> {
-            if (!checked) return;
-            prefs.edit().putString(ENGINE_KEY, engineMode()).apply();
-            updateStatus();
         });
 
         // ----- lấy ảnh / video -----
@@ -266,11 +250,6 @@ public class QuickCountActivity extends AppCompatActivity {
         return cropIndex >= 0 && cropIndex < Fruit.CROP_KEYS.length ? Fruit.CROP_KEYS[cropIndex] : "auto";
     }
 
-    private String engineMode() {
-        int id = engineGroup.getCheckedButtonId();
-        return id == R.id.engineDevice ? "device" : id == R.id.engineServer ? "server" : "auto";
-    }
-
     private void setPlotItems() {
         List<String> names = new ArrayList<>();
         names.add("Không gắn lô");
@@ -284,30 +263,10 @@ public class QuickCountActivity extends AppCompatActivity {
         return plotIndex > 0 && plotIndex - 1 < plots.size() ? plots.get(plotIndex - 1) : null;
     }
 
-    /** Dòng trạng thái đầu trang: đang dùng gì để đếm, có mạng hay không. */
+    /** Dòng trạng thái đầu trang: AI chạy trên điện thoại, có mạng hay không. */
     private void updateStatus() {
-        String mode = engineMode();
-        boolean server = ServerStore.last != null;
-        String text;
-        int icon, tint;
-        if ("server".equals(mode)) {
-            text = server ? "Đếm bằng máy chủ " + ServerStore.last.url + "." : "Chưa kết nối máy chủ. Chọn “Trên máy” để đếm ngay trên điện thoại.";
-            icon = R.drawable.ic_server;
-            tint = server ? R.color.ok : R.color.warn;
-            engineHint.setText("Ảnh gửi lên máy chủ trên laptop (cần cùng Wi-Fi hoặc cáp USB). Video luôn được đếm trên điện thoại.");
-        } else if ("device".equals(mode) || !server) {
-            text = "AI chạy ngay trên điện thoại — không cần mạng, không cần máy chủ.";
-            icon = R.drawable.ic_phone;
-            tint = R.color.ok;
-            engineHint.setText("device".equals(mode)
-                    ? "Mọi ảnh và video được đếm bằng model AI có sẵn trong app (giống máy chủ)."
-                    : "Tự động: có máy chủ thì gửi máy chủ, không thì đếm ngay trên điện thoại.");
-        } else {
-            text = "Có máy chủ " + ServerStore.last.url + " — mất kết nối sẽ tự đếm trên điện thoại.";
-            icon = R.drawable.ic_bolt;
-            tint = R.color.ok;
-            engineHint.setText("Tự động: có máy chủ thì gửi máy chủ, không thì đếm ngay trên điện thoại.");
-        }
+        String text = "AI chạy ngay trên điện thoại — không cần mạng, không cần máy chủ.";
+        int icon = R.drawable.ic_phone, tint = R.color.ok;
         if (!online) {
             text += "\nĐang offline: kết quả lưu trên máy và tự đồng bộ lên Firebase khi có mạng.";
             icon = R.drawable.ic_cloud_off;
@@ -399,7 +358,6 @@ public class QuickCountActivity extends AppCompatActivity {
         final int id = ++runId;
         cancelled = false;
         final String crop = selectedCrop();
-        final String mode = engineMode();
         errorText.setVisibility(View.GONE);
         saveStatus.setVisibility(View.GONE);
         saveButton.setEnabled(false);
@@ -409,28 +367,14 @@ public class QuickCountActivity extends AppCompatActivity {
             return;
         }
         final ImageUtil.Prepared p = photo;
-        final boolean useServer = "server".equals(mode) || ("auto".equals(mode) && ServerStore.last != null);
-        final String server = ServerStore.get(this);
-        setBusy(true, useServer ? "Đang gửi ảnh lên máy chủ và đếm…" : OnDevice.isReady() ? "Đang đếm trên điện thoại…" : "Đang nạp mô hình AI (lần đầu)…");
+        setBusy(true, OnDevice.isReady() ? "Đang đếm trên điện thoại…" : "Đang nạp mô hình AI (lần đầu)…");
         io.execute(() -> {
-            String note = null;
             try {
-                AnalyzeResult r = null;
-                if (useServer) {
-                    try {
-                        r = ApiClient.analyzeImage(server, p.file, crop);
-                    } catch (IOException e) {
-                        if ("server".equals(mode)) throw e;
-                        note = "Không kết nối được máy chủ nên đã đếm ngay trên điện thoại.";
-                    }
-                }
-                if (r == null) r = onDevice(id, p.bitmap, crop);
-                final AnalyzeResult res = r;
-                final String n = note;
+                AnalyzeResult res = onDevice(id, p.bitmap, crop);
                 main.post(() -> {
                     if (id != runId || isDestroyed()) return;
                     setBusy(false, "");
-                    showResult(res, crop, n);
+                    showResult(res, crop, null);
                 });
             } catch (Throwable e) {
                 main.post(() -> {
@@ -505,11 +449,9 @@ public class QuickCountActivity extends AppCompatActivity {
         if (r.isVideo()) {
             meta.append(String.format(Locale.getDefault(), "Đếm trên điện thoại · video %.0f giây · %d khung · %d mã theo dõi → %d quả · %.1f giây",
                     r.durationMs / 1000.0, r.frames, r.rawIds, r.total(), r.ms / 1000.0));
-        } else if ("device".equals(r.engine)) {
-            meta.append(String.format(Locale.getDefault(), "Đếm trên điện thoại (offline) trong %.1f giây · ảnh %d×%d px · %d lượt AI",
-                    r.ms / 1000.0, r.width, r.height, r.passes));
         } else {
-            meta.append(String.format(Locale.getDefault(), "Máy chủ đếm trong %.1f giây · ảnh %d×%d px", r.ms / 1000.0, r.width, r.height));
+            meta.append(String.format(Locale.getDefault(), "Đếm trên điện thoại trong %.1f giây · ảnh %d×%d px · %d lượt AI",
+                    r.ms / 1000.0, r.width, r.height, r.passes));
         }
         if (note != null) meta.append("\n").append(note);
         panel.show(r, crop, meta.toString());
