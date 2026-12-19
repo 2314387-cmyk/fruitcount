@@ -179,7 +179,11 @@ class Detector:
         infos = self.rescore(img, B, infos)
         bi = [i for i, info in enumerate(infos) if info["crop"] in BIG_CROPS and P[i] is None]
         if bi:   # cà rốt: model chỉ ra khung → vẽ viền sát củ theo màu (xem outline.py)
-            for i, pg in zip(bi, outlines(img, [B[i] for i in bi])):
+            try:
+                pgs = outlines(img, [B[i] for i in bi])
+            except Exception:                                   # vẽ viền chỉ để hiển thị: lỗi thì vẫn trả kết quả đếm
+                pgs = [None] * len(bi)
+            for i, pg in zip(bi, pgs):
                 if pg is not None: P[i] = pg
             # khung không còn phần củ nào của riêng nó (phần màu đã thuộc khung khác có viền) và nằm gọn
             # trong khung đó → đếm trùng cùng một củ, bỏ. Thử 118 ảnh: sai số đếm 8,7% → 6,9%, không ảnh nào tệ hơn.

@@ -24,8 +24,9 @@ def _main_part(m, core):
     """Vùng của củ chính: cắt các cầu nối mảnh sang củ bên cạnh (cùng màu, chạm nhau) rồi trả lại hình củ."""
     p = _largest_at_core(m, core)
     if p is None: return None
-    dist = cv2.distanceTransform(p, cv2.DIST_L2, 3)
-    r = int(max(2, 0.45 * dist.max()))                       # cầu nối mảnh hơn ~nửa bề ngang củ thì bị cắt
+    # viền 1 điểm ảnh bằng 0: nếu vùng phủ kín cả khung, distanceTransform không có điểm nền nào và trả số khổng lồ
+    dist = cv2.distanceTransform(cv2.copyMakeBorder(p, 1, 1, 1, 1, cv2.BORDER_CONSTANT, value=0), cv2.DIST_L2, 3)
+    r = int(min(max(2, 0.45 * float(dist.max())), min(p.shape) // 2))   # cầu nối mảnh hơn ~nửa bề ngang củ thì bị cắt
     ker = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
     er = cv2.erode(p, ker)
     q = _largest_at_core(er, core)
