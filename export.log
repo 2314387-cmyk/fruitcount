@@ -1,0 +1,56 @@
+Ultralytics 8.4.211 🚀 Python-3.11.18 torch-2.16.0+cpu CPU (Intel Xeon 6975P-C)
+💡 ProTip: Export to OpenVINO format for best performance on Intel hardware. Learn more at https://docs.ultralytics.com/integrations/openvino
+YOLO11m summary (fused): 125 layers, 20,035,429 parameters, 0 gradients, 67.8 GFLOPs
+
+[34m[1mPyTorch:[0m starting from '/home/runner/work/fruitcount/fruitcount/backend/weights/best.pt' with input shape (1, 3, 640, 640) BCHW and output shape(s) (1, 11, 8400) (38.7 MB)
+
+[34m[1mONNX:[0m starting export with onnx 1.24.0 opset 17...
+[34m[1mONNX:[0m slimming with onnxslim 0.1.101...
+[34m[1mONNX:[0m export success ✅ 2.0s, saved as '/home/runner/work/fruitcount/fruitcount/backend/weights/best.onnx' (76.8 MB)
+
+Export complete (2.5s)
+Results saved to [1m/home/runner/work/fruitcount/fruitcount/backend/weights/best.onnx[0m
+Predict:         yolo predict task=detect model=/home/runner/work/fruitcount/fruitcount/backend/weights/best.onnx imgsz=640 
+Validate:        yolo val task=detect model=/home/runner/work/fruitcount/fruitcount/backend/weights/best.onnx imgsz=640  
+Visualize:       https://netron.app
+{"key": "main", "file": "main.onnx", "names": {"0": "cacao_chin", "1": "cacao_chua_chin", "2": "cacao_hong", "3": "hong_chin", "4": "hong_chua_chin", "5": "dau_chin", "6": "dau_chua_chin"}, "crops": ["cacao", "dau", "hong"], "big": false, "input": "images", "output_shape": [1, 11, 8400], "size_mb": 40.5, "fp32_mb": 80.5, "max_diff": 0.72503662109375}
+Ultralytics 8.4.211 🚀 Python-3.11.18 torch-2.16.0+cpu CPU (Intel Xeon 6975P-C)
+YOLO11m summary (fused): 125 layers, 20,032,345 parameters, 0 gradients, 67.8 GFLOPs
+
+[34m[1mPyTorch:[0m starting from '/home/runner/work/fruitcount/fruitcount/backend/weights/extra/carot.pt' with input shape (1, 3, 640, 640) BCHW and output shape(s) (1, 7, 8400) (38.6 MB)
+
+[34m[1mONNX:[0m starting export with onnx 1.24.0 opset 17...
+[34m[1mONNX:[0m slimming with onnxslim 0.1.101...
+[34m[1mONNX:[0m export success ✅ 1.6s, saved as '/home/runner/work/fruitcount/fruitcount/backend/weights/extra/carot.onnx' (76.8 MB)
+
+Export complete (2.3s)
+Results saved to [1m/home/runner/work/fruitcount/fruitcount/backend/weights/extra/carot.onnx[0m
+Predict:         yolo predict task=detect model=/home/runner/work/fruitcount/fruitcount/backend/weights/extra/carot.onnx imgsz=640 
+Validate:        yolo val task=detect model=/home/runner/work/fruitcount/fruitcount/backend/weights/extra/carot.onnx imgsz=640  
+Visualize:       https://netron.app
+{"key": "carot", "file": "carot.onnx", "names": {"0": "carot_chin", "1": "carot_chua_chin", "2": "carot_hong"}, "crops": ["carot"], "big": true, "input": "images", "output_shape": [1, 7, 8400], "size_mb": 40.5, "fp32_mb": 80.5, "max_diff": 0.946502685546875}
+cacao.jpg None 7 {'cacao_hong': 7}
+cacao.jpg cacao 7 {'cacao_hong': 7}
+cacao.jpg hong 7 {'hong_hong': 7}
+cacao.jpg dau 7 {'dau_hong': 7}
+cacao.jpg carot 0 {}
+carot1.jpg None 1 {'carot_chua_chin': 1}
+carot1.jpg cacao 1 {'cacao_chin': 1}
+carot1.jpg hong 1 {'hong_chin': 1}
+carot1.jpg dau 1 {'dau_chin': 1}
+carot1.jpg carot 1 {'carot_chua_chin': 1}
+carot2.jpg None 1 {'carot_hong': 1}
+carot2.jpg cacao 3 {'cacao_chin': 2, 'cacao_chua_chin': 1}
+carot2.jpg hong 1 {'hong_chin': 1}
+carot2.jpg dau 3 {'dau_chin': 2, 'dau_chua_chin': 1}
+carot2.jpg carot 1 {'carot_hong': 1}
+dau.jpg None 18 {'dau_chin': 15, 'dau_chua_chin': 3}
+dau.jpg cacao 18 {'cacao_chin': 15, 'cacao_chua_chin': 3}
+dau.jpg hong 14 {'hong_chin': 13, 'hong_chua_chin': 1}
+dau.jpg dau 18 {'dau_chin': 15, 'dau_chua_chin': 3}
+dau.jpg carot 2 {'carot_hong': 1, 'carot_chua_chin': 1}
+hong.jpg None 126 {'hong_chin': 126}
+hong.jpg cacao 148 {'cacao_chin': 148}
+hong.jpg hong 126 {'hong_chin': 126}
+hong.jpg dau 148 {'dau_chin': 148}
+hong.jpg carot 0 {}

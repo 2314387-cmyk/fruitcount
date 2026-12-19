@@ -1,0 +1,60 @@
+{
+ "models": [
+  {
+   "key": "main",
+   "file": "main.onnx",
+   "names": {
+    "0": "cacao_chin",
+    "1": "cacao_chua_chin",
+    "2": "cacao_hong",
+    "3": "hong_chin",
+    "4": "hong_chua_chin",
+    "5": "dau_chin",
+    "6": "dau_chua_chin"
+   },
+   "crops": [
+    "cacao",
+    "dau",
+    "hong"
+   ],
+   "big": false,
+   "input": "images",
+   "output_shape": [
+    1,
+    11,
+    8400
+   ],
+   "size_mb": 40.5,
+   "fp32_mb": 80.5,
+   "max_diff": 0.72503662109375
+  },
+  {
+   "key": "carot",
+   "file": "carot.onnx",
+   "names": {
+    "0": "carot_chin",
+    "1": "carot_chua_chin",
+    "2": "carot_hong"
+   },
+   "crops": [
+    "carot"
+   ],
+   "big": true,
+   "input": "images",
+   "output_shape": [
+    1,
+    7,
+    8400
+   ],
+   "size_mb": 40.5,
+   "fp32_mb": 80.5,
+   "max_diff": 0.946502685546875
+  }
+ ],
+ "thresholds": {
+  "cacao": 0.2,
+  "hong": 0.5,
+  "dau": 0.2,
+  "carot": 0.3
+ }
+}
