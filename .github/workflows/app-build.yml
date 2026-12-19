@@ -14,7 +14,7 @@ jobs:
       matrix:
         include:
           - { os: ubuntu-latest, sdk: '10', target: android, workload: maui-android, tfm: android }
-          - { os: windows-latest, sdk: '10', target: windows, workload: maui-windows, tfm: windows10.0.19041.0 }
+          - { os: windows-latest, sdk: '10', target: windows, workload: maui-windows maui-android, tfm: windows10.0.19041.0 }
           - { os: ubuntu-latest, sdk: '11', target: android, workload: maui-android, tfm: android }
     name: ${{ matrix.target }} (.NET ${{ matrix.sdk }})
     runs-on: ${{ matrix.os }}

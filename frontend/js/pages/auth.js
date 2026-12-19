@@ -1,4 +1,5 @@
 import { $, esc, toast, setBusy, formDialog } from '../core/dom.js';
+import { APP } from '../services/app.js';
 import * as auth from '../services/auth.js';
 import { ROLES, saveSettings, settings } from '../services/config.js';
 import { fruitArt, hasPhotos } from '../components/fruit-art.js';
@@ -134,6 +135,10 @@ function wire(onSubmit) {
     try { await onSubmit(f); } catch (x) { err(f, x.message); } finally { setBusy(sub, false); }
   });
   const g = $('#googleBtn');
-  if (g) g.onclick = async () => { try { await auth.loginGoogle(); go(next()); } catch (x) { err(f, x.message); } };
+  if (g) g.onclick = async () => {
+    // Google chặn đăng nhập bằng cửa sổ bật lên bên trong app (WebView)
+    if (APP) return err(f, 'Trong app chưa đăng nhập bằng Google được (Google chặn đăng nhập trong ứng dụng nhúng web). Hãy dùng email và mật khẩu; nếu tài khoản tạo bằng Google, bấm “Quên mật khẩu” để đặt mật khẩu cho email đó.');
+    try { await auth.loginGoogle(); go(next()); } catch (x) { err(f, x.message); }
+  };
   f.querySelector('input')?.focus();
 }
