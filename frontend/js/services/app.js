@@ -21,6 +21,22 @@ export const FCApp = {
   /** Về trang đầu của app để chọn / tìm máy chủ. */
   connect() { location.href = 'fcapp://connect'; },
   home() { location.href = 'fcapp://home'; },
+  /** App Android (Java) vừa đăng nhập Firebase bằng email: đăng nhập luôn phần web, khỏi gõ lại. */
+  async signIn(email, password) {
+    const auth = await import('./auth.js');
+    const u = auth.current();
+    if (u?.email && u.email.toLowerCase() === String(email).toLowerCase()) return true;
+    try {
+      await auth.login(email, password);
+      const h = location.hash.replace(/^#/, '');
+      if (!h || h.startsWith('/login') || h.startsWith('/register')) {
+        let next = '/';
+        try { next = sessionStorage.getItem('fruitcount.next') || '/'; } catch {}
+        location.hash = '#' + next;
+      }
+      return true;
+    } catch (e) { console.warn('FCApp.signIn:', e.message || e); return false; }
+  },
   /** Ảnh / video được "Chia sẻ" sang app (hoặc gửi từ Đếm nhanh): đưa vào hàng chờ của trang Phân tích. */
   async checkInbox() {
     if (APP !== 'android') return;

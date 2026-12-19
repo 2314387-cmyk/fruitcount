@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.FruitCount" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/ripe</item>
+        <item name="colorOnPrimary">@color/on_ripe</item>
+        <item name="colorPrimaryContainer">#4A2A12</item>
+        <item name="colorOnPrimaryContainer">#FFD9C2</item>
+        <item name="colorSecondary">@color/unripe</item>
+        <item name="colorOnSecondary">#10200A</item>
+        <item name="colorSecondaryContainer">#2A3A24</item>
+        <item name="colorOnSecondaryContainer">@color/ink</item>
+        <item name="colorError">@color/err</item>
+        <item name="android:colorBackground">@color/paper</item>
+        <item name="colorSurface">@color/paper</item>
+        <item name="colorOnSurface">@color/ink</item>
+        <item name="colorOnSurfaceVariant">@color/ink2</item>
+        <item name="colorSurfaceContainer">@color/sheet</item>
+        <item name="colorSurfaceContainerHigh">#1F2A22</item>
+        <item name="colorOutline">@color/rule</item>
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <style name="Card" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardBackgroundColor">@color/sheet</item>
+        <item name="strokeColor">@color/rule</item>
+        <item name="cardCornerRadius">16dp</item>
+        <item name="contentPadding">16dp</item>
+    </style>
+
+    <style name="BigButton" parent="Widget.Material3.Button">
+        <item name="android:minHeight">58dp</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="cornerRadius">14dp</item>
+    </style>
+
+    <style name="SoftButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">50dp</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="strokeColor">@color/rule</item>
+        <item name="cornerRadius">12dp</item>
+    </style>
+
+    <style name="Muted">
+        <item name="android:textColor">@color/ink3</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="H2">
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+</resources>

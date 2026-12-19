@@ -1,0 +1,11 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+captures/
+.externalNativeBuild/
+.cxx/
+# chép tự động từ ../frontend mỗi lần build (task syncWeb)
+app/src/main/assets/www/
