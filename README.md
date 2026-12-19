@@ -49,9 +49,12 @@ fruitcount_app/
 │  ├─ js/pages/             đăng nhập/đăng ký/quên MK, tổng quan, phân tích, lịch sử,
 │  │                        chi tiết, vườn và lô, báo cáo, bản đồ, cài đặt, hồ sơ
 │  └─ sample/               ảnh mẫu 130 quả (bộ PERSIMMON, CC BY 4.0)
+├─ android/                 app Android Studio (Java + Firebase), mở thư mục này trong Android Studio
+├─ app/                     app .NET MAUI (Visual Studio)
 ├─ firebase.json            Hosting + chuyển /api/** sang Cloud Run
 ├─ firestore.rules          mỗi người chỉ thấy lịch sử của mình
 ├─ chay_api.bat             bấm đúp để chạy API
+├─ chay_api_cho_app.bat     chạy API cho điện thoại (mở cổng Wi-Fi + adb reverse)
 └─ chay_web.bat             bấm đúp để mở web
 ```
 
@@ -82,6 +85,18 @@ Thư mục `app/`: app .NET MAUI mở bằng Visual Studio (`app/FruitCountApp.s
 - Điện thoại gọi máy chủ trên laptop: chạy `chay_api_cho_app.bat` (mở cổng 8000 cho mạng Wi-Fi và tự nối qua cáp USB).
 
 Hướng dẫn cài và chạy: [`app/README.md`](app/README.md).
+
+## App Android Studio (Java + Firebase)
+Thư mục `android/`: mở bằng Android Studio (File → Open → chọn thư mục `android`), viết bằng **Java 17**, minSdk 24 (Android 7.0), targetSdk 36.
+- **Đăng nhập / đăng ký / quên mật khẩu** bằng Firebase Authentication gốc, dùng chung tài khoản với web; hồ sơ lưu ở `users/{uid}`.
+- **Trang chủ:** số lần đếm, tổng quả, tỉ lệ chín, sản lượng ước tính đọc trực tiếp từ Firestore (cập nhật tức thì), trạng thái máy chủ, lối tắt tới các trang.
+- **Đếm nhanh:** chụp hoặc chọn ảnh → gửi máy chủ YOLO → vẽ viền chấm và số trên từng quả, bấm vào quả để xem chi tiết; chọn loại quả và lô; lưu vào Firestore (kèm ảnh thu nhỏ, khung, GPS) đúng cấu trúc của web nên web thấy ngay; chia sẻ ảnh kết quả.
+- **Lịch sử và chi tiết:** danh sách các lần phân tích từ Firestore (cả lần làm trên web), xem lại ảnh có viền, chuyển vào thùng rác (web giữ 30 ngày).
+- **FruitCount đầy đủ:** giao diện web đóng gói trong app (`syncWeb` chép `frontend/` vào `assets/www` mỗi lần build), tự đăng nhập bằng tài khoản vừa nhập, hỗ trợ máy ảnh, GPS, chọn tệp, tải báo cáo về thư mục Tải xuống, nhận ảnh/video "Chia sẻ" từ ứng dụng khác.
+- **Kết nối máy chủ:** tự dò `localhost:8000` (cáp USB + `adb reverse`), `10.0.2.2:8000` (máy ảo), địa chỉ đã lưu, rồi quét mạng Wi-Fi; trên laptop chạy `chay_api_cho_app.bat`.
+- **Kiểm thử tự động:** GitHub Actions build APK debug/release và chạy thử trên máy ảo Android 14 (mở app, đăng nhập sai phải báo lỗi từ Firebase, chuyển sang đăng ký, mở FruitCount đầy đủ, kiểm tra không có lỗi dừng app).
+
+Chạy: mở `android/` trong Android Studio → đợi Gradle Sync → chọn máy ảo hoặc điện thoại (bật USB debugging) → bấm ▶ Run.
 
 ## Quy ước tên lớp
 `<loai>_<trang_thai>` — loai: `cacao`, `hong`, `dau`; trang_thai: `chin`, `chua_chin`, `hong` (quả hỏng; `gd1`–`gd3` của model lần 1 được hiểu là chưa chín).
