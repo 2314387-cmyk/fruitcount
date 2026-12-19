@@ -68,7 +68,8 @@ async function persist(it) {
     takenAt: it.exif?.takenAt ? exifDate(it.exif.takenAt) : new Date().toISOString(), gps: it.exif?.gps || null,
     summary: sum, total: it.items.length, ripe: Object.values(sum).reduce((a, s) => a + s.chin, 0), yieldG: yieldG(sum),
     model: it.res.model, conf: 'auto', thumb: th.url, thumbW: th.w, thumbH: th.h, sample: !!it.sample,
-    dets: it.kind === 'image' ? it.items.map((d) => ({ x1: r(d.box[0]), y1: r(d.box[1]), x2: r(d.box[2]), y2: r(d.box[3]), crop: d.crop, rip: d.ripeness, conf: d.conf ?? null, stage: d.stage ?? null })) : [],
+    dets: it.kind === 'image' ? it.items.map((d) => ({ x1: r(d.box[0]), y1: r(d.box[1]), x2: r(d.box[2]), y2: r(d.box[3]), crop: d.crop, rip: d.ripeness, conf: d.conf ?? null, stage: d.stage ?? null,
+      ...(d.poly?.length ? { poly: d.poly.flatMap(([x, y]) => [r(x), r(y)]) } : {}) })) : [],   // viền lưu phẳng (Firestore không nhận mảng lồng)
     tracks: it.kind === 'video' ? it.items.map((t) => ({ id: t.id, crop: t.crop, rip: t.ripeness, frames: t.frames, vote: t.vote_share })) : [],
     cropMode: it.opt?.crop || 'auto',
     video: it.kind === 'video' ? { tracker: it.res.tracker, frames: it.res.frames_done, rawIds: it.res.raw_ids, fps: it.res.fps } : null,
@@ -268,7 +269,8 @@ export async function analyze(page, q) {
       ev.target.disabled = true;
       try {
         const { rec, learned } = await ed.save(); const k = (it.res.width || a.thumbW) / a.thumbW;
-        it.items = rec.dets.map((x, i) => ({ id: i + 1, box: [x.x1 * k, x.y1 * k, x.x2 * k, x.y2 * k], crop: x.crop, ripeness: x.rip, conf: x.conf, stage: x.stage, manual: !!x.manual, w: (x.x2 - x.x1) * k, h: (x.y2 - x.y1) * k }));
+        it.items = rec.dets.map((x, i) => ({ id: i + 1, box: [x.x1 * k, x.y1 * k, x.x2 * k, x.y2 * k], crop: x.crop, ripeness: x.rip, conf: x.conf, stage: x.stage, manual: !!x.manual, w: (x.x2 - x.x1) * k, h: (x.y2 - x.y1) * k,
+          ...(x.poly?.length ? { poly: Array.from({ length: x.poly.length >> 1 }, (_, j) => [x.poly[2 * j] * k, x.poly[2 * j + 1] * k]) } : {}) }));
         it.res = { ...it.res, detections: it.items }; it._counted = null; show(it);
         toast(learned ? `Đã lưu ${num(rec.total)} quả · AI đã nhận ảnh này để học (${learned.count} ảnh).` : `Đã lưu ${num(rec.total)} quả.`, 'ok', 6000); dlg.close();
       } catch (e) { ev.target.disabled = false; toast('Không lưu được: ' + e.message, 'err'); }

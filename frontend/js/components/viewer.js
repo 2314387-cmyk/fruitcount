@@ -1,4 +1,4 @@
-import { CROPS, RIPENESS, ripeName } from '../services/config.js';
+import { CROPS, RIPENESS, ripeName, unitOf } from '../services/config.js';
 import { color } from './glyph.js';
 
 export const fruitLabel = (d) => `${CROPS[d.crop] || d.crop} · ${ripeName(d.crop, d.ripeness)}${d.stage ? ` (giai đoạn ${d.stage})` : ''}`;
@@ -84,10 +84,11 @@ export class Viewer {
     const P = (x, y) => [r.ox + x * r.s, r.oy + y * r.s];
     if (this.kind === 'image') {
       const list = this.items.filter((d) => this.visible(d));
-      for (const d of list) paint(ctx, d, P, this.shape, d.id === this.hover, false, undefined, r.s, this.z);
+      const outl = (d) => !this.editing && hasOutline(d);                // cà rốt: viền chấm quanh củ, số ghi trên củ
+      for (const d of list) outl(d) ? paintOutline(ctx, d, P, d.id === this.hover, this.order.get(d.id), this.z) : paint(ctx, d, P, this.shape, d.id === this.hover, false, undefined, r.s, this.z);
       if (this.shape === 'num') {
         const key = `${list.length}|${[...this.hidden]}|${r.s}|${r.ox}|${r.oy}|${r.vw}|${r.vh}|${this.z}`;
-        if (this.lk !== key) { this.lk = key; this.labels = layoutLabels(ctx, list, P, this.order, this.z, [2, 2, r.vw - 2, r.vh - 2]); }
+        if (this.lk !== key) { this.lk = key; this.labels = layoutLabels(ctx, list.filter((d) => !outl(d)), P, this.order, this.z, [2, 2, r.vw - 2, r.vh - 2]); }
         drawCallouts(ctx, this.labels, this.z, this.hover);
       } else this.labels = null;
       this.overlay?.(ctx, P, r);
@@ -107,6 +108,8 @@ export class Viewer {
     const x = (sx - r.ox) / r.s, y = (sy - r.oy) / r.s;
     const lab = this.labels?.find((L) => sx >= L.x && sx <= L.x + L.w && sy >= L.y && sy <= L.y + L.h);
     if (lab) return this.setHover(lab.d.id, { x: e.clientX - vr.left, y: e.clientY - vr.top });
+    const inPoly = this.items.find((d) => this.visible(d) && d.poly?.length >= 3 && x >= d.box[0] && x <= d.box[2] && y >= d.box[1] && y <= d.box[3] && insidePoly(d.poly, x, y));
+    if (inPoly && !this.editing) return this.setHover(inPoly.id, { x: e.clientX - vr.left, y: e.clientY - vr.top });
     const hit = this.items.filter((d) => this.visible(d) && x >= d.box[0] && x <= d.box[2] && y >= d.box[1] && y <= d.box[3])
       .sort((a, b) => (a.box[2] - a.box[0]) * (a.box[3] - a.box[1]) - (b.box[2] - b.box[0]) * (b.box[3] - b.box[1]))[0];
     this.setHover(hit?.id ?? null, hit && { x: e.clientX - vr.left, y: e.clientY - vr.top });
@@ -116,7 +119,7 @@ export class Viewer {
     const d = id != null && this.items.find((x) => x.id === id);
     if (!d || !at) { this.tip.hidden = true; return; }
     this.tip.innerHTML = this.kind === 'video' ? `Quả số ${this.order.get(d.id)} · ${fruitLabel(d)}<br>${d.frames} khung · đồng thuận ${Math.round(d.vote_share * 100)}%`
-      : `Quả số ${this.order.get(d.id)} · ${fruitLabel(d)}${d.conf != null ? `<br>tin cậy ${Math.round(d.conf * 100)}%` : ''}${d.w ? ` · ${Math.round(d.w)}×${Math.round(d.h)} px` : ''}`;
+      : `${unitOf(d.crop) === 'củ' ? 'Củ' : 'Quả'} số ${this.order.get(d.id)} · ${fruitLabel(d)}${d.conf != null ? `<br>tin cậy ${Math.round(d.conf * 100)}%` : ''}${d.w ? ` · ${Math.round(d.w)}×${Math.round(d.h)} px` : ''}`;
     this.tip.hidden = false;
     this.tip.style.left = Math.max(6, Math.min(at.x + 12, this.root.clientWidth - this.tip.offsetWidth - 8)) + 'px';
     this.tip.style.top = Math.max(at.y - 46, 6) + 'px';
@@ -132,8 +135,9 @@ export class Viewer {
         : (this.frameAt(this.vid.currentTime) || []).map(([id, a, b, e, f]) => ({ ...(this.items.find((t) => t.id === id) || { ripeness: 'chua_ro' }), box: [a, b, e, f], poly: null }));
       const sh = this.shape === 'none' ? 'num' : this.shape;
       if (this.kind === 'image') {
-        for (const d of list) paint(ctx, d, P, sh, false, false, undefined, s);
-        if (sh === 'num') { const k = Math.max(1, c.width / 900); drawCallouts(ctx, layoutLabels(ctx, list, P, this.order, 1 / k, [2, 2, c.width - 2, c.height - 2]), 1 / k, null); }
+        const k = Math.max(1, c.width / 900), outl = hasOutline;
+        for (const d of list) outl(d) ? paintOutline(ctx, d, P, false, this.order.get(d.id), 1 / k) : paint(ctx, d, P, sh, false, false, undefined, s);
+        if (sh === 'num') drawCallouts(ctx, layoutLabels(ctx, list.filter((d) => !outl(d)), P, this.order, 1 / k, [2, 2, c.width - 2, c.height - 2]), 1 / k, null);
       } else for (const d of list) paint(ctx, d, P, sh, false, false, this.order.get(d.id), s);
     }
     return { url: c.toDataURL('image/jpeg', 0.8), w: c.width, h: c.height, s };
@@ -150,6 +154,54 @@ export function numbering(items, kind) {
   if (cur.length) rows.push(cur);
   let n = 0; for (const r of rows) r.sort((a, b) => a.box[0] - b.box[0]).forEach((d) => m.set(d.id, ++n));
   return m;
+}
+const hasOutline = (d) => d.poly?.length >= 3 || d.crop === 'carot';
+function insidePoly(poly, x, y) {
+  let on = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [x0, y0] = poly[j], [x1, y1] = poly[i]; if ((y0 > y) !== (y1 > y) && x < x0 + (y - y0) * (x1 - x0) / (y1 - y0)) on = !on; }
+  return on;
+}
+// Đường cong kín đi qua trung điểm các cạnh (mép mềm, không gãy góc)
+function smoothPath(ctx, poly, P) {
+  const q = poly.map(([x, y]) => P(x, y)), n = q.length, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  ctx.beginPath(); ctx.moveTo(...mid(q[n - 1], q[0]));
+  for (let i = 0; i < n; i++) ctx.quadraticCurveTo(...q[i], ...mid(q[i], q[(i + 1) % n]));
+  ctx.closePath();
+}
+// Điểm đặt số trên quả: trọng tâm viền; nếu rơi ra ngoài (củ cong) thì lấy giữa đoạn ngang dài nhất qua trọng tâm
+function centerOf(poly) {
+  let A = 0, cx = 0, cy = 0;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [x0, y0] = poly[j], [x1, y1] = poly[i], f = x0 * y1 - x1 * y0; A += f; cx += (x0 + x1) * f; cy += (y0 + y1) * f; }
+  if (!A) return poly[0];
+  cx /= 3 * A; cy /= 3 * A;
+  const xs = [];
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [x0, y0] = poly[j], [x1, y1] = poly[i]; if ((y0 > cy) !== (y1 > cy)) xs.push(x0 + (cy - y0) * (x1 - x0) / (y1 - y0)); }
+  xs.sort((a, b) => a - b);
+  let best = null; for (let k = 0; k + 1 < xs.length; k += 2) { if (cx >= xs[k] && cx <= xs[k + 1]) return [cx, cy]; if (!best || xs[k + 1] - xs[k] > best[1] - best[0]) best = [xs[k], xs[k + 1]]; }
+  return best ? [(best[0] + best[1]) / 2, cy] : [cx, cy];
+}
+/** Quả có viền (cà rốt): tô nhẹ, viền chấm 2 lớp theo đúng hình quả, số thứ tự ghi ngay trên quả. */
+export function paintOutline(ctx, d, P, hot, n, zf = 1) {
+  const col = color(d.ripeness), hasP = d.poly?.length >= 3;
+  ctx.save();
+  if (hasP) smoothPath(ctx, d.poly, P);
+  else {  // không tách được hình củ: viên nang theo khung
+    const [a, b] = P(d.box[0], d.box[1]), [e, f] = P(d.box[2], d.box[3]);
+    ctx.beginPath(); rrect(ctx, a, b, e - a, f - b, Math.min(e - a, f - b) / 2);
+  }
+  ctx.fillStyle = col + (hot ? '42' : '1C'); ctx.fill();
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.setLineDash([]); ctx.lineWidth = 4.6 / zf; ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.stroke();
+  ctx.setLineDash([2.2 / zf, 5.2 / zf]); ctx.lineWidth = (hot ? 3.4 : 2.8) / zf; ctx.strokeStyle = hot ? '#fff' : col; ctx.stroke();
+  if (n != null) {
+    const [x, y] = hasP ? centerOf(d.poly) : [(d.box[0] + d.box[2]) / 2, (d.box[1] + d.box[3]) / 2], [cx, cy] = P(x, y), txt = String(n), fs = 13 / zf;
+    ctx.setLineDash([]); ctx.font = `800 ${fs}px "Be Vietnam Pro",system-ui,sans-serif`;
+    const R = Math.max(fs * 0.85, ctx.measureText(txt).width / 2 + 5 / zf);
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fillStyle = col; ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 5 / zf; ctx.fill(); ctx.shadowBlur = 0;
+    ctx.lineWidth = 2 / zf; ctx.strokeStyle = '#fff'; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, cx, cy + fs * 0.05);
+  }
+  ctx.restore();
 }
 const rrect = (ctx, x, y, w, h, r) => { r = Math.min(r, w / 2, h / 2); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
 export function paint(ctx, d, P, shape, hot, ghost = false, n, scale = 1, zf = 1) {

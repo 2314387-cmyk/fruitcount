@@ -11,7 +11,8 @@ import * as api from '../services/api.js';
 import { go } from '../core/router.js';
 
 const toItems = (a) => (a.dets || []).map((d, i) => Array.isArray(d) ? { id: i + 1, box: d.slice(0, 4), crop: d[4], ripeness: d[5], conf: d[6], stage: d[7] }
-  : { id: i + 1, box: [d.x1, d.y1, d.x2, d.y2], crop: d.crop, ripeness: d.rip, conf: d.conf, stage: d.stage, manual: !!d.manual });
+  : { id: i + 1, box: [d.x1, d.y1, d.x2, d.y2], crop: d.crop, ripeness: d.rip, conf: d.conf, stage: d.stage, manual: !!d.manual,
+      ...(d.poly?.length ? { poly: Array.isArray(d.poly[0]) ? d.poly : Array.from({ length: d.poly.length >> 1 }, (_, j) => [d.poly[2 * j], d.poly[2 * j + 1]]) } : {}) });
 
 export async function detail(page, { id }) {
   const [a, S] = await Promise.all([db.analyses.get(id), db.snapshot()]);
