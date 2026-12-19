@@ -144,3 +144,16 @@ Chọn YOLO11m vì xếp mức và đếm ảnh thật tốt hơn; đổi lại 
 - 40 ảnh hồng: **0/40** bị thêm cà rốt (giống lần 3).
 - 31 ảnh cà rốt (64 củ): 26/31 ảnh đếm đúng hoàn toàn (lần 3: 27/31); vẫn 4 ảnh bị coi cả ảnh là ca cao, 1 ảnh ghép sót 1 củ.
 - Ảnh thật bó 4 củ: **2 cà rốt** (lần 3: bị coi là 2 quả ca cao); ảnh 3 củ nằm chéo: 3 cà rốt.
+
+## Viền theo hình củ (19/12/2026)
+Model cà rốt chỉ ra khung chữ nhật. Máy chủ vẽ thêm viền sát từng củ bằng màu (`backend/app/outline.py`, ~40 ms mỗi ảnh): lấy màu ở giữa khung, giữ vùng cùng màu, cắt chỗ dính sang củ bên cạnh, giữ lại đầu nhọn, làm trơn mép. App vẽ viền chấm quanh củ và ghi số thứ tự ngay trên củ; viền được lưu cùng kết quả.
+
+Khung không còn phần củ nào của riêng nó mà nằm gọn trong khung khác đã có viền thì bị coi là đếm trùng và bỏ. Thử trên 118 ảnh (80 ảnh ghép nhiều củ + 30 ảnh 2×2 + 8 ảnh không có củ, tổng 461 củ, chọn Cà rốt):
+
+| | Trước | Sau |
+|---|---|---|
+| Độ chính xác đếm (1 − Σ\|sai\| / Σ củ) | 91,3% | **93,1%** |
+| Ảnh đếm đúng hoàn toàn | 89/118 | **94/118** |
+| Ảnh đếm tệ hơn | – | 0 |
+
+Hạn chế: hai củ cùng màu nằm sát nhau mà model chỉ ra một khung thì viền vẫn bao cả hai; ảnh chụp màn hình còn khung cũ của app làm viền bị lệch.
