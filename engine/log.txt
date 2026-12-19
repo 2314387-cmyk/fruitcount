@@ -1,0 +1,32 @@
+nạp main.onnx {0=cacao_chin, 1=cacao_chua_chin, 2=cacao_hong, 3=hong_chin, 4=hong_chua_chin, 5=dau_chin, 6=dau_chua_chin} trong 292 ms
+nạp carot.onnx {0=carot_chin, 1=carot_chua_chin, 2=carot_hong} trong 200 ms
+cacao.jpg	auto	7	7	4725	{cacao_hong=7} lượt:8
+cacao.jpg	cacao	7	7	3825	{cacao_hong=7} lượt:7
+cacao.jpg	hong	7	7	4914	{hong_hong=7} lượt:7
+cacao.jpg	dau	7	7	3801	{dau_hong=7} lượt:7
+cacao.jpg	carot	0	0	331	{} lượt:1
+carot1.jpg	auto	1	1	6597	{carot_chua_chin=1} viền:1 lượt:11
+carot1.jpg	cacao	1	1	5921	{cacao_chin=1} lượt:10
+carot1.jpg	hong	1	1	5986	{hong_chin=1} lượt:10
+carot1.jpg	dau	1	1	5976	{dau_chin=1} lượt:10
+carot1.jpg	carot	1	1	607	{carot_chua_chin=1} viền:1 lượt:1
+carot2.jpg	auto	1	1	6554	{carot_hong=1} viền:1 lượt:11
+carot2.jpg	cacao	3	3	5912	{cacao_chin=2, cacao_chua_chin=1} lượt:10
+carot2.jpg	hong	1	1	5920	{hong_chin=1} lượt:10
+carot2.jpg	dau	3	3	5966	{dau_chin=2, dau_chua_chin=1} lượt:10
+carot2.jpg	carot	1	1	561	{carot_hong=1} viền:1 lượt:1
+dau.jpg	auto	17	18	4628	{dau_chin=14, dau_chua_chin=3} lượt:6
+dau.jpg	cacao	17	18	3321	{cacao_chin=14, cacao_chua_chin=3} lượt:5
+dau.jpg	hong	14	14	3332	{hong_chin=12, hong_chua_chin=2} lượt:5
+dau.jpg	dau	17	18	3310	{dau_chin=14, dau_chua_chin=3} lượt:5
+dau.jpg	carot	2	2	452	{carot_hong=1, carot_chua_chin=1} viền:2 lượt:1
+hong.jpg	auto	131	126	6389	{hong_chin=131} lượt:11
+hong.jpg	cacao	151	148	5891	{cacao_chin=151} lượt:10
+hong.jpg	hong	131	126	5929	{hong_chin=131} lượt:10
+hong.jpg	dau	151	148	5938	{dau_chin=151} lượt:10
+hong.jpg	carot	0	0	483	{} lượt:1
+Khớp máy chủ (±5%): 25/25 · sai số tổng 2.9%
+Video giả (gộp khung trùng: false): đếm 130 (≥2 khung) / 96 (≥3 khung), 192 mã · 11474 ms
+  mỗi khung (số khung + mã mới): 40+40 43+3 42+3 46+5 53+5 53+5 54+4 64+9 62+6 62+5 63+4 62+5 64+6 68+6 63+8 66+8 62+7 63+10 61+10 57+8 59+10 55+8 59+9 56+8 
+Video giả (gộp khung trùng: true): đếm 128 (≥2 khung) / 94 (≥3 khung), 190 mã · 12102 ms
+  mỗi khung (số khung + mã mới): 39+39 42+3 42+3 46+5 51+4 53+5 54+4 62+8 62+6 62+5 62+4 61+5 64+6 67+6 63+8 66+8 62+7 61+9 61+11 57+8 58+10 55+9 59+9 56+8 
