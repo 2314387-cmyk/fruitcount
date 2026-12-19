@@ -4,6 +4,9 @@ set -u
 OUT=shots; mkdir -p $OUT
 APK=android/app/build/outputs/apk/debug/app-debug.apk
 adb install -r "$APK" || { echo "::error::Cài APK thất bại"; exit 1; }
+# tắt bàn phím ảo Gboard (lệnh input text vẫn gõ được) để nó không che nút hay bật màn hình chủ đề
+adb shell pm disable-user --user 0 com.google.android.inputmethod.latin >/dev/null 2>&1 || true
+adb shell settings put secure show_ime_with_hard_keyboard 0 || true
 adb logcat -c
 adb shell monkey -p com.dnthach.fruitcount -c android.intent.category.LAUNCHER 1
 sleep 15
@@ -28,12 +31,12 @@ tap_text "Email" email
 adb shell input text "kiemtra.ci.khongco@example.com"
 tap_text "Mật khẩu" matkhau
 adb shell input text "SaiMatKhau123"
-adb shell input keyevent 111   # ẩn bàn phím
 sleep 1
 tap_text "Đăng nhập" nut_dangnhap
 sleep 8
 adb exec-out screencap -p > $OUT/2_dang_nhap_sai.png
 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml $OUT/ui_sau_dangnhap.xml >/dev/null 2>&1
+grep -oE 'text="[^"]*(mật khẩu|tài khoản|Email|mạng|Firebase)[^"]*"' $OUT/ui_sau_dangnhap.xml | head -5 | sed 's/^/Thông báo: /'
 
 tap_text "Chưa có tài khoản" sang_dangky
 sleep 2
