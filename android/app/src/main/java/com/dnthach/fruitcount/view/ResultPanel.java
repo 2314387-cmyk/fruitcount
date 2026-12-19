@@ -66,20 +66,21 @@ public class ResultPanel {
         resultView.setResult(r);
         List<String> crops = r.crops();
         cropHint = crops.size() == 1 ? crops.get(0) : (cropMode != null && !cropMode.equals("auto") ? cropMode : "");
-        totalText.setText(String.valueOf(r.items.size()));
+        totalText.setText(String.valueOf(r.total()));
         StringBuilder names = new StringBuilder();
         for (String c : crops) names.append(names.length() > 0 ? ", " : "").append(Fruit.cropName(c));
-        unitText.setText(Fruit.unit(cropHint) + (names.length() > 0 ? " · " + names : ""));
+        unitText.setText(Fruit.unit(cropHint) + (r.isVideo() ? ", mỗi quả đếm một lần" : "") + (names.length() > 0 ? " · " + names : ""));
 
         chips.removeAllViews();
         for (String key : Fruit.RIPE_KEYS) addChip(Fruit.ripeName(cropHint, key) + "  " + r.count(key), Fruit.color(key));
-        int unsure = r.items.size() - r.count("chin") - r.count("chua_chin") - r.count("hong");
+        int unsure = r.total() - r.count("chin") - r.count("chua_chin") - r.count("hong");
         if (unsure > 0) addChip("Chưa rõ  " + unsure, Fruit.color("chua_ro"));
 
-        if (r.items.isEmpty()) {
-            adviceText.setText("Không thấy quả nào. Thử chụp gần hơn, đủ sáng, hoặc chọn đúng loại quả.");
+        if (r.total() == 0) {
+            adviceText.setText(r.isVideo() ? "Không thấy quả nào trong video. Quay chậm, gần hơn, đủ sáng hoặc chọn đúng loại quả."
+                    : "Không thấy quả nào. Thử chụp gần hơn, đủ sáng, hoặc chọn đúng loại quả.");
         } else {
-            int pct = Math.round(r.count("chin") * 100f / r.items.size());
+            int pct = Math.round(r.count("chin") * 100f / r.total());
             adviceText.setText("carot".equals(cropHint)
                     ? "Tỉ lệ củ đạt chuẩn " + pct + "%."
                     : pct >= 80 ? "Tỉ lệ chín " + pct + "% — nên thu hoạch." : "Tỉ lệ chín " + pct + "% — chưa nên thu hoạch (mốc 80%).");
@@ -91,6 +92,7 @@ public class ResultPanel {
         });
         detailText.setVisibility(View.GONE);
         adapter.submit(r.items, r.numbering());
+        itemsTitle.setText(r.isVideo() ? "Quả thấy trong khung hình đại diện" : itemsTitle.getContext().getString(R.string.items_title));
         itemsTitle.setVisibility(r.items.isEmpty() ? View.GONE : View.VISIBLE);
     }
 

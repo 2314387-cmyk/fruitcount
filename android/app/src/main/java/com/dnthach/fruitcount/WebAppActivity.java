@@ -64,7 +64,9 @@ public class WebAppActivity extends AppCompatActivity {
     private static final String TAG = "FruitCountWeb";
 
     private WebView web;
-    private View cover, coverSpinner, retryButton;
+    private View cover, coverSpinner, retryButton, coverIcon, coverTitle, offlineButton;
+    private Object netWatch;
+    private boolean offlineShown;
     private TextView coverText;
     private boolean loaded;
     private final ExecutorService io = Executors.newSingleThreadExecutor();
@@ -90,7 +92,14 @@ public class WebAppActivity extends AppCompatActivity {
         coverSpinner = findViewById(R.id.coverSpinner);
         coverText = findViewById(R.id.coverText);
         retryButton = findViewById(R.id.retryButton);
-        retryButton.setOnClickListener(v -> load(null));
+        retryButton.setOnClickListener(v -> load(getIntent().getStringExtra(EXTRA_ROUTE)));
+        coverIcon = findViewById(R.id.coverIcon);
+        coverTitle = findViewById(R.id.coverTitle);
+        offlineButton = findViewById(R.id.offlineButton);
+        offlineButton.setOnClickListener(v -> startActivity(new Intent(this, QuickCountActivity.class)));
+        netWatch = com.dnthach.fruitcount.util.Net.watch(this, on -> {
+            if (on && offlineShown) load(getIntent().getStringExtra(EXTRA_ROUTE)); // có mạng lại → tự mở
+        });
 
         registerLaunchers();
 
@@ -135,6 +144,7 @@ public class WebAppActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        com.dnthach.fruitcount.util.Net.stop(this, netWatch);
         io.shutdownNow();
         if (web != null) {
             web.stopLoading();
@@ -146,8 +156,23 @@ public class WebAppActivity extends AppCompatActivity {
     private void load(String route) {
         loaded = false;
         cover.setVisibility(View.VISIBLE);
-        coverSpinner.setVisibility(View.VISIBLE);
         retryButton.setVisibility(View.GONE);
+        if (!com.dnthach.fruitcount.util.Net.isOnline(this)) {
+            // bản web cần Internet (Firebase); offline thì mời dùng phần đếm quả chạy ngay trên điện thoại
+            offlineShown = true;
+            coverSpinner.setVisibility(View.GONE);
+            coverIcon.setVisibility(View.VISIBLE);
+            coverTitle.setVisibility(View.VISIBLE);
+            offlineButton.setVisibility(View.VISIBLE);
+            retryButton.setVisibility(View.VISIBLE);
+            coverText.setText(R.string.offline_web);
+            return;
+        }
+        offlineShown = false;
+        coverIcon.setVisibility(View.GONE);
+        coverTitle.setVisibility(View.GONE);
+        offlineButton.setVisibility(View.GONE);
+        coverSpinner.setVisibility(View.VISIBLE);
         coverText.setText(R.string.opening);
         web.loadUrl(NativeHost.startUrl(ServerStore.get(this), route));
     }

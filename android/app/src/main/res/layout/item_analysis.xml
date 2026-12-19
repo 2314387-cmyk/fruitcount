@@ -46,5 +46,24 @@
             android:layout_marginTop="4dp"
             android:textColor="@color/ripe"
             android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/syncBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_pill"
+            android:drawableStart="@drawable/ic_cloud_upload"
+            android:drawablePadding="6dp"
+            android:drawableTint="@color/warn"
+            android:gravity="center_vertical"
+            android:paddingStart="10dp"
+            android:paddingTop="3dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="3dp"
+            android:text="@string/pending"
+            android:textColor="@color/warn"
+            android:textSize="12sp"
+            android:visibility="gone" />
     </LinearLayout>
 </LinearLayout>

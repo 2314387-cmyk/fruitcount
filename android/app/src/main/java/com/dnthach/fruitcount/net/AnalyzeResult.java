@@ -20,7 +20,15 @@ public class AnalyzeResult {
     public final int height;
     public final long ms;
     public final String model;
+    /** Khung vẽ trên ảnh (với video: các quả thấy trong khung hình đại diện). */
     public final List<Detection> items;
+    /** Video: mỗi quả theo dõi được (đếm một lần); null với ảnh. */
+    public List<Detection> counted;
+    /** "device" = AI chạy ngay trên điện thoại, "server" = máy chủ trên laptop. */
+    public String engine = "server";
+    public int frames, rawIds, passes;
+    public double fps;
+    public long durationMs;
 
     public AnalyzeResult(int width, int height, long ms, String model, List<Detection> items) {
         this.width = width;
@@ -57,16 +65,69 @@ public class AnalyzeResult {
         return new AnalyzeResult(o.optInt("width"), o.optInt("height"), o.optLong("ms"), o.optString("model"), items);
     }
 
+    /** Kết quả của bộ đếm chạy trên điện thoại (ảnh). */
+    public static AnalyzeResult fromEngine(com.dnthach.fruitcount.ai.Engine.Result r) {
+        List<Detection> items = new ArrayList<>();
+        for (com.dnthach.fruitcount.ai.Det d : r.dets) items.add(toDetection(items.size() + 1, d));
+        AnalyzeResult a = new AnalyzeResult(r.width, r.height, r.ms, r.model, items);
+        a.engine = "device";
+        a.passes = r.passes;
+        return a;
+    }
+
+    /** Kết quả video đếm trên điện thoại: khung hình đại diện + danh sách quả đã theo dõi. */
+    public static AnalyzeResult fromVideo(com.dnthach.fruitcount.ai.VideoAnalyzer.Out o) {
+        List<Detection> items = new ArrayList<>();
+        for (com.dnthach.fruitcount.ai.Det d : o.keyDets) items.add(toDetection(items.size() + 1, d));
+        List<Detection> counted = new ArrayList<>();
+        for (com.dnthach.fruitcount.ai.Tracker.Track t : o.tracks) {
+            String[] lab = t.label();
+            com.dnthach.fruitcount.ai.Det l = t.last;
+            Detection d = new Detection(t.id, new RectF(l.x1, l.y1, l.x2, l.y2), t.bestScore, lab[0], lab[1], null);
+            counted.add(d);
+        }
+        AnalyzeResult a = new AnalyzeResult(o.width, o.height, o.ms, o.model, items);
+        a.counted = counted;
+        a.engine = "device";
+        a.frames = o.frames;
+        a.rawIds = o.rawIds;
+        a.fps = o.fps;
+        a.durationMs = o.durationMs;
+        return a;
+    }
+
+    private static Detection toDetection(int id, com.dnthach.fruitcount.ai.Det d) {
+        List<PointF> poly = null;
+        if (d.poly != null && d.poly.length >= 6) {
+            poly = new ArrayList<>();
+            for (int i = 0; i + 1 < d.poly.length; i += 2) poly.add(new PointF(d.poly[i], d.poly[i + 1]));
+        }
+        return new Detection(id, new RectF(d.x1, d.y1, d.x2, d.y2), d.score, d.crop, d.ripeness, poly);
+    }
+
+    public boolean isVideo() {
+        return counted != null;
+    }
+
+    /** Danh sách dùng để đếm: video → các quả đã theo dõi, ảnh → các khung. */
+    public List<Detection> countList() {
+        return counted != null ? counted : items;
+    }
+
+    public int total() {
+        return countList().size();
+    }
+
     /** Các loại quả có trong kết quả (theo thứ tự xuất hiện). */
     public List<String> crops() {
         Set<String> s = new LinkedHashSet<>();
-        for (Detection d : items) if (!d.crop.isEmpty()) s.add(d.crop);
+        for (Detection d : countList()) if (!d.crop.isEmpty()) s.add(d.crop);
         return new ArrayList<>(s);
     }
 
     public int count(String ripeness) {
         int n = 0;
-        for (Detection d : items) if (ripeness.equals(d.ripeness)) n++;
+        for (Detection d : countList()) if (ripeness.equals(d.ripeness)) n++;
         return n;
     }
 

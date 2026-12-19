@@ -86,17 +86,18 @@ Thư mục `app/`: app .NET MAUI mở bằng Visual Studio (`app/FruitCountApp.s
 
 Hướng dẫn cài và chạy: [`app/README.md`](app/README.md).
 
-## App Android Studio (Java + Firebase)
+## App Android Studio (Java + Firebase, đếm offline)
 Thư mục `android/`: mở bằng Android Studio (File → Open → chọn thư mục `android`), viết bằng **Java 17**, minSdk 24 (Android 7.0), targetSdk 36.
-- **Đăng nhập / đăng ký / quên mật khẩu** bằng Firebase Authentication gốc, dùng chung tài khoản với web; hồ sơ lưu ở `users/{uid}`.
-- **Trang chủ:** số lần đếm, tổng quả, tỉ lệ chín, sản lượng ước tính đọc trực tiếp từ Firestore (cập nhật tức thì), trạng thái máy chủ, lối tắt tới các trang.
-- **Đếm nhanh:** chụp hoặc chọn ảnh → gửi máy chủ YOLO → vẽ viền chấm và số trên từng quả, bấm vào quả để xem chi tiết; chọn loại quả và lô; lưu vào Firestore (kèm ảnh thu nhỏ, khung, GPS) đúng cấu trúc của web nên web thấy ngay; chia sẻ ảnh kết quả.
-- **Lịch sử và chi tiết:** danh sách các lần phân tích từ Firestore (cả lần làm trên web), xem lại ảnh có viền, chuyển vào thùng rác (web giữ 30 ngày).
-- **FruitCount đầy đủ:** giao diện web đóng gói trong app (`syncWeb` chép `frontend/` vào `assets/www` mỗi lần build), tự đăng nhập bằng tài khoản vừa nhập, hỗ trợ máy ảnh, GPS, chọn tệp, tải báo cáo về thư mục Tải xuống, nhận ảnh/video "Chia sẻ" từ ứng dụng khác.
-- **Kết nối máy chủ:** tự dò `localhost:8000` (cáp USB + `adb reverse`), `10.0.2.2:8000` (máy ảo), địa chỉ đã lưu, rồi quét mạng Wi-Fi; trên laptop chạy `chay_api_cho_app.bat`.
-- **Kiểm thử tự động:** GitHub Actions build APK debug/release và chạy thử trên máy ảo Android 14 (mở app, đăng nhập sai phải báo lỗi từ Firebase, chuyển sang đăng ký, mở FruitCount đầy đủ, kiểm tra không có lỗi dừng app).
+- **AI chạy ngay trên điện thoại (không cần mạng, không cần máy chủ):** hai model YOLO11m (ca cao/hồng/dâu và cà rốt) được xuất sang ONNX (`android/ci/export_models.py`, trọng số float16, 40 MB mỗi model) và chạy bằng ONNX Runtime. Bộ đếm Java (`ai/Engine.java`) làm đúng các bước của máy chủ: phóng to ảnh nhỏ, cắt ô 640 chồng 20% + một lượt 1280, gộp khung trùng, ngưỡng riêng từng loại quả, tự quyết ảnh cà rốt hay quả khác, vẽ viền sát củ cà rốt (`ai/Outline.java`). Kiểm tra trên 5 ảnh × 5 chế độ: khớp máy chủ 25/25 (±5%), sai số tổng 2,9%.
+- **Đếm video offline:** lấy khoảng 3 khung/giây, tìm quả từng khung, theo dõi bù chuyển động camera (`ai/Tracker.java`), quả thấy ≥3 khung mới đếm (giống min_hits của máy chủ).
+- **Lưu offline, tự đồng bộ:** Firestore ghi vào bộ nhớ máy ngay cả khi mất mạng; trang chủ, màn hình Đếm quả và Lịch sử báo "Đang offline" / "Chờ đồng bộ", có mạng lại thì tự đẩy lên Firebase (web thấy ngay).
+- **Máy chủ là tuỳ chọn:** chế độ Tự động / Trên máy / Máy chủ; Tự động dùng máy chủ khi kết nối được (tự dò `localhost:8000` qua cáp USB, `10.0.2.2:8000` máy ảo, mạng Wi-Fi), mất kết nối thì đếm trên điện thoại.
+- **Đăng nhập / đăng ký / quên mật khẩu** bằng Firebase Authentication, dùng chung tài khoản với web. Các form có nhãn phía trên ô, biểu tượng, lỗi hiện ngay dưới ô sai; giữ đúng bố cục khi chữ hệ thống phóng to 130%.
+- **Nhận ảnh / video "Chia sẻ"** từ Thư viện ảnh → "Đếm quả (FruitCount)" đếm ngay.
+- **FruitCount đầy đủ:** giao diện web đóng gói trong app (task `syncWeb`), tự đăng nhập; khi offline hiện màn hình báo và mời dùng phần đếm offline.
+- **Kiểm thử tự động (GitHub Actions):** so bộ đếm Java với máy chủ trên máy tính; build APK; chạy máy ảo Android 14 với Firebase Emulator (không đụng dự án thật): tạo tài khoản, đếm ảnh, lưu, tắt mạng đếm cà rốt và video, lịch sử chờ đồng bộ, bật mạng tự đồng bộ, chữ cỡ lớn.
 
-Chạy: mở `android/` trong Android Studio → đợi Gradle Sync → chọn máy ảo hoặc điện thoại (bật USB debugging) → bấm ▶ Run.
+Chạy: mở `android/` trong Android Studio → đợi Gradle Sync → chọn máy ảo hoặc điện thoại (bật Gỡ lỗi USB) → bấm ▶ Run. Cài thẳng lên điện thoại: tệp `FruitCount.apk` (bản release, khoảng 110 MB).
 
 ## Quy ước tên lớp
 `<loai>_<trang_thai>` — loai: `cacao`, `hong`, `dau`; trang_thai: `chin`, `chua_chin`, `hong` (quả hỏng; `gd1`–`gd3` của model lần 1 được hiểu là chưa chín).

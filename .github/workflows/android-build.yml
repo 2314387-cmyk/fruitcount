@@ -3,7 +3,7 @@ name: Build app Android (Java)
 
 on:
   push:
-    branches: [main, android-build]
+    branches: [main, android-build, android-offline]
     paths: ['android/**', 'frontend/**', '.github/workflows/android-build.yml']
   workflow_dispatch:
 
@@ -11,43 +11,85 @@ jobs:
   build:
     name: build APK
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     permissions:
       contents: write
+    env:
+      TEST: ${{ github.ref != 'refs/heads/main' || github.event_name == 'workflow_dispatch' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          # 25 cho Firebase Emulator (firebase-tools), 17 (mặc định, cài sau cùng) cho Gradle / Android
+          java-version: |
+            25
+            17
+      - name: Kiểm tra bộ đếm Java (chạy trên máy tính, so với máy chủ)
+        run: |
+          mkdir -p shots/engine /tmp/ort
+          curl -sSfL -o /tmp/ort/onnxruntime.jar https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime/1.20.0/onnxruntime-1.20.0.jar
+          A=android/app/src/main/java/com/dnthach/fruitcount/ai
+          javac -encoding UTF-8 -cp /tmp/ort/onnxruntime.jar -d /tmp/eng $A/ImageSource.java $A/ScaledSource.java $A/Det.java \
+            $A/Geo.java $A/Classes.java $A/FruitModel.java $A/Engine.java $A/Outline.java $A/Tracker.java android/ci/EngineCheck.java
+          java -Dfile.encoding=UTF-8 -Djava.awt.headless=true -cp /tmp/eng:/tmp/ort/onnxruntime.jar com.dnthach.fruitcount.ai.EngineCheck \
+            android/app/src/main/assets/models android/testdata shots/engine 2>&1 | tee shots/engine/log.txt
       - uses: gradle/actions/setup-gradle@v4
-      - name: Build debug + release APK
+      - name: Build APK (release để cài lên điện thoại, debug để kiểm thử)
         working-directory: android
         run: |
           chmod +x gradlew
           set -o pipefail
-          ./gradlew assembleDebug assembleRelease --no-daemon --stacktrace 2>&1 | tee ../build.log
-      - name: Chạy thử trên máy ảo — bật KVM
-        if: github.ref == 'refs/heads/android-build' || github.event_name == 'workflow_dispatch'
+          ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tee ../build.log
+          if [ "$TEST" = "true" ]; then
+            ./gradlew assembleDebug -PfcEmulator=10.0.2.2 --no-daemon 2>&1 | tee -a ../build.log
+          else
+            ./gradlew assembleDebug --no-daemon 2>&1 | tee -a ../build.log
+          fi
+      - name: Firebase Emulator + video thử
+        if: env.TEST == 'true'
+        run: |
+          sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || true
+          npm install -g firebase-tools >/dev/null 2>&1
+          cp firestore.rules android/ci/firestore.rules
+          export JAVA_HOME="$JAVA_HOME_25_X64" PATH="$JAVA_HOME_25_X64/bin:$PATH"
+          java -version 2>&1 | head -1
+          cd android/ci && nohup firebase emulators:start --only auth,firestore --project demo-fruitcount > /tmp/fbemu.log 2>&1 &
+          for i in $(seq 1 60); do (echo > /dev/tcp/127.0.0.1/8080) 2>/dev/null && (echo > /dev/tcp/127.0.0.1/9099) 2>/dev/null && break; sleep 2; done
+          tail -5 /tmp/fbemu.log
+          ffmpeg -loglevel error -loop 1 -i android/testdata/hong.jpg -vf "crop=360:360:'(iw-360)*t/8':140,scale=720:720" \
+            -t 8 -r 30 -pix_fmt yuv420p -c:v libx264 shots/pan.mp4
+      - name: Bật KVM
+        if: env.TEST == 'true'
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Chạy thử trên máy ảo Android
-        if: github.ref == 'refs/heads/android-build' || github.event_name == 'workflow_dispatch'
+        if: env.TEST == 'true'
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
           arch: x86_64
           target: google_apis
+          profile: pixel_6
+          ram-size: 4096M
+          heap-size: 576M
           disable-animations: true
           script: bash android/ci/emulator-test.sh
-      - name: Đưa nhật ký build + ảnh chụp lên nhánh ci-android
-        if: always() && (github.ref == 'refs/heads/android-build' || github.event_name == 'workflow_dispatch')
+      - name: Đưa nhật ký, ảnh chụp và APK lên nhánh ci-android
+        if: always()
         run: |
           mkdir -p /tmp/s && cp -r shots/. /tmp/s/ 2>/dev/null || true
+          rm -f /tmp/s/pan.mp4
           cp build.log /tmp/s/ 2>/dev/null || true
           ls -la android/app/build/outputs/apk/*/ > /tmp/s/apk.txt 2>/dev/null || true
+          cp /tmp/fbemu.log /tmp/s/ 2>/dev/null || true
+          # APK release (>100 MB) chia thành phần nhỏ vì git giới hạn 100 MB mỗi tệp
+          if [ -f android/app/build/outputs/apk/release/app-release.apk ]; then
+            mkdir -p /tmp/s/apk && split -b 45m -d android/app/build/outputs/apk/release/app-release.apk /tmp/s/apk/FruitCount.apk.part
+            sha256sum android/app/build/outputs/apk/release/app-release.apk > /tmp/s/apk/sha256.txt
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -q --orphan ci-android

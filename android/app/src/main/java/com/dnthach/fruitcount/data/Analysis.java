@@ -39,6 +39,12 @@ public class Analysis {
     public int thumbH;
     public List<String> crops = new ArrayList<>();
     public List<Map<String, Object>> dets = new ArrayList<>();
+    public List<Map<String, Object>> tracks = new ArrayList<>();
+    /** "device" nếu đếm ngay trên điện thoại (offline), "server" nếu máy chủ đếm. */
+    public String engine;
+    public int frames;
+    /** Đã lưu trên máy nhưng chưa đồng bộ lên Firebase (đang offline). */
+    public boolean pending;
 
     @SuppressWarnings("unchecked")
     public static Analysis from(DocumentSnapshot d) {
@@ -60,6 +66,14 @@ public class Analysis {
         a.thumb = str(d.get("thumb"));
         a.thumbW = (int) num(d.get("thumbW"));
         a.thumbH = (int) num(d.get("thumbH"));
+        a.engine = str(d.get("engine"));
+        a.pending = d.getMetadata().hasPendingWrites();
+        Object video = d.get("video");
+        if (video instanceof Map) a.frames = (int) num(((Map<String, Object>) video).get("frames"));
+        Object tr = d.get("tracks");
+        if (tr instanceof List) {
+            for (Object o : (List<Object>) tr) if (o instanceof Map) a.tracks.add((Map<String, Object>) o);
+        }
         Object sum = d.get("summary");
         if (sum instanceof Map) {
             for (Map.Entry<String, Object> e : ((Map<String, Object>) sum).entrySet()) {
@@ -76,6 +90,10 @@ public class Analysis {
             for (Object o : (List<Object>) dets) if (o instanceof Map) a.dets.add((Map<String, Object>) o);
         }
         return a;
+    }
+
+    public boolean isVideo() {
+        return "video".equals(kind);
     }
 
     /** Loại quả chính (để ghi "quả" hay "củ"). */
@@ -111,7 +129,17 @@ public class Analysis {
             items.add(new Detection(items.size() + 1, box, (float) num(m.get("conf")), str(m.get("crop")), str(m.get("rip")), poly));
         }
         int w = thumbW > 0 ? thumbW : imgW, h = thumbH > 0 ? thumbH : imgH;
-        return new AnalyzeResult(w, h, 0, model, items);
+        AnalyzeResult r = new AnalyzeResult(w, h, 0, model, items);
+        if ("video".equals(kind) && !tracks.isEmpty()) {
+            List<Detection> counted = new ArrayList<>();
+            for (Map<String, Object> t : tracks) {
+                counted.add(new Detection((int) num(t.get("id")), new RectF(), 0f, str(t.get("crop")), str(t.get("rip")), null));
+            }
+            r.counted = counted;
+            r.frames = frames;
+        }
+        if (engine != null) r.engine = engine;
+        return r;
     }
 
     static String str(Object o) {

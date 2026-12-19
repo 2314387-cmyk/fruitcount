@@ -19,3 +19,4 @@ app/**/bin/
 app/**/obj/
 app/.vs/
 *.user
+android/ci/firestore.rules

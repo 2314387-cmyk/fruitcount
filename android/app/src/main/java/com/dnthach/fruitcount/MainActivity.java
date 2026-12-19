@@ -48,7 +48,11 @@ public class MainActivity extends AppCompatActivity {
     private ListenerRegistration statsReg;
     private AtomicBoolean scanCancel;
 
-    private TextView userText, statAnalyses, statFruits, statRipe, statusText, scanText, versionText;
+    private TextView userText, statAnalyses, statFruits, statRipe, statusText, scanText, versionText, netBanner;
+    private com.google.android.material.textfield.TextInputLayout addressLayout;
+    private Object netWatch;
+    private boolean online = true;
+    private int pendingCount;
     private View statusDot, scanRow;
     private TextInputEditText addressInput;
     private MaterialButton discoverButton;
@@ -76,13 +80,16 @@ public class MainActivity extends AppCompatActivity {
         scanRow = findViewById(R.id.scanRow);
         scanText = findViewById(R.id.scanText);
         versionText = findViewById(R.id.versionText);
+        netBanner = findViewById(R.id.netBanner);
+        addressLayout = findViewById(R.id.addressLayout);
+        com.dnthach.fruitcount.ai.OnDevice.preload(this);
         addressInput = findViewById(R.id.addressInput);
         discoverButton = findViewById(R.id.discoverButton);
         foundList = findViewById(R.id.foundList);
 
         String name = user.getDisplayName() != null && !user.getDisplayName().isEmpty() ? user.getDisplayName() : user.getEmail();
         userText.setText(getString(R.string.hello) + ", " + name);
-        versionText.setText("Phiên bản " + BuildConfigInfo.versionName(this) + " · Android Studio (Java) · Firebase");
+        versionText.setText("Phiên bản " + BuildConfigInfo.versionName(this) + " · Java · AI offline (ONNX Runtime) · Firebase");
         addressInput.setText(ServerStore.get(this));
 
         findViewById(R.id.logoutButton).setOnClickListener(v -> confirmLogout());
@@ -128,6 +135,10 @@ public class MainActivity extends AppCompatActivity {
         if (FirebaseAuth.getInstance().getCurrentUser() == null) return;
         // số liệu cập nhật trực tiếp khi có lần đếm mới (từ app hoặc từ web)
         statsReg = AnalysisRepo.listenAnalyses(this::showStats, e -> statAnalyses.setText("!"));
+        netWatch = com.dnthach.fruitcount.util.Net.watch(this, on -> {
+            online = on;
+            showNet();
+        });
     }
 
     @Override
@@ -137,6 +148,8 @@ public class MainActivity extends AppCompatActivity {
             statsReg.remove();
             statsReg = null;
         }
+        com.dnthach.fruitcount.util.Net.stop(this, netWatch);
+        netWatch = null;
     }
 
     @Override
@@ -144,7 +157,8 @@ public class MainActivity extends AppCompatActivity {
         super.onResume();
         if (statusText == null) return;
         refreshStatus(info -> {
-            if (info == null && !autoScannedThisRun) {
+            // chỉ tự dò mạng nếu trước đây đã dùng máy chủ (không có máy chủ vẫn đếm được trên điện thoại)
+            if (info == null && !autoScannedThisRun && !ServerStore.get(this).isEmpty()) {
                 autoScannedThisRun = true;
                 discover(true);
             }
@@ -159,14 +173,41 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showStats(List<Analysis> list) {
-        int fruits = 0, ripe = 0;
+        int fruits = 0, ripe = 0, pending = 0;
         for (Analysis a : list) {
             fruits += a.total;
             ripe += a.ripe;
+            if (a.pending) pending++;
         }
+        pendingCount = pending;
+        showNet();
         statAnalyses.setText(String.valueOf(list.size()));
         statFruits.setText(String.valueOf(fruits));
         statRipe.setText(fruits > 0 ? Math.round(ripe * 100f / fruits) + "%" : "–");
+    }
+
+    /** Dòng trạng thái: có mạng / offline, số lần đếm chờ đồng bộ. */
+    private void showNet() {
+        if (netBanner == null) return;
+        String text;
+        int icon, tint;
+        if (!online) {
+            text = "Đang offline — vẫn đếm quả và lưu kết quả bình thường."
+                    + (pendingCount > 0 ? " " + pendingCount + " lần đếm chờ đồng bộ." : "");
+            icon = R.drawable.ic_cloud_off;
+            tint = R.color.warn;
+        } else if (pendingCount > 0) {
+            text = "Đang đồng bộ " + pendingCount + " lần đếm lên Firebase…";
+            icon = R.drawable.ic_cloud_upload;
+            tint = R.color.warn;
+        } else {
+            text = "Đã đồng bộ với Firebase · AI đếm quả chạy được cả khi không có mạng.";
+            icon = R.drawable.ic_cloud_done;
+            tint = R.color.ok;
+        }
+        netBanner.setText(text);
+        netBanner.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0);
+        netBanner.setCompoundDrawableTintList(ColorStateList.valueOf(ContextCompat.getColor(this, tint)));
     }
 
     // ================= mở các màn hình =================
@@ -178,22 +219,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void openQuickCount() {
-        if (ServerStore.last != null) {
-            startActivity(new Intent(this, QuickCountActivity.class));
-            return;
-        }
-        refreshStatus(info -> {
-            if (info != null) {
-                startActivity(new Intent(this, QuickCountActivity.class));
-            } else {
-                new MaterialAlertDialogBuilder(this)
-                        .setTitle("Chưa kết nối máy chủ")
-                        .setMessage("Đếm nhanh cần máy chủ phân tích trên laptop. Bấm “Tự tìm máy chủ” hoặc nhập địa chỉ trước nhé.")
-                        .setPositiveButton("Tự tìm máy chủ", (d, w) -> discover(false))
-                        .setNegativeButton("Đóng", null)
-                        .show();
-            }
-        });
+        // AI chạy ngay trên điện thoại nên không cần máy chủ
+        startActivity(new Intent(this, QuickCountActivity.class));
     }
 
     private void confirmLogout() {
@@ -220,7 +247,7 @@ public class MainActivity extends AppCompatActivity {
     private void refreshStatus(InfoCallback then) {
         String url = ServerStore.get(this);
         if (url.isEmpty()) {
-            setStatus(R.color.ink3, "Chưa chọn máy chủ. Bấm “Tự tìm máy chủ” hoặc nhập địa chỉ hiện trên cửa sổ chay_api_cho_app.bat.");
+            setStatus(R.color.ink3, "Chưa dùng máy chủ. Không bắt buộc: app đếm quả ngay trên điện thoại. Có laptop chạy chay_api_cho_app.bat thì bấm “Tự tìm máy chủ”.");
             ServerStore.last = null;
             if (then != null) then.on(null);
             return;
@@ -232,8 +259,8 @@ public class MainActivity extends AppCompatActivity {
                 if (isFinishing()) return;
                 ServerStore.last = info;
                 if (info == null) {
-                    setStatus(R.color.err, "Không kết nối được " + url
-                            + ". Kiểm tra laptop đã chạy chay_api_cho_app.bat và cùng mạng Wi-Fi, rồi bấm “Tự tìm máy chủ”.");
+                    setStatus(R.color.ripe, "Chưa kết nối được " + url
+                            + " — app vẫn đếm ngay trên điện thoại. Muốn dùng máy chủ: chạy chay_api_cho_app.bat trên laptop, cùng Wi-Fi, rồi bấm “Tự tìm máy chủ”.");
                 } else {
                     setStatus(info.modelOk ? R.color.ok : R.color.ripe, info.describe());
                 }
@@ -250,16 +277,18 @@ public class MainActivity extends AppCompatActivity {
     private void connect() {
         String url = ServerStore.normalize(addressInput.getText() == null ? "" : addressInput.getText().toString());
         if (url.isEmpty()) {
-            setStatus(R.color.err, "Địa chỉ chưa đúng. Nhập dạng 192.168.1.5:8000 hoặc http://192.168.1.5:8000.");
+            addressLayout.setError("Địa chỉ chưa đúng. Nhập dạng 192.168.1.5:8000.");
+            addressInput.requestFocus();
             return;
         }
+        addressLayout.setError(null);
         setStatus(R.color.ink3, "Đang kiểm tra " + url + "…");
         io.execute(() -> {
             ServerInfo info = ServerScanner.check(url, 6000, "");
             main.post(() -> {
                 if (info == null) {
-                    setStatus(R.color.err, "Không thấy máy chủ FruitCount ở " + url
-                            + ". Kiểm tra địa chỉ, laptop đã chạy chay_api_cho_app.bat và cùng Wi-Fi.");
+                    addressLayout.setError("Không thấy máy chủ FruitCount ở địa chỉ này.");
+                    setStatus(R.color.err, "Kiểm tra địa chỉ, laptop đã chạy chay_api_cho_app.bat và điện thoại cùng Wi-Fi.");
                 } else {
                     useServer(info);
                 }

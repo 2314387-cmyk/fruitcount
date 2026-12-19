@@ -44,6 +44,110 @@
         <item name="cornerRadius">12dp</item>
     </style>
 
+    <!-- Ô nhập: nhãn đặt phía trên (FieldLabel), trong ô không có chữ gợi ý nổi -->
+    <style name="FieldLabel">
+        <item name="android:textColor">@color/ink2</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:layout_marginBottom">6dp</item>
+    </style>
+
+    <style name="Field" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="hintEnabled">false</item>
+        <item name="boxBackgroundMode">outline</item>
+        <item name="boxBackgroundColor">@color/sunk</item>
+        <item name="boxStrokeColor">@color/field_stroke</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxStrokeWidthFocused">2dp</item>
+        <item name="boxCornerRadiusTopStart">12dp</item>
+        <item name="boxCornerRadiusTopEnd">12dp</item>
+        <item name="boxCornerRadiusBottomStart">12dp</item>
+        <item name="boxCornerRadiusBottomEnd">12dp</item>
+        <item name="startIconTint">@color/ink3</item>
+        <item name="endIconTint">@color/ink3</item>
+        <item name="errorTextColor">@color/err</item>
+        <item name="boxStrokeErrorColor">@color/err</item>
+        <item name="errorIconTint">@color/err</item>
+        <item name="helperTextTextColor">@color/ink3</item>
+        <item name="placeholderTextColor">@color/ink3</item>
+        <item name="android:textColorHint">@color/ink3</item>
+    </style>
+
+    <style name="Field.Dropdown" parent="Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
+        <item name="hintEnabled">false</item>
+        <item name="boxBackgroundMode">outline</item>
+        <item name="boxBackgroundColor">@color/sunk</item>
+        <item name="boxStrokeColor">@color/field_stroke</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxStrokeWidthFocused">2dp</item>
+        <item name="boxCornerRadiusTopStart">12dp</item>
+        <item name="boxCornerRadiusTopEnd">12dp</item>
+        <item name="boxCornerRadiusBottomStart">12dp</item>
+        <item name="boxCornerRadiusBottomEnd">12dp</item>
+        <item name="startIconTint">@color/ink3</item>
+        <item name="endIconTint">@color/ink3</item>
+        <item name="errorTextColor">@color/err</item>
+        <item name="boxStrokeErrorColor">@color/err</item>
+        <item name="errorIconTint">@color/err</item>
+        <item name="helperTextTextColor">@color/ink3</item>
+        <item name="placeholderTextColor">@color/ink3</item>
+        <item name="android:textColorHint">@color/ink3</item>
+    </style>
+
+    <style name="FieldInput">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:minHeight">52dp</item>
+    </style>
+
+    <style name="ToggleButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="backgroundTint">@color/toggle_bg</item>
+        <item name="android:textColor">@color/toggle_fg</item>
+        <item name="iconTint">@color/toggle_fg</item>
+        <item name="strokeColor">@color/rule2</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="iconPadding">4dp</item>
+        <item name="iconSize">18dp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+    </style>
+
+    <!-- Ô thao tác lớn có biểu tượng phía trên (Chụp ảnh, Quay video…) -->
+    <style name="Tile" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">88dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="backgroundTint">@color/sheet2</item>
+        <item name="strokeColor">@color/rule2</item>
+        <item name="cornerRadius">16dp</item>
+        <item name="iconGravity">top</item>
+        <item name="iconTint">@color/ripe</item>
+        <item name="iconSize">28dp</item>
+        <item name="iconPadding">8dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+
+    <style name="Tile.Primary">
+        <item name="backgroundTint">@color/ripe</item>
+        <item name="android:textColor">@color/on_ripe</item>
+        <item name="iconTint">@color/on_ripe</item>
+        <item name="strokeColor">@color/ripe</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Banner">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:drawablePadding">10dp</item>
+        <item name="android:gravity">center_vertical</item>
+    </style>
+
     <style name="Muted">
         <item name="android:textColor">@color/ink3</item>
         <item name="android:textSize">13sp</item>

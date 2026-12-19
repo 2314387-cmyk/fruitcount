@@ -75,9 +75,10 @@ public class AnalysisDetailActivity extends AppCompatActivity {
                     }
                     panel.resultView.setImage(b);
                     String meta = Iso.pretty(a.createdAt)
-                            + ("video".equals(a.kind) ? " · video (xem chi tiết từng quả trên web)" : "")
-                            + (a.yieldG > 0 ? String.format(" · ước %.1f kg quả chín", a.yieldG / 1000) : "")
-                            + ("android".equals(a.source) ? " · đếm từ app" : " · đếm trên web");
+                            + (a.isVideo() ? " · video" + (a.frames > 0 ? ", " + a.frames + " khung" : "") + " · ảnh là khung hình đại diện" : "")
+                            + (a.yieldG > 0 ? String.format(java.util.Locale.getDefault(), " · ước %.1f kg quả chín", a.yieldG / 1000) : "")
+                            + ("device".equals(a.engine) ? " · đếm trên điện thoại" : "android".equals(a.source) ? " · đếm từ app" : " · đếm trên web")
+                            + (a.pending ? "\nĐã lưu trên máy, chờ đồng bộ lên Firebase khi có mạng." : "");
                     panel.show(a.toResult(b.getWidth(), b.getHeight()), a.cropMode, meta);
                 });
             });

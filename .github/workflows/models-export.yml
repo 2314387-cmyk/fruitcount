@@ -1,0 +1,42 @@
+# Xuất model YOLO sang ONNX cho app Android chạy offline; kết quả đưa lên nhánh models-onnx
+name: Xuất model cho điện thoại
+
+on:
+  push:
+    branches: [android-offline]
+    paths: ['android/ci/export_models.py', 'backend/weights/**', '.github/workflows/models-export.yml']
+  workflow_dispatch:
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Cài thư viện (PyTorch bản CPU)
+        run: |
+          pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install -q -r backend/requirements.txt || pip install -q "ultralytics>=8.4" opencv-python-headless lap
+          pip install -q onnx onnxslim onnxruntime
+          python -c "import ultralytics, onnx, onnxruntime; print(ultralytics.__version__, onnx.__version__, onnxruntime.__version__)"
+      - name: Xuất ONNX + so sánh với máy chủ
+        run: |
+          set -o pipefail
+          python android/ci/export_models.py /tmp/models 2>&1 | tee /tmp/export.log
+      - name: Đưa lên nhánh models-onnx
+        if: always()
+        run: |
+          mkdir -p /tmp/models && cp /tmp/export.log /tmp/models/ || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan models-onnx
+          git rm -rfq . || true
+          git clean -fdxq || true
+          cp -r /tmp/models/. .
+          echo "${GITHUB_SHA}" > COMMIT.txt
+          git add -A && git commit -qm "Model ONNX ${GITHUB_SHA::7}" && git push -fq origin models-onnx

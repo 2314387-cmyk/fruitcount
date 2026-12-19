@@ -73,7 +73,9 @@ public class AnalysisAdapter extends RecyclerView.Adapter<AnalysisAdapter.Holder
         boolean video = "video".equals(a.kind);
         h.title.setText(a.total + " " + Fruit.unit(crop) + (crops.length() > 0 ? " · " + crops : "") + (video ? " · video" : ""));
         String plot = plotNames != null && a.plotId != null ? plotNames.get(a.plotId) : null;
-        h.sub.setText(Iso.pretty(a.createdAt) + (plot != null ? " · " + plot : "") + ("android".equals(a.source) ? " · từ app" : ""));
+        String from = "device".equals(a.engine) ? " · đếm trên điện thoại" : "android".equals(a.source) ? " · từ app" : "";
+        h.sub.setText(Iso.pretty(a.createdAt) + (plot != null ? " · " + plot : "") + from);
+        h.sync.setVisibility(a.pending ? View.VISIBLE : View.GONE);
         int pct = a.total > 0 ? Math.round(a.ripe * 100f / a.total) : 0;
         h.ripe.setText(Fruit.ripeName(crop, "chin") + " " + a.ripe + " · " + Fruit.ripeName(crop, "chua_chin") + " " + a.unripe
                 + " · Hỏng " + a.bad + " · " + pct + "%");
@@ -110,6 +112,7 @@ public class AnalysisAdapter extends RecyclerView.Adapter<AnalysisAdapter.Holder
         final TextView title;
         final TextView sub;
         final TextView ripe;
+        final TextView sync;
 
         Holder(View v) {
             super(v);
@@ -117,6 +120,7 @@ public class AnalysisAdapter extends RecyclerView.Adapter<AnalysisAdapter.Holder
             title = v.findViewById(R.id.title);
             sub = v.findViewById(R.id.sub);
             ripe = v.findViewById(R.id.ripe);
+            sync = v.findViewById(R.id.syncBadge);
         }
     }
 }
