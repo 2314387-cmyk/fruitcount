@@ -148,7 +148,7 @@ Chọn YOLO11m vì xếp mức và đếm ảnh thật tốt hơn; đổi lại 
 ## Viền theo hình củ (19/12/2026)
 Model cà rốt chỉ ra khung chữ nhật. Máy chủ vẽ thêm viền sát từng củ bằng màu (`backend/app/outline.py`, ~40 ms mỗi ảnh): lấy màu ở giữa khung, giữ vùng cùng màu, cắt chỗ dính sang củ bên cạnh, giữ lại đầu nhọn, làm trơn mép. App vẽ viền chấm quanh củ và ghi số thứ tự ngay trên củ; viền được lưu cùng kết quả.
 
-Khung không còn phần củ nào của riêng nó mà nằm gọn trong khung khác đã có viền thì bị coi là đếm trùng và bỏ. Thử trên 118 ảnh (80 ảnh ghép nhiều củ + 30 ảnh 2×2 + 8 ảnh không có củ, tổng 461 củ, chọn Cà rốt):
+Khung không còn phần củ nào của riêng nó mà nằm gọn trong khung khác đã có viền thì bị coi là đếm trùng và bỏ. Thử trên 118 ảnh (80 ảnh ghép nhiều củ + 30 ảnh 2×2 + 8 ảnh không có củ, tổng 461 củ, chọn Cà rốt; model cà rốt đang chạy trên máy là bản đã học thêm trên app lúc 7:41, bản lần 4 gốc lưu ở `backend/weights/extra_cu/carot_truoc_hoc_them_20261219_074135.pt`):
 
 | | Trước | Sau |
 |---|---|---|
