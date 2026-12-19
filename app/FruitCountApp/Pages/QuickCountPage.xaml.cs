@@ -84,7 +84,12 @@ public partial class QuickCountPage : ContentPage
 	{
 		try
 		{
+#if NET10_0_OR_GREATER
+			var picked = await MediaPicker.Default.PickPhotosAsync(PickerOptions("Chọn ảnh quả"));
+			var photo = picked?.FirstOrDefault();
+#else
 			var photo = await MediaPicker.Default.PickPhotoAsync(PickerOptions("Chọn ảnh quả"));
+#endif
 			if (photo is not null)
 				await UsePhotoAsync(photo);
 		}
@@ -102,6 +107,7 @@ public partial class QuickCountPage : ContentPage
 	{
 		var options = new MediaPickerOptions { Title = title };
 #if NET10_0_OR_GREATER
+		options.SelectionLimit = 1;
 		// xoay ảnh đúng chiều và thu về tối đa 2048 px: gửi nhanh hơn, máy chủ vẫn đếm tốt
 		options.MaximumWidth = 2048;
 		options.MaximumHeight = 2048;

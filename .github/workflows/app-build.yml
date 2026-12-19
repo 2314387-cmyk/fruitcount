@@ -8,28 +8,29 @@ on:
   workflow_dispatch:
 
 jobs:
-  android:
-    runs-on: ubuntu-latest
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, sdk: '10', target: android, workload: maui-android, tfm: android }
+          - { os: windows-latest, sdk: '10', target: windows, workload: maui-windows, tfm: windows10.0.19041.0 }
+          - { os: ubuntu-latest, sdk: '11', target: android, workload: maui-android, tfm: android }
+    name: ${{ matrix.target }} (.NET ${{ matrix.sdk }})
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
-      - name: Cài workload MAUI cho Android
-        run: dotnet workload install maui-android
-      - name: Build Android
-        run: dotnet build app/FruitCountApp/FruitCountApp.csproj -c Debug
-
-  windows:
-    runs-on: windows-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '10.0.x'
-      - name: Cài workload MAUI
-        run: dotnet workload install maui
-      - name: Build Windows
-        run: dotnet build app/FruitCountApp/FruitCountApp.csproj -c Debug -f net10.0-windows10.0.19041.0
+          dotnet-version: '${{ matrix.sdk }}.0.x'
+      - name: Dùng đúng bản .NET ${{ matrix.sdk }}
+        shell: bash
+        run: |
+          v=$(dotnet --list-sdks | grep "^${{ matrix.sdk }}\." | tail -1 | cut -d' ' -f1)
+          dotnet new globaljson --sdk-version "$v" --force
+          echo "::notice::.NET SDK $v"
+      - name: Cài workload ${{ matrix.workload }}
+        run: dotnet workload install ${{ matrix.workload }}
+      - name: Build
+        run: dotnet build app/FruitCountApp/FruitCountApp.csproj -c Debug -f net${{ matrix.sdk }}.0-${{ matrix.tfm }}
