@@ -68,7 +68,7 @@
                             <Button Grid.Column="1" Text="Kết nối" Clicked="OnConnectClicked" />
                         </Grid>
 
-                        <Button x:Name="DiscoverButton" Text="Tự tìm máy chủ (Wi-Fi hoặc cáp USB)" Clicked="OnDiscoverClicked" />
+                        <Button x:Name="DiscoverButton" Text="Tự tìm máy chủ" Clicked="OnDiscoverClicked" />
 
                         <Grid x:Name="ScanRow" ColumnDefinitions="Auto,*" ColumnSpacing="10" IsVisible="False">
                             <ActivityIndicator IsRunning="True" WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />

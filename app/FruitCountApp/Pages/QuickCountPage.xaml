@@ -13,8 +13,8 @@
                     <Label Text="Loại quả" Style="{StaticResource Muted}" />
                     <Picker x:Name="CropPicker" Title="Chọn loại quả" />
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                        <Button x:Name="CaptureButton" Text="📷  Chụp ảnh" Style="{StaticResource Primary}" Clicked="OnCaptureClicked" />
-                        <Button x:Name="PickButton" Grid.Column="1" Text="🖼  Chọn ảnh" Clicked="OnPickClicked" />
+                        <Button x:Name="CaptureButton" Text="Chụp ảnh" Style="{StaticResource Primary}" Clicked="OnCaptureClicked" />
+                        <Button x:Name="PickButton" Grid.Column="1" Text="Chọn ảnh" Clicked="OnPickClicked" />
                     </Grid>
                 </VerticalStackLayout>
             </Border>

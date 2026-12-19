@@ -411,7 +411,7 @@ public partial class MainPage : ContentPage
 		{
 			_scanCts.Dispose();
 			_scanCts = null;
-			DiscoverButton.Text = "Tự tìm máy chủ (Wi-Fi hoặc cáp USB)";
+			DiscoverButton.Text = "Tự tìm máy chủ";
 		}
 	}
 
