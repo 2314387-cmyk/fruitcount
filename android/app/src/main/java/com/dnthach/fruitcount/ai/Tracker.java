@@ -17,8 +17,9 @@ public final class Tracker {
         public final int id;
         public Det last;
         float vx, vy;
-        public int hits, misses, firstFrame, bestFrame;
+        public int hits, misses, firstFrame, lastFrame, bestFrame, cls;
         public float bestScore;
+        public float[] bestBox;
         final Map<String, Float> votes = new LinkedHashMap<>();
 
         Track(int id, Det d, int frame) {
@@ -26,8 +27,11 @@ public final class Tracker {
             this.last = d.copy();
             this.hits = 1;
             this.firstFrame = frame;
+            this.lastFrame = frame;
             this.bestFrame = frame;
             this.bestScore = d.score;
+            this.bestBox = new float[]{d.x1, d.y1, d.x2, d.y2};
+            this.cls = d.cls;
             vote(d);
         }
 
@@ -138,9 +142,12 @@ public final class Tracker {
             tr.hits++;
             tr.misses = 0;
             tr.vote(d);
+            tr.lastFrame = frame;
             if (d.score > tr.bestScore) {
                 tr.bestScore = d.score;
                 tr.bestFrame = frame;
+                tr.bestBox = new float[]{d.x1, d.y1, d.x2, d.y2};
+                tr.cls = d.cls;
             }
             ids[i] = tr.id;
         }

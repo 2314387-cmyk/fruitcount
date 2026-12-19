@@ -212,7 +212,7 @@ export async function analyze(page, q) {
     if (V.src !== it.url) { V.load(it.url, it.kind); V.src = it.url; }
     V.hidden = new Set(); V.set(it.res || null, it.items || []);
     if (it.status === 'ready') V.busy(true, 'Chưa phân tích · bấm “Bắt đầu phân tích”', false);
-    else V.busy(it.status === 'run' || it.status === 'wait', it.status === 'wait' ? 'Đang chờ đến lượt…' : it.kind === 'video' ? (it.prog ? progText(it.prog) : 'Đang gửi video lên máy chủ…') : 'Đang tìm và phân loại quả…');
+    else V.busy(it.status === 'run' || it.status === 'wait', it.status === 'wait' ? 'Đang chờ đến lượt…' : it.kind === 'video' ? (it.prog ? progText(it.prog) : api.usingDevice() ? 'Đang đếm video trên điện thoại…' : 'Đang gửi video lên máy chủ…') : api.usingDevice() ? 'Đang đếm trên điện thoại…' : 'Đang tìm và phân loại quả…');
     $('#fname').textContent = it.sample ? it.res.sample.title : shortName(it.name, 60); $('#fname').title = it.name;
     $('#credit').hidden = !it.sample; if (it.sample) $('#credit').textContent = it.res.sample.credit;
     $('#save').textContent = it.status === 'saved' ? 'Đã lưu' : 'Lưu vào lịch sử'; $('#save').disabled = it.status !== 'done';

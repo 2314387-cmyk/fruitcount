@@ -37,7 +37,9 @@ public final class NativeHost {
     /** Địa chỉ mở web, kèm máy chủ phân tích (web tự lưu vào Cài đặt) và trang cần mở (vd "/analysis/abc"). */
     public static String startUrl(String api, String route) {
         StringBuilder u = new StringBuilder(ORIGIN + "/index.html?app=android");
-        if (api != null && !api.isEmpty()) u.append("&api=").append(Uri.encode(api));
+        u.append("&api=").append(api == null ? "" : Uri.encode(api)); // trống = chưa có máy chủ → phần web đếm bằng AI trên điện thoại
+        String emu = com.dnthach.fruitcount.BuildConfig.FIREBASE_EMULATOR;
+        if (!emu.isEmpty()) u.append("&emu=").append(Uri.encode(emu)); // bản kiểm thử: phần web cũng dùng Firebase Emulator
         if (route != null && !route.isEmpty()) u.append("#").append(route.startsWith("/") ? route : "/" + route);
         return u.toString();
     }

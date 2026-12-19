@@ -464,13 +464,13 @@ public class QuickCountActivity extends AppCompatActivity {
                 Engine engine = OnDevice.engine(this);
                 VideoAnalyzer.Out out = VideoAnalyzer.analyze(this, uri, engine, crop, new VideoAnalyzer.Progress() {
                     @Override
-                    public void on(int done, int total) {
+                    public void on(int done, int total, int count) {
                         main.post(() -> {
                             if (id != runId) return;
                             busyProgress.setIndeterminate(false);
                             busyProgress.setMax(total);
                             busyProgress.setProgressCompat(done, true);
-                            busyText.setText(String.format(Locale.getDefault(), "Đang đếm video trên điện thoại… khung %d/%d", done, total));
+                            busyText.setText(String.format(Locale.getDefault(), "Đang đếm video trên điện thoại… khung %d/%d · đã thấy %d quả", done, total, count));
                         });
                     }
 

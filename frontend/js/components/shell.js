@@ -105,6 +105,6 @@ export async function refreshAlerts() {
 }
 export async function checkApi() {
   const el = $('#apiDot'); if (!el) return; el.className = 'api';
-  try { const h = await api.health(); el.classList.add(h.ok ? 'ok' : 'warn'); el.lastElementChild.textContent = h.ok ? `Máy chủ sẵn sàng (${h.model})` : 'Máy chủ chưa có model'; el.title = h.ok ? '' : h.detail; }
+  try { const h = await api.health(); el.classList.add(h.ok ? 'ok' : 'warn'); el.lastElementChild.textContent = h.device ? 'AI trên điện thoại sẵn sàng' : h.ok ? `Máy chủ sẵn sàng (${h.model})` : 'Máy chủ chưa có model'; el.title = h.ok ? '' : h.detail; }
   catch (e) { el.classList.add('err'); el.lastElementChild.textContent = 'Chưa kết nối máy chủ'; el.title = e.message; }
 }

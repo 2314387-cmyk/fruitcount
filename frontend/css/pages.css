@@ -172,7 +172,7 @@
 .todo a{display:grid; text-decoration:none}.todo span{font-size:.84rem; color:var(--ink-2)}
 .onboard li.done{color:var(--ink-3)}
 .onboard li.done::marker{content:"✓  "; color:var(--ok); font-weight:800}
-.trio{display:flex; align-items:end; gap:1rem; height:120px; margin-bottom:.5rem}
+.trio{display:flex; align-items:center; justify-content:center; gap:clamp(.35rem,2.5vw,1rem); height:clamp(84px,28vw,120px); max-width:100%; margin-bottom:.5rem}
 .trio .fruit-art{height:100%; width:auto; filter:drop-shadow(0 8px 10px rgba(0,0,0,.18))}
 .trio .fruit-art:nth-child(2){height:120%}
 

@@ -131,6 +131,21 @@ curl -s -X POST -H "Authorization: Bearer owner" -H "Content-Type: application/j
   > $OUT/firestore_analyses.json || true
 echo "Firestore (emulator) có $(grep -o '"fileName"' $OUT/firestore_analyses.json | wc -l) lần đếm" | tee -a $OUT/ket_qua.txt
 
+# ---------- phần web (FruitCount đầy đủ): trang Phân tích đếm bằng AI trên điện thoại, không có máy chủ ----------
+adb shell am start -n $PKG/.WebAppActivity --es route /analyze >/dev/null
+sleep 25
+shot web_phan_tich_trong
+adb shell am start -a android.intent.action.SEND -t image/jpeg --eu android.intent.extra.STREAM "file://$DIR/dau.jpg" -n $PKG/.WebAppActivity >/dev/null
+sleep 8
+shot web_phan_tich
+tap "Bắt đầu phân tích"; sleep 3
+shot web_dang_dem
+for i in $(seq 1 40); do dump w; grep -q "Lưu vào lịch sử\|quả</" $OUT/ui_w.xml && grep -qE 'text="[0-9]+"' $OUT/ui_w.xml && break; sleep 3; done
+sleep 2
+shot web_ket_qua
+grep -oE 'text="[^"]*(quả|AI trên điện thoại|máy chủ)[^"]*"' $OUT/ui_w.xml | head -8 | sed 's/^/Web: /' | tee -a $OUT/ket_qua.txt
+adb shell input keyevent 4; sleep 1
+
 # ---------- chữ hệ thống cỡ lớn ----------
 adb shell settings put system font_scale 1.3; sleep 2
 adb shell am start -n $PKG/.QuickCountActivity >/dev/null; sleep 4

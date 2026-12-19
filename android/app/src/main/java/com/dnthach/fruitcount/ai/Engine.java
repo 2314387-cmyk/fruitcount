@@ -112,11 +112,19 @@ public final class Engine {
     // ===================== ảnh =====================
 
     public Result image(ImageSource img, String crop, Progress progress) throws OrtException {
+        return image(img, crop, progress, null, true);
+    }
+
+    /**
+     * userConf: ngưỡng chung do người dùng chọn (null = ngưỡng riêng từng loại quả).
+     * tiled: false = không phóng to / cắt ô, một lượt ở 960 (như tiled=off của máy chủ, nhanh hơn).
+     */
+    public Result image(ImageSource img, String crop, Progress progress, Float userConf, boolean tiled) throws OrtException {
         long t0 = System.currentTimeMillis();
         boolean auto = crop == null || crop.isEmpty() || "auto".equals(crop);
         String cropSel = auto ? null : crop;
         int w = img.width(), h = img.height();
-        float conf = minThreshold();
+        float conf = userConf != null ? userConf : minThreshold();
         List<FruitModel> subs = modelsFor(cropSel), small = new ArrayList<>(), big = new ArrayList<>();
         for (FruitModel m : subs) (m.big ? big : small).add(m);
 
@@ -125,7 +133,9 @@ public final class Engine {
         float k = 1f;
         boolean useTiles = false;
         ImageSource smallImg = img;
-        if (!small.isEmpty()) {
+        if (!small.isEmpty() && !tiled) {
+            plan.add(new Pass(img, 0, 0, w, h, 960, small, false));
+        } else if (!small.isEmpty()) {
             if (Math.max(w, h) < 1100) {
                 k = Math.min(2f, 2200f / Math.max(w, h));
                 smallImg = new ScaledSource(img, k);
@@ -189,7 +199,7 @@ public final class Engine {
             String[] info = Classes.parse(nameOf(d.cls));
             d.crop = cropSel != null && !info[0].equals(cropSel) ? cropSel : info[0];
             d.ripeness = info[1];
-            if (d.score >= threshold(d.crop)) kept.add(d);
+            if (d.score >= (userConf != null ? userConf : threshold(d.crop))) kept.add(d);
         }
         if (mixed) kept = arbitrate(kept, (float) w * h);
 

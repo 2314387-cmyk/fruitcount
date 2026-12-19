@@ -27,7 +27,7 @@ export async function settingsPage(page) {
   $('#saveApi').onclick = () => { saveSettings({ apiUrl: $('#api').value.trim() }); toast('Đã lưu địa chỉ API.', 'ok'); checkApi(); };
   $('#testApi').onclick = async (e) => {
     saveSettings({ apiUrl: $('#api').value.trim() }); setBusy(e.target, true, 'Đang kiểm tra…');
-    try { const h = await api.health(); $('#apiRes').textContent = h.ok ? `Kết nối được. Model ${h.model}, ${h.classes} lớp, tác vụ ${h.task}.` : `Kết nối được nhưng chưa có model: ${h.detail}`; }
+    try { const h = await api.health(); $('#apiRes').textContent = h.device ? 'Chưa kết nối máy chủ: ảnh và video được đếm bằng AI ngay trên điện thoại (không cần mạng).' : h.ok ? `Kết nối được. Model ${h.model}, ${h.classes} lớp, tác vụ ${h.task}.` : `Kết nối được nhưng chưa có model: ${h.detail}`; }
     catch (x) { $('#apiRes').textContent = x.message; } finally { setBusy(e.target, false); checkApi(); }
   };
   $('#fb').onclick = firebaseDialog;

@@ -67,6 +67,7 @@ public class WebAppActivity extends AppCompatActivity {
     private View cover, coverSpinner, retryButton, coverIcon, coverTitle, offlineButton;
     private Object netWatch;
     private boolean offlineShown;
+    private NativeAI nativeAI;
     private TextView coverText;
     private boolean loaded;
     private final ExecutorService io = Executors.newSingleThreadExecutor();
@@ -116,6 +117,9 @@ public class WebAppActivity extends AppCompatActivity {
         if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
             WebView.setWebContentsDebuggingEnabled(true); // gỡ lỗi trang bằng chrome://inspect trên laptop
         }
+        // phần web đếm bằng AI trên điện thoại khi không có máy chủ (xem frontend/js/services/app.js → nativeAnalyze)
+        nativeAI = new NativeAI(this, web);
+        web.addJavascriptInterface(nativeAI, "FCNative");
         web.setWebViewClient(new AppClient());
         web.setWebChromeClient(new AppChrome());
         web.setDownloadListener((url, ua, cd, mime, len) -> openExternal(url));
@@ -145,6 +149,7 @@ public class WebAppActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         com.dnthach.fruitcount.util.Net.stop(this, netWatch);
+        if (nativeAI != null) nativeAI.shutdown();
         io.shutdownNow();
         if (web != null) {
             web.stopLoading();

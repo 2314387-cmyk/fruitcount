@@ -86,7 +86,9 @@ public class AnalyzeResult {
             Detection d = new Detection(t.id, new RectF(l.x1, l.y1, l.x2, l.y2), t.bestScore, lab[0], lab[1], null);
             counted.add(d);
         }
-        AnalyzeResult a = new AnalyzeResult(o.width, o.height, o.ms, o.model, items);
+        // khung vẽ theo khung hình đại diện (đã thu nhỏ), không theo kích thước video gốc
+        int kw = o.keyframe != null ? o.keyframe.getWidth() : o.width, kh = o.keyframe != null ? o.keyframe.getHeight() : o.height;
+        AnalyzeResult a = new AnalyzeResult(kw, kh, o.ms, o.model, items);
         a.counted = counted;
         a.engine = "device";
         a.frames = o.frames;

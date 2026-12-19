@@ -1,4 +1,5 @@
 import { settings } from './config.js';
+import { hasNative, nativeAnalyze } from './app.js';
 
 export function base() {
   const u = (settings().apiUrl || '').trim().replace(/\/$/, '');
@@ -15,13 +16,41 @@ async function call(path, opts = {}) {
   if (!res.ok) throw Object.assign(new Error(typeof body.detail === 'string' && body.detail !== 'Not Found' ? body.detail : `Máy chủ trả lỗi ${res.status}.`), { status: res.status });
   return body;
 }
-export const health = () => call('/api/health');
+// Trong app Android: chưa có máy chủ (hoặc không kết nối được) thì AI chạy ngay trên điện thoại
+const DEVICE = { ok: true, device: true, model: 'AI trên điện thoại', classes: 10, task: 'detect', detail: '' };
+let probe = { url: '', ok: false, at: 0 };
+/** Máy chủ có trả lời trong 2,5 giây không (nhớ kết quả 30 giây) — tránh treo lâu khi địa chỉ cũ không còn. */
+async function serverUp() {
+  const u = base(); if (!u) return false;
+  if (probe.url === u && Date.now() - probe.at < 30000) return probe.ok;
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 2500);
+  let ok = false;
+  try { ok = (await fetch(u + '/api/health', { signal: ac.signal })).ok; } catch {}
+  clearTimeout(t); probe = { url: u, ok, at: Date.now() };
+  return ok;
+}
+const useDevice = async () => hasNative() && !(await serverUp());
+/** Đang dùng bộ đếm trên điện thoại (app Android, chưa có / không kết nối được máy chủ). */
+export const usingDevice = () => hasNative() && (!base() || (probe.url === base() && !probe.ok));
+const offline = (e) => hasNative() && (e.status === 0 || e.status === 503);
+export async function health() {
+  if (await useDevice()) return DEVICE;
+  try { return await call('/api/health'); } catch (e) { if (offline(e)) return DEVICE; throw e; }
+}
 export const classes = () => call('/api/classes');
-export function analyzeImage(file, o) {
+export async function analyzeImage(file, o) {
+  if (await useDevice()) return nativeAnalyze(file, 'image', o);
+  try { return await serverImage(file, o); } catch (e) { if (offline(e)) return nativeAnalyze(file, 'image', o); throw e; }
+}
+function serverImage(file, o) {
   const fd = new FormData(); fd.append('file', file); fd.append('conf', o.conf); fd.append('tiled', o.tiled ? 'auto' : 'off'); fd.append('imgsz', o.tiled ? 1280 : 960); fd.append('crop', o.crop || 'auto');
   return call('/api/analyze/image', { method: 'POST', body: fd });
 }
 export async function analyzeVideo(file, o, onProgress) {
+  if (await useDevice()) return nativeAnalyze(file, 'video', o, onProgress);
+  try { return await serverVideo(file, o, onProgress); } catch (e) { if (offline(e)) return nativeAnalyze(file, 'video', o, onProgress); throw e; }
+}
+async function serverVideo(file, o, onProgress) {
   const fd = new FormData(); fd.append('file', file);
   for (const [k, v] of Object.entries({ crop: o.crop || 'auto', conf: o.conf, tracker: o.tracker, min_hits: o.minHits, line: o.line || '', stride: 0 })) fd.append(k, v);
   let job;

@@ -8,26 +8,38 @@ import android.os.Build;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
- * Đếm quả trong video ngay trên điện thoại: lấy đều khoảng 3 khung mỗi giây, tìm quả trên từng khung (một lượt 640),
- * theo dõi để mỗi quả chỉ đếm một lần. Chọn một model như máy chủ (model khoanh được nhiều quả hơn ở vài khung đầu).
+ * Đếm quả trong video ngay trên điện thoại: lấy đều khoảng 3 khung mỗi giây (tối đa 90 khung), tìm quả trên từng
+ * khung (một lượt 640), theo dõi để mỗi quả chỉ đếm một lần. Chọn một model như máy chủ (model khoanh được nhiều
+ * quả hơn ở vài khung đầu). Ghi lại khung của từng quả theo số thứ tự khung hình gốc để trang web vẽ khi phát video.
  */
 public final class VideoAnalyzer {
     public interface Progress {
-        void on(int done, int total);
+        void on(int done, int total, int count);
 
         boolean cancelled();
     }
 
     public static final class Out {
+        /** Khung hình có nhiều quả nhất (đã thu nhỏ ≤ 960 px) và các quả trên đó (toạ độ khung thu nhỏ). */
         public Bitmap keyframe;
         public List<Det> keyDets = new ArrayList<>();
         public List<Tracker.Track> tracks = new ArrayList<>();
-        public int frames, rawIds, width, height;
+        public int frames, rawIds;
+        /** Kích thước video gốc (đã xoay đúng chiều) và tỉ lệ gốc / khung thu nhỏ. */
+        public int width, height;
+        public float scale = 1f;
         public long durationMs, ms;
-        public double fps;
+        /** Số khung trên giây của video gốc, bước nhảy giữa hai khung được đếm, tổng số khung. */
+        public double fps, videoFps;
+        public int stride, framesTotal, lastFrame;
+        /** Số khung gốc → các khung [mã quả, x1, y1, x2, y2, mã lớp] (toạ độ video gốc). */
+        public final Map<Integer, List<float[]>> boxes = new LinkedHashMap<>();
+        public final List<int[]> timeline = new ArrayList<>();
         public String model = "";
     }
 
@@ -35,6 +47,10 @@ public final class VideoAnalyzer {
     }
 
     public static Out analyze(Context ctx, Uri uri, Engine engine, String crop, Progress p) throws Exception {
+        return analyze(ctx, uri, engine, crop, 3, p);
+    }
+
+    public static Out analyze(Context ctx, Uri uri, Engine engine, String crop, int minHits, Progress p) throws Exception {
         long t0 = System.currentTimeMillis();
         MediaMetadataRetriever mr = new MediaMetadataRetriever();
         try {
@@ -49,22 +65,39 @@ public final class VideoAnalyzer {
                 vw = vh;
                 vh = t;
             }
-            int n = (int) Math.max(6, Math.min(90, Math.round(dur / 1000.0 * 3)));
+            double fps = 0;
+            if (Build.VERSION.SDK_INT >= 28) {
+                long count = parse(mr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_FRAME_COUNT));
+                if (count > 0) fps = count * 1000.0 / dur;
+            }
+            if (!(fps >= 1 && fps <= 240)) fps = 30;
+            int total = (int) Math.floor(dur / 1000.0 * fps);
+            int stride = Math.max(1, (int) Math.round(fps / 3));
+            if (total / stride > 90) stride = (int) Math.ceil(total / 90.0);
+            int n = Math.max(1, total / stride);
+
             Out out = new Out();
             out.durationMs = dur;
-            out.fps = n * 1000.0 / dur;
+            out.videoFps = fps;
+            out.stride = stride;
+            out.framesTotal = total;
+            out.fps = fps / stride;
+            out.width = vw;
+            out.height = vh;
 
             // model: theo loại quả đã chọn; tự nhận diện → thử 3 khung đầu, chọn model khoanh được nhiều quả hơn
             List<FruitModel> subs = engine.modelsFor(crop);
-            int total = n;
-            List<Bitmap> probes = new ArrayList<>();
+            Map<Integer, Bitmap> probes = new LinkedHashMap<>();
             if (subs.size() > 1) {
                 float best = -1;
                 FruitModel pick = subs.get(0);
-                for (int i = 0; i < Math.min(3, n); i++) probes.add(frame(mr, (long) ((i + 0.5) * dur * 1000 / n), vw, vh));
+                for (int i = 0; i < Math.min(3, n); i++) probes.put(i, frame(mr, us(i * stride, fps), vw, vh));
                 for (FruitModel m : subs) {
                     float score = 0;
-                    for (Bitmap b : probes) if (b != null) for (Det d : engine.frame(new BitmapSource(b), Collections.singletonList(m), crop)) score += d.score;
+                    for (Bitmap b : probes.values()) {
+                        if (b == null) continue;
+                        for (Det d : engine.frame(new BitmapSource(b), Collections.singletonList(m), crop)) score += d.score;
+                    }
                     if (score > best) {
                         best = score;
                         pick = m;
@@ -78,13 +111,22 @@ public final class VideoAnalyzer {
             int bestCount = -1;
             for (int i = 0; i < n; i++) {
                 if (p != null && p.cancelled()) throw new InterruptedException("Đã huỷ.");
-                Bitmap f = i < probes.size() && probes.get(i) != null ? probes.get(i) : frame(mr, (long) ((i + 0.5) * dur * 1000 / n), vw, vh);
+                int fi = i * stride;
+                Bitmap f = probes.containsKey(i) ? probes.get(i) : frame(mr, us(fi, fps), vw, vh);
                 if (f == null) continue;
-                out.width = f.getWidth();
-                out.height = f.getHeight();
+                float k = vw > 0 ? (float) vw / f.getWidth() : 1f;
+                out.scale = k;
                 List<Det> ds = engine.frame(new BitmapSource(f), subs, crop);
-                tr.update(ds, i);
+                int[] ids = tr.update(scaled(ds, k), fi);
+                List<float[]> rows = new ArrayList<>();
+                for (int j = 0; j < ds.size(); j++) {
+                    Det d = ds.get(j);
+                    rows.add(new float[]{ids[j], d.x1 * k, d.y1 * k, d.x2 * k, d.y2 * k, d.cls});
+                }
+                out.boxes.put(fi, rows);
+                out.timeline.add(new int[]{fi, ds.size()});
                 out.frames++;
+                out.lastFrame = fi;
                 if (ds.size() > bestCount) {
                     bestCount = ds.size();
                     if (out.keyframe != null && out.keyframe != f) out.keyframe.recycle();
@@ -93,11 +135,12 @@ public final class VideoAnalyzer {
                 } else {
                     f.recycle();
                 }
-                if (p != null) p.on(i + 1, total);
+                if (p != null) p.on(i + 1, n, tr.counted(2).size());
             }
             if (out.keyframe == null) throw new IllegalArgumentException("Không lấy được khung hình nào từ video.");
             // giống máy chủ (min_hits = 3): quả phải thấy ở ≥3 khung mới đếm; video quá ngắn thì nới ra
-            out.tracks = tr.counted(out.frames >= 9 ? 3 : out.frames >= 4 ? 2 : 1);
+            int need = out.frames >= 9 ? Math.max(1, minHits) : out.frames >= 4 ? 2 : 1;
+            out.tracks = tr.counted(need);
             out.rawIds = tr.rawIds();
             out.ms = System.currentTimeMillis() - t0;
             return out;
@@ -107,6 +150,21 @@ public final class VideoAnalyzer {
             } catch (Exception ignored) {
             }
         }
+    }
+
+    /** Toạ độ khung thu nhỏ → toạ độ video gốc (để theo dõi và ghi lại theo video gốc). */
+    private static List<Det> scaled(List<Det> ds, float k) {
+        List<Det> o = new ArrayList<>();
+        for (Det d : ds) {
+            Det c = d.copy();
+            c.scale(k);
+            o.add(c);
+        }
+        return o;
+    }
+
+    private static long us(int frameIndex, double fps) {
+        return (long) ((frameIndex + 0.5) / fps * 1_000_000L);
     }
 
     private static Bitmap frame(MediaMetadataRetriever mr, long us, int vw, int vh) {

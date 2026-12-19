@@ -9,7 +9,8 @@ function readApp() { try { return sessionStorage.getItem('fc.app') || ''; } catc
 
 if (q.has('app')) {
   try { sessionStorage.setItem('fc.app', APP); } catch {}
-  if (q.get('api')) saveSettings({ apiUrl: q.get('api') });
+  if (q.get('emu')) try { sessionStorage.setItem('fc.emu', q.get('emu')); } catch {}   // chỉ bản kiểm thử tự động
+  if (q.has('api')) saveSettings({ apiUrl: q.get('api') || '' });   // app là nơi chọn máy chủ; trống = đếm trên điện thoại
   history.replaceState(history.state, '', location.pathname + location.hash); // bỏ ?app=… khỏi thanh địa chỉ
 }
 
@@ -52,6 +53,30 @@ export const FCApp = {
     else location.hash = '#/analyze';
   },
 };
+
+// ---------- AI chạy ngay trên điện thoại (app Android): đếm không cần máy chủ, không cần mạng ----------
+/** App Android có bộ đếm trên máy (ONNX Runtime) không. */
+export const hasNative = () => APP === 'android' && typeof window.FCNative !== 'undefined';
+const waiting = new Map();
+window.__fcNativeDone = (id, json, err) => {
+  const w = waiting.get(id); if (!w) return; waiting.delete(id);
+  if (err) w.no(new Error(err)); else { try { w.ok(JSON.parse(json)); } catch (e) { w.no(e); } }
+};
+window.__fcNativeProgress = (id, json) => { const w = waiting.get(id); if (w?.prog) try { w.prog(JSON.parse(json)); } catch {} };
+const b64 = (blob) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
+/** Gửi ảnh / video cho bộ đếm trên điện thoại (từng mẩu), trả kết quả cùng dạng với máy chủ (/api/analyze/…). */
+export async function nativeAnalyze(file, kind, o = {}, onProgress) {
+  const N = window.FCNative;
+  const id = N.begin(file.name || (kind === 'video' ? 'video.mp4' : 'anh.jpg'), file.type || '');
+  const CH = 3 * 256 * 1024;   // bội số của 3 để mỗi mẩu base64 không có dấu "="
+  for (let i = 0; i < file.size; i += CH) {
+    if (!N.append(id, await b64(file.slice(i, i + CH)))) throw new Error('Không chuyển được tệp sang bộ đếm trên điện thoại.');
+  }
+  return new Promise((ok, no) => {
+    waiting.set(id, { ok, no, prog: onProgress });
+    N.analyze(id, kind, JSON.stringify({ crop: o.crop || 'auto', conf: o.conf ?? 'auto', tiled: o.tiled !== false, minHits: o.minHits || 3 }));
+  });
+}
 
 if (APP) {
   window.FCApp = FCApp;
