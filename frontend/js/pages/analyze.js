@@ -296,6 +296,9 @@ export async function analyze(page, q) {
 
   renderQueue(); updateStart();
   if (Q.sel && Q.items.includes(Q.sel)) show(Q.sel);
-  return () => { Q.ui = null; V.destroy(); };
+  // Ảnh / video được "Chia sẻ" sang app FruitCount (Android) hoặc gửi từ màn hình Đếm nhanh của app
+  const takeShared = () => { const f = window.__fcShared; if (f?.length) { window.__fcShared = null; add(f); } };
+  addEventListener('fc:shared', takeShared); takeShared();
+  return () => { removeEventListener('fc:shared', takeShared); Q.ui = null; V.destroy(); };
 }
 export const exifDate = (s) => { const m = s.match(/(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})/); return m ? new Date(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}`).toISOString() : new Date().toISOString(); };

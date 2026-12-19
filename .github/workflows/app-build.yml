@@ -1,0 +1,84 @@
+# Kiểm tra app Visual Studio (.NET MAUI) build được cho Android và Windows mỗi khi sửa app/ hoặc frontend/
+name: Build app (.NET MAUI)
+
+on:
+  push:
+    branches: [main, app-build]
+    paths: ['app/**', 'frontend/**', '.github/workflows/app-build.yml']
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, sdk: '10', target: android, workload: maui-android, tfm: android }
+          - { os: windows-latest, sdk: '10', target: windows, workload: maui-windows maui-android, tfm: windows10.0.19041.0 }
+          - { os: ubuntu-latest, sdk: '11', target: android, workload: maui-android, tfm: android }
+    name: ${{ matrix.target }} (.NET ${{ matrix.sdk }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '${{ matrix.sdk }}.0.x'
+      - name: Dùng đúng bản .NET ${{ matrix.sdk }}
+        shell: bash
+        run: |
+          v=$(dotnet --list-sdks | grep "^${{ matrix.sdk }}\." | tail -1 | cut -d' ' -f1)
+          dotnet new globaljson --sdk-version "$v" --force
+          echo "::notice::.NET SDK $v"
+      - name: Cài workload ${{ matrix.workload }}
+        run: dotnet workload install ${{ matrix.workload }}
+      - name: Build
+        run: dotnet build app/FruitCountApp/FruitCountApp.csproj -c Debug -f net${{ matrix.sdk }}.0-${{ matrix.tfm }}
+
+  # Chạy thử thật trên máy ảo Android: cài APK, mở app, bấm nút, chụp màn hình, lưu logcat (đẩy lên nhánh ci-shots)
+  emulator:
+    if: github.ref == 'refs/heads/app-build' || github.event_name == 'workflow_dispatch'
+    name: chạy thử trên máy ảo Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Dùng đúng bản .NET 10
+        run: |
+          v=$(dotnet --list-sdks | grep "^10\." | tail -1 | cut -d' ' -f1)
+          dotnet new globaljson --sdk-version "$v" --force
+      - name: Cài workload maui-android
+        run: dotnet workload install maui-android
+      - name: Build APK (Release, x64 cho máy ảo)
+        run: dotnet publish app/FruitCountApp/FruitCountApp.csproj -f net10.0-android -c Release -p:RuntimeIdentifier=android-x64 -o out
+      - name: Bật KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Máy chủ giả (máy ảo gọi 10.0.2.2:8000)
+        run: nohup python3 app/ci/mock_server.py > /tmp/mock.log 2>&1 &
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: bash app/ci/emulator-test.sh
+      - name: Đưa ảnh chụp lên nhánh ci-shots
+        if: always()
+        run: |
+          mkdir -p /tmp/s && cp -r shots/. /tmp/s/ 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan ci-shots
+          git rm -rfq . || true
+          git clean -fdxq || true
+          cp -r /tmp/s/. . 2>/dev/null || true
+          echo "${GITHUB_SHA}" > COMMIT.txt
+          git add -A && git commit -qm "Ảnh chụp CI ${GITHUB_SHA::7}" && git push -fq origin ci-shots

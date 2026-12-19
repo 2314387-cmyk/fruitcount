@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<!-- Tự dùng đúng bản .NET mà Visual Studio đang cài (net10.0, net11.0…), không phải sửa tay -->
+		<FcNet>net$(BundledNETCoreAppTargetFrameworkVersion)</FcNet>
+		<FcNet Condition="'$(BundledNETCoreAppTargetFrameworkVersion)' == ''">net10.0</FcNet>
+
+		<!-- Android (điện thoại) và Windows (laptop). Không làm iOS/Mac. -->
+		<TargetFrameworks>$(FcNet)-android</TargetFrameworks>
+		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);$(FcNet)-windows10.0.19041.0</TargetFrameworks>
+
+		<OutputType>Exe</OutputType>
+		<RootNamespace>FruitCountApp</RootNamespace>
+		<UseMaui>true</UseMaui>
+		<SingleProject>true</SingleProject>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+
+		<!-- Tên hiển thị và mã app -->
+		<ApplicationTitle>FruitCount</ApplicationTitle>
+		<ApplicationId>com.dnthach.fruitcount</ApplicationId>
+		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+		<ApplicationVersion>1</ApplicationVersion>
+
+		<!-- Windows: chạy thẳng tệp .exe, không cần đóng gói MSIX hay chứng chỉ -->
+		<WindowsPackageType>None</WindowsPackageType>
+
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
+		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
+	</PropertyGroup>
+
+	<!-- Bản Release cho Android ra tệp .apk để cài thẳng lên điện thoại (gửi thầy cô) -->
+	<PropertyGroup Condition="'$(Configuration)' == 'Release' And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+		<AndroidPackageFormat>apk</AndroidPackageFormat>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- Biểu tượng app và màn hình chờ -->
+		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#17251C" />
+		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#17251C" BaseSize="160,160" />
+
+		<!-- Hình dùng trong app -->
+		<MauiImage Include="Resources\Images\*" />
+
+		<!-- Toàn bộ giao diện web FruitCount (thư mục frontend của dự án) được đóng gói vào app,
+		     nên app luôn giống hệt web. Sửa web xong chỉ cần build lại app. Bỏ các thư mục ảnh thử thu_*. -->
+		<MauiAsset Include="..\..\frontend\**\*" Exclude="..\..\frontend\img\fruits\thu_*\**" LogicalName="wwwroot\%(RecursiveDir)%(Filename)%(Extension)" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+	</ItemGroup>
+
+</Project>

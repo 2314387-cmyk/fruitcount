@@ -75,6 +75,14 @@ fruitcount_app/
 - **Hiệu ứng giao diện:** chuyển trang có thanh tiến trình và nội dung hiện dần theo thứ tự, số liệu đếm lên, thanh biểu đồ mọc dần, nút có hiệu ứng gợn sóng khi bấm, thẻ nổi lên khi rê chuột kèm vệt sáng theo con trỏ, thẻ loại quả nghiêng 3D, nền chuyển động nhẹ ở phần đầu trang, thanh bên có nền trượt theo mục đang chọn, biểu đồ cột mọc lên và đường xu hướng vẽ dần, phần dưới trang hiện dần khi cuộn tới, hộp thoại/thông báo trượt vào; tự tắt khi máy bật chế độ giảm chuyển động.
 - **Cài đặt:** địa chỉ API + kiểm tra kết nối, kết nối Firebase, giao diện sáng/tối, khối lượng TB mỗi quả, sao lưu/khôi phục JSON, xoá dữ liệu.
 
+## App Visual Studio (Android, Windows)
+Thư mục `app/`: app .NET MAUI mở bằng Visual Studio (`app/FruitCountApp.sln`), cài lên điện thoại Android qua cáp USB hoặc chạy trên Windows.
+- Đóng gói nguyên giao diện web (`frontend/`), nên có đủ mọi trang, dùng chung tài khoản Firebase.
+- Phần viết bằng C#: trang đầu kết nối máy chủ (tự dò trong Wi-Fi / qua cáp USB), màn hình Đếm nhanh có viền chấm và số trên từng quả, nhận ảnh "Chia sẻ" từ Thư viện ảnh, lưu báo cáo vào Tải xuống.
+- Điện thoại gọi máy chủ trên laptop: chạy `chay_api_cho_app.bat` (mở cổng 8000 cho mạng Wi-Fi và tự nối qua cáp USB).
+
+Hướng dẫn cài và chạy: [`app/README.md`](app/README.md).
+
 ## Quy ước tên lớp
 `<loai>_<trang_thai>` — loai: `cacao`, `hong`, `dau`; trang_thai: `chin`, `chua_chin`, `hong` (quả hỏng; `gd1`–`gd3` của model lần 1 được hiểu là chưa chín).
 Model hiện tại: `cacao_chin, cacao_chua_chin, cacao_hong, hong_chin, hong_chua_chin, dau_chin, dau_chua_chin`.

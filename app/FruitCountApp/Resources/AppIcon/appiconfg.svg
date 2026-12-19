@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="456" height="456" viewBox="0 0 456 456">
+  <!-- quả cam đất + lá, vòng chấm giống viền đánh dấu quả trong app -->
+  <circle cx="228" cy="240" r="112" fill="none" stroke="#F6F8F4" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 17" />
+  <circle cx="228" cy="246" r="86" fill="#E46A1B" />
+  <circle cx="200" cy="218" r="22" fill="#F5A266" opacity="0.6" />
+  <path d="M228 158 C 244 124, 282 118, 304 128 C 286 156, 256 168, 228 158 Z" fill="#86B850" />
+  <path d="M228 160 L 224 138" stroke="#5E8F2E" stroke-width="7" stroke-linecap="round" />
+</svg>
