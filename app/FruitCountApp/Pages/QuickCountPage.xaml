@@ -38,7 +38,7 @@
                         <Label x:Name="AdviceText" />
                         <Label x:Name="DetailText" IsVisible="False" FontAttributes="Bold" />
                         <Label x:Name="MetaText" Style="{StaticResource Muted}" />
-                        <Button x:Name="SendToWebButton" Text="Mở trong FruitCount để lưu vào lịch sử" Clicked="OnSendToWebClicked" />
+                        <Button x:Name="SendToWebButton" Text="Mở trong FruitCount để lưu" Clicked="OnSendToWebClicked" />
                     </VerticalStackLayout>
                 </VerticalStackLayout>
             </Border>

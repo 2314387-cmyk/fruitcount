@@ -214,7 +214,8 @@ public partial class QuickCountPage : ContentPage
 				? $"Tỉ lệ củ đạt chuẩn {pct}%."
 				: good >= 0.8 ? $"Tỉ lệ chín {pct}% — nên thu hoạch." : $"Tỉ lệ chín {pct}% — chưa nên thu hoạch (mốc 80%).";
 		}
-		MetaText.Text = $"Máy chủ đếm trong {r.Ms / 1000.0:0.0} giây · ảnh {r.Width}×{r.Height} px";
+		MetaText.Text = $"Máy chủ đếm trong {r.Ms / 1000.0:0.0} giây · ảnh {r.Width}×{r.Height} px"
+			+ (r.Items.Count > 40 ? "\nQuả nhỏ chưa ghi số trên ảnh: chạm vào quả, hoặc chọn trong danh sách bên dưới." : "");
 		DetailText.IsVisible = false;
 
 		ItemList.Children.Clear();

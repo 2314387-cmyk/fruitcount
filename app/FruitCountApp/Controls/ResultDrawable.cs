@@ -30,6 +30,12 @@ public sealed class ResultDrawable : IDrawable
 
 	public AnalyzeResult? Result { get; set; }
 
+	/// <summary>Cạnh nhỏ nhất (điểm màn hình) để quả được ghi số luôn; nhỏ hơn thì chạm vào mới hiện số.</summary>
+	public const float MinBadgeSide = 18f;
+
+	/// <summary>Có quả nào quá nhỏ nên chưa ghi số không (lần vẽ gần nhất).</summary>
+	public bool HiddenBadges { get; private set; }
+
 	/// <summary>Quả đang chọn (sáng lên), null = không chọn.</summary>
 	public int? Selected { get; set; }
 
@@ -61,6 +67,7 @@ public sealed class ResultDrawable : IDrawable
 		PointF P(PointF p) => new(_imageRect.X + p.X * _scale, _imageRect.Y + p.Y * _scale);
 
 		var order = Numbering(r.Items);
+		HiddenBadges = r.Items.Any(d => Math.Min(d.Box.Width, d.Box.Height) * _scale < MinBadgeSide);
 		foreach (var d in r.Items)
 		{
 			var hot = Selected == d.Id;
@@ -93,19 +100,24 @@ public sealed class ResultDrawable : IDrawable
 			canvas.DrawPath(path);
 			canvas.StrokeDashPattern = null;
 
-			// số thứ tự ghi ngay trên quả
+			// số thứ tự ghi ngay trên quả; quả quá nhỏ trên màn hình (ảnh rất nhiều quả) thì chỉ hiện số khi chạm vào
+			var onScreen = Math.Min(d.Box.Width, d.Box.Height) * _scale;
+			if (!hot && onScreen < MinBadgeSide)
+				continue;
 			var c = P(d.Poly is { Count: >= 3 } pl ? Centroid(pl) : new PointF(d.Box.Center.X, d.Box.Center.Y));
 			var label = order.TryGetValue(d.Id, out var n) ? n.ToString() : d.Id.ToString();
-			var rr = label.Length > 1 ? 12f : 10f;
+			var rr = hot ? 12f : Math.Clamp(onScreen * 0.3f, 8f, 11f);
+			if (label.Length > 1)
+				rr += label.Length > 2 ? 3f : 1.5f;
 			canvas.FillColor = hot ? Colors.White : col;
 			canvas.FillCircle(c.X, c.Y, rr);
 			canvas.StrokeColor = hot ? col : Colors.White;
 			canvas.StrokeSize = 1.6f;
 			canvas.DrawCircle(c.X, c.Y, rr);
 			canvas.FontColor = hot ? Colors.Black : Colors.White;
-			canvas.FontSize = 11;
+			canvas.FontSize = Math.Clamp(rr * 0.95f, 9f, 12f);
 			canvas.Font = Microsoft.Maui.Graphics.Font.DefaultBold;
-			canvas.DrawString(label, c.X - 14, c.Y - 9, 28, 18, HorizontalAlignment.Center, VerticalAlignment.Center);
+			canvas.DrawString(label, c.X - 16, c.Y - 9, 32, 18, HorizontalAlignment.Center, VerticalAlignment.Center);
 		}
 	}
 
