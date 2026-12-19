@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FruitCount</string>
+    <string name="tagline">Đếm quả và phân loại độ chín bằng AI</string>
+
+    <!-- Đăng nhập -->
+    <string name="login_title">Đăng nhập</string>
+    <string name="register_title">Tạo tài khoản</string>
+    <string name="login_sub">Dùng chung tài khoản với bản web FruitCount (Firebase).</string>
+    <string name="name">Họ và tên</string>
+    <string name="email">Email</string>
+    <string name="password">Mật khẩu</string>
+    <string name="do_login">Đăng nhập</string>
+    <string name="do_register">Tạo tài khoản</string>
+    <string name="to_register">Chưa có tài khoản? Tạo tài khoản</string>
+    <string name="to_login">Đã có tài khoản? Đăng nhập</string>
+    <string name="forgot">Quên mật khẩu?</string>
+
+    <!-- Trang đầu -->
+    <string name="hello">Xin chào</string>
+    <string name="logout">Đăng xuất</string>
+    <string name="stat_analyses">Lần đếm</string>
+    <string name="stat_fruits">Quả đã đếm</string>
+    <string name="stat_ripe">Tỉ lệ chín</string>
+    <string name="open_web">Mở FruitCount đầy đủ</string>
+    <string name="open_web_sub">Đủ mọi trang như bản web: phân tích ảnh và video, chụp – quay trực tiếp, vườn và lô, bản đồ, báo cáo, huấn luyện thêm.</string>
+    <string name="quick">Đếm nhanh</string>
+    <string name="history">Lịch sử</string>
+    <string name="server_title">Máy chủ phân tích</string>
+    <string name="server_hint">VD: 192.168.1.5:8000</string>
+    <string name="connect">Kết nối</string>
+    <string name="discover">Tự tìm máy chủ</string>
+    <string name="stop">Dừng tìm</string>
+    <string name="help_title">Nối điện thoại với laptop</string>
+    <string name="help_wifi"><b>Cùng Wi-Fi:</b> trên laptop chạy chay_api_cho_app.bat. Cửa sổ đó in địa chỉ dạng http://192.168.x.x:8000. Bấm “Tự tìm máy chủ” hoặc nhập địa chỉ đó. Lần đầu Windows hỏi tường lửa thì chọn Cho phép.</string>
+    <string name="help_usb"><b>Cáp USB:</b> cắm điện thoại (đã bật Gỡ lỗi USB) rồi chạy chay_api_cho_app.bat, tệp tự nối cổng qua cáp. Trong app dùng http://localhost:8000.</string>
+    <string name="help_note">Chưa có máy chủ vẫn xem lịch sử, vườn, bản đồ, báo cáo được; chỉ phần phân tích ảnh cần máy chủ.</string>
+    <string name="credit">Đồ án chuyên ngành 2026 · Đao Ngọc Thạch</string>
+
+    <!-- Đếm nhanh -->
+    <string name="crop_label">Loại quả</string>
+    <string name="plot_label">Gắn vào lô (tuỳ chọn)</string>
+    <string name="take_photo">Chụp ảnh</string>
+    <string name="pick_photo">Chọn ảnh</string>
+    <string name="save_firebase">Lưu vào lịch sử</string>
+    <string name="share_result">Chia sẻ ảnh</string>
+    <string name="open_in_web">Mở trong FruitCount</string>
+    <string name="items_title">Từng quả (chạm để xem trên ảnh)</string>
+
+    <!-- Lịch sử -->
+    <string name="history_empty">Chưa có lần đếm nào. Lần đếm từ app và từ web đều hiện ở đây.</string>
+    <string name="loading">Đang tải…</string>
+    <string name="opening">Đang mở FruitCount…</string>
+    <string name="retry">Thử lại</string>
+</resources>

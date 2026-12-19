@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Giống giao diện tối của bản web (frontend/css/tokens.css) -->
+    <color name="paper">#111813</color>
+    <color name="sheet">#18211B</color>
+    <color name="sunk">#0D130F</color>
+    <color name="side">#0B110D</color>
+    <color name="ink">#E3EAE2</color>
+    <color name="ink2">#A6B5AA</color>
+    <color name="ink3">#7F8E83</color>
+    <color name="rule">#2C3A31</color>
+    <color name="ripe">#F07F32</color>
+    <color name="on_ripe">#1A0E05</color>
+    <color name="unripe">#86B850</color>
+    <color name="bad">#C07792</color>
+    <color name="unsure">#7F8A83</color>
+    <color name="ok">#6CC07E</color>
+    <color name="err">#F2948C</color>
+    <color name="ic_bg">#17251C</color>
+</resources>
