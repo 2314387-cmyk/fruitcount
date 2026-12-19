@@ -8,8 +8,11 @@ PKG=com.dnthach.fruitcount
 APK=android/app/build/outputs/apk/debug/app-debug.apk
 DIR=/data/user/0/$PKG/files
 adb install -r "$APK" || { echo "::error::Cài APK thất bại"; exit 1; }
-# tắt bàn phím ảo Gboard (lệnh input text vẫn gõ được) để nó không che nút
+# tắt mọi bàn phím ảo (Gboard, nhập bằng giọng nói…) — lệnh input text vẫn gõ được — để không che nút
 adb shell pm disable-user --user 0 com.google.android.inputmethod.latin >/dev/null 2>&1 || true
+for ime in $(adb shell ime list -s 2>/dev/null | tr -d '\r'); do adb shell ime disable "$ime" >/dev/null 2>&1 || true; done
+# máy ảo vừa khởi động hay hiện "… isn't responding": chờ cho máy ổn định rồi bấm "Wait" nếu còn
+adb shell input keyevent KEYCODE_WAKEUP; sleep 25
 adb shell pm grant $PKG android.permission.CAMERA || true
 adb shell pm grant $PKG android.permission.ACCESS_FINE_LOCATION || true
 adb shell pm grant $PKG android.permission.ACCESS_COARSE_LOCATION || true
@@ -37,9 +40,12 @@ for node in re.findall(r'<node [^>]*>', x):
             print((a + c) // 2, (b + d) // 2); break
 PY
 }
+anr() {   # bấm "Wait" / "Đợi" nếu có hộp thoại ứng dụng không phản hồi
+  xy=$(find_xy "Wait" $OUT/ui_tap.xml); [ -n "$xy" ] && grep -q "isn't responding" $OUT/ui_tap.xml && { adb shell input tap $xy; echo "đóng hộp thoại ANR"; sleep 2; dump tap; }
+}
 tap() {
   for i in 1 2 3 4 5 6; do
-    dump tap
+    dump tap; anr
     xy=$(find_xy "$1" $OUT/ui_tap.xml)
     if [ -n "$xy" ]; then adb shell input tap $xy; echo "bấm $1 ($xy)"; return 0; fi
     adb shell input swipe 540 1700 540 700 300; sleep 1
@@ -68,6 +74,7 @@ send() {  # "Chia sẻ" một tệp sang màn hình Đếm quả
 
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
 sleep 12
+dump tap; anr
 shot dang_nhap
 tap "#toggleButton"; sleep 1
 tap "#submitButton"; sleep 1
