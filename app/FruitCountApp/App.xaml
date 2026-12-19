@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FruitCountApp.App">
+    <Application.Resources>
+        <ResourceDictionary>
+            <!-- Màu giống giao diện tối của bản web (frontend/css/tokens.css) -->
+            <Color x:Key="Paper">#111813</Color>
+            <Color x:Key="Sheet">#18211B</Color>
+            <Color x:Key="Sunk">#0D130F</Color>
+            <Color x:Key="Side">#0B110D</Color>
+            <Color x:Key="Ink">#E3EAE2</Color>
+            <Color x:Key="Ink2">#A6B5AA</Color>
+            <Color x:Key="Ink3">#7F8E83</Color>
+            <Color x:Key="Rule">#2C3A31</Color>
+            <Color x:Key="Ripe">#F07F32</Color>
+            <Color x:Key="Unripe">#86B850</Color>
+            <Color x:Key="Bad">#C07792</Color>
+            <Color x:Key="Ok">#6CC07E</Color>
+            <Color x:Key="Err">#F2948C</Color>
+
+            <Style TargetType="ContentPage" ApplyToDerivedTypes="True">
+                <Setter Property="BackgroundColor" Value="{StaticResource Paper}" />
+            </Style>
+            <Style TargetType="NavigationPage">
+                <Setter Property="BarBackgroundColor" Value="{StaticResource Side}" />
+                <Setter Property="BarTextColor" Value="{StaticResource Ink}" />
+                <Setter Property="BackgroundColor" Value="{StaticResource Paper}" />
+            </Style>
+            <Style TargetType="Label">
+                <Setter Property="TextColor" Value="{StaticResource Ink}" />
+                <Setter Property="FontSize" Value="15" />
+            </Style>
+            <Style x:Key="Muted" TargetType="Label">
+                <Setter Property="TextColor" Value="{StaticResource Ink3}" />
+                <Setter Property="FontSize" Value="13" />
+            </Style>
+            <Style x:Key="H1" TargetType="Label">
+                <Setter Property="FontSize" Value="28" />
+                <Setter Property="FontAttributes" Value="Bold" />
+            </Style>
+            <Style x:Key="H2" TargetType="Label">
+                <Setter Property="FontSize" Value="17" />
+                <Setter Property="FontAttributes" Value="Bold" />
+            </Style>
+            <Style TargetType="Button">
+                <Setter Property="BackgroundColor" Value="{StaticResource Sheet}" />
+                <Setter Property="TextColor" Value="{StaticResource Ink}" />
+                <Setter Property="BorderColor" Value="{StaticResource Rule}" />
+                <Setter Property="BorderWidth" Value="1" />
+                <Setter Property="CornerRadius" Value="12" />
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="Padding" Value="16,10" />
+                <Setter Property="MinimumHeightRequest" Value="46" />
+            </Style>
+            <Style x:Key="Primary" TargetType="Button">
+                <Setter Property="BackgroundColor" Value="{StaticResource Ripe}" />
+                <Setter Property="TextColor" Value="#1A0E05" />
+                <Setter Property="BorderWidth" Value="0" />
+                <Setter Property="CornerRadius" Value="14" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="FontSize" Value="17" />
+                <Setter Property="MinimumHeightRequest" Value="56" />
+            </Style>
+            <Style x:Key="Card" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="{StaticResource Sheet}" />
+                <Setter Property="Stroke" Value="{StaticResource Rule}" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+                <Setter Property="Padding" Value="16" />
+            </Style>
+            <Style TargetType="Entry">
+                <Setter Property="TextColor" Value="{StaticResource Ink}" />
+                <Setter Property="PlaceholderColor" Value="{StaticResource Ink3}" />
+                <Setter Property="BackgroundColor" Value="{StaticResource Sunk}" />
+                <Setter Property="FontSize" Value="15" />
+            </Style>
+            <Style TargetType="Picker">
+                <Setter Property="TextColor" Value="{StaticResource Ink}" />
+                <Setter Property="TitleColor" Value="{StaticResource Ink3}" />
+                <Setter Property="BackgroundColor" Value="{StaticResource Sunk}" />
+            </Style>
+            <Style TargetType="ActivityIndicator">
+                <Setter Property="Color" Value="{StaticResource Ripe}" />
+            </Style>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

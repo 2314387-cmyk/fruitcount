@@ -13,3 +13,9 @@ backend/learn/
 backend/weights/best_truoc_*
 backend/weights/extra_cu/
 backend/weights/extra/*.tam
+
+# app Visual Studio (.NET MAUI)
+app/**/bin/
+app/**/obj/
+app/.vs/
+*.user

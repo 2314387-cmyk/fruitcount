@@ -1,3 +1,4 @@
+import './services/app.js'; // chạy trong app Visual Studio (.NET MAUI): nhận địa chỉ máy chủ, tải tệp, ảnh chia sẻ
 import { route, setGuard, setNotFound, start, go, path } from './core/router.js';
 import { applyTheme } from './services/config.js';
 import * as auth from './services/auth.js';

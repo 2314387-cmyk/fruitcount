@@ -5,13 +5,14 @@ import * as api from '../services/api.js';
 import * as db from '../services/db.js';
 import { firebaseDialog } from './auth.js';
 import { checkApi } from '../components/shell.js';
+import { APP, FCApp } from '../services/app.js';
 
 export async function settingsPage(page) {
   const s = settings();
   page.innerHTML = `<div class="settings-grid">
   <section class="panel"><h3>Máy chủ phân tích</h3>
     <div class="field"><label for="api">Địa chỉ API</label><input id="api" value="${esc(s.apiUrl)}" placeholder="${esc(api.base() || location.origin)}"></div>
-    <div class="btn-row"><button class="btn primary small" id="saveApi">Lưu</button><button class="btn ghost small" id="testApi">Kiểm tra kết nối</button></div><p class="small" id="apiRes"></p></section>
+    <div class="btn-row"><button class="btn primary small" id="saveApi">Lưu</button><button class="btn ghost small" id="testApi">Kiểm tra kết nối</button>${APP ? '<button class="btn ghost small" id="appConnect">Tự tìm máy chủ (trong app)</button>' : ''}</div><p class="small" id="apiRes"></p></section>
   <section class="panel"><h3>Tài khoản và dữ liệu</h3>
     <p>${authMode() === 'firebase' ? 'Đang dùng <b>Firebase</b>: tài khoản và dữ liệu lưu trên đám mây, đăng nhập được từ mọi máy.' : 'Đang dùng <b>chế độ máy cục bộ</b>: tài khoản và dữ liệu chỉ lưu trong trình duyệt này.'}</p>
     <div class="btn-row"><button class="btn ghost small" id="fb">${authMode() === 'firebase' ? 'Đổi cấu hình Firebase' : 'Kết nối Firebase'}</button><button class="btn ghost small" id="backup">Tải bản sao lưu (JSON)</button>
@@ -22,6 +23,7 @@ export async function settingsPage(page) {
     ${Object.entries(CROPS).map(([k, v]) => `<label class="yrow">${v} <input type="number" min="1" data-w="${k}" value="${s.weights[k]}"> g</label>`).join('')}</section>
   <section class="panel danger-zone"><h3>Xoá dữ liệu</h3><p class="muted small">Xoá toàn bộ vườn, lô và lịch sử phân tích của tài khoản này. Không hoàn tác được.</p><button class="btn danger small" id="wipe">Xoá toàn bộ dữ liệu</button></section>
   </div>`;
+  if (APP) $('#appConnect').onclick = () => FCApp.connect();
   $('#saveApi').onclick = () => { saveSettings({ apiUrl: $('#api').value.trim() }); toast('Đã lưu địa chỉ API.', 'ok'); checkApi(); };
   $('#testApi').onclick = async (e) => {
     saveSettings({ apiUrl: $('#api').value.trim() }); setBusy(e.target, true, 'Đang kiểm tra…');

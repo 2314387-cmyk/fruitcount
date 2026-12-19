@@ -6,6 +6,16 @@ from fastapi.middleware.cors import CORSMiddleware
 app = FastAPI(title="FruitCount API", version="1.0")
 app.add_middleware(CORSMiddleware, allow_origins=os.getenv("CORS", "*").split(","),
                    allow_methods=["*"], allow_headers=["*"])
+
+
+@app.middleware("http")
+async def _private_network(request, call_next):
+    # App trên điện thoại / WebView mở giao diện ở địa chỉ https riêng của app rồi gọi máy chủ này trong mạng nội bộ:
+    # trình duyệt mới hỏi trước "Access-Control-Request-Private-Network", phải trả lời cho phép thì mới gọi được.
+    res = await call_next(request)
+    if request.headers.get("access-control-request-private-network"):
+        res.headers["Access-Control-Allow-Private-Network"] = "true"
+    return res
 _det, _err = None, None
 MAX_MB = int(os.getenv("MAX_UPLOAD_MB", "200"))
 

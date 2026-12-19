@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:FruitCountApp.Controls"
+             x:Class="FruitCountApp.Pages.MainPage"
+             Title="FruitCount">
+
+    <!--
+        Trang gốc gồm 2 lớp:
+        • lớp dưới: FruitCount đầy đủ (giao diện web đóng gói trong app, nạp sẵn ngay khi mở app);
+        • lớp trên: trang đầu của app (kết nối máy chủ, mở FruitCount, Đếm nhanh).
+        WebView luôn sống nên quay lại không phải tải lại, vẫn giữ trang đang xem.
+    -->
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Windows không có nút quay lại: thanh nhỏ phía trên trang web -->
+        <Grid x:Name="WinBar" Grid.Row="0" IsVisible="False" BackgroundColor="{StaticResource Side}"
+              Padding="14,6" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+            <Label Text="FruitCount" FontAttributes="Bold" VerticalOptions="Center" />
+            <Label x:Name="WinBarStatus" Grid.Column="1" Style="{StaticResource Muted}" VerticalOptions="Center" LineBreakMode="TailTruncation" />
+            <Button Grid.Column="2" Text="Đếm nhanh" Clicked="OnQuickClicked" Padding="12,4" MinimumHeightRequest="34" FontSize="13" />
+            <Button Grid.Column="3" Text="Trang đầu app" Clicked="OnHomeClicked" Padding="12,4" MinimumHeightRequest="34" FontSize="13" />
+        </Grid>
+
+        <controls:AppWebView x:Name="Web" Grid.Row="1" />
+
+        <!-- che trang web trong lúc đang tải hoặc khi lỗi -->
+        <Grid x:Name="WebCover" Grid.Row="1" BackgroundColor="{StaticResource Paper}" IsVisible="False">
+            <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="14" Padding="24">
+                <ActivityIndicator x:Name="WebSpinner" IsRunning="True" HorizontalOptions="Center" />
+                <Label x:Name="WebCoverText" Text="Đang mở FruitCount…" HorizontalTextAlignment="Center" />
+                <Button x:Name="WebRetry" Text="Thử lại" IsVisible="False" Clicked="OnRetryClicked" HorizontalOptions="Center" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <!-- ===== Trang đầu của app ===== -->
+        <ScrollView x:Name="Home" Grid.Row="0" Grid.RowSpan="2" BackgroundColor="{StaticResource Paper}">
+            <VerticalStackLayout x:Name="HomeStack" Padding="20,24,20,32" Spacing="16">
+
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                    <Image Source="logo.png" WidthRequest="60" HeightRequest="60" VerticalOptions="Center" />
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                        <Label Text="FruitCount" Style="{StaticResource H1}" />
+                        <Label Text="Đếm quả và phân loại độ chín bằng AI" Style="{StaticResource Muted}" />
+                    </VerticalStackLayout>
+                </Grid>
+
+                <Button x:Name="OpenWebButton" Text="Mở FruitCount" Style="{StaticResource Primary}" Clicked="OnOpenWebClicked" />
+                <Label Style="{StaticResource Muted}"
+                       Text="Đủ mọi trang như bản web: phân tích ảnh và video, chụp – quay trực tiếp, lịch sử, vườn và lô, bản đồ, báo cáo, nhật ký, huấn luyện thêm. Dùng chung tài khoản với web." />
+                <Button Text="Đếm nhanh bằng camera" Clicked="OnQuickClicked" />
+
+                <!-- Máy chủ phân tích -->
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="12">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                            <BoxView x:Name="StatusDot" WidthRequest="12" HeightRequest="12" CornerRadius="6"
+                                     Color="{StaticResource Ink3}" VerticalOptions="Start" Margin="0,6,0,0" />
+                            <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                <Label Text="Máy chủ phân tích" Style="{StaticResource H2}" />
+                                <Label x:Name="StatusText" Text="Đang kiểm tra…" Style="{StaticResource Muted}" />
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <Entry x:Name="AddressEntry" Placeholder="VD: 192.168.1.5:8000" Keyboard="Url"
+                                   ReturnType="Go" Completed="OnConnectClicked" />
+                            <Button Grid.Column="1" Text="Kết nối" Clicked="OnConnectClicked" />
+                        </Grid>
+
+                        <Button x:Name="DiscoverButton" Text="Tự tìm máy chủ (Wi-Fi hoặc cáp USB)" Clicked="OnDiscoverClicked" />
+
+                        <Grid x:Name="ScanRow" ColumnDefinitions="Auto,*" ColumnSpacing="10" IsVisible="False">
+                            <ActivityIndicator IsRunning="True" WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
+                            <Label x:Name="ScanText" Grid.Column="1" Style="{StaticResource Muted}" VerticalOptions="Center" />
+                        </Grid>
+
+                        <VerticalStackLayout x:Name="FoundList" Spacing="8" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Hướng dẫn -->
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Nối điện thoại với laptop" Style="{StaticResource H2}" />
+                        <Label>
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="Cách 1 – cùng Wi-Fi: " FontAttributes="Bold" />
+                                    <Span Text="trên laptop chạy chay_api_cho_app.bat (trong thư mục fruitcount_app). Cửa sổ đó in địa chỉ dạng http://192.168.x.x:8000 — bấm “Tự tìm máy chủ” hoặc nhập địa chỉ đó. Lần đầu Windows hỏi tường lửa thì chọn Cho phép." />
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+                        <Label>
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="Cách 2 – cáp USB: " FontAttributes="Bold" />
+                                    <Span Text="cắm điện thoại vào laptop (đã bật Gỡ lỗi USB), chạy chay_api_cho_app.bat — tệp tự nối cổng qua cáp. Trong app dùng địa chỉ http://localhost:8000." />
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+                        <Label Style="{StaticResource Muted}"
+                               Text="Chưa có máy chủ vẫn đăng nhập, xem lịch sử, vườn, bản đồ, báo cáo được; chỉ phần phân tích ảnh / video cần máy chủ." />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <Label Text="Tự mở FruitCount khi khởi động app" VerticalOptions="Center" />
+                    <Switch x:Name="AutoOpenSwitch" Grid.Column="1" OnColor="{StaticResource Ripe}" Toggled="OnAutoOpenToggled" />
+                </Grid>
+
+                <Label x:Name="VersionLabel" Style="{StaticResource Muted}" HorizontalTextAlignment="Center" />
+                <Label Text="Đồ án chuyên ngành 2026 · Đao Ngọc Thạch" Style="{StaticResource Muted}" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>
